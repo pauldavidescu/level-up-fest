@@ -349,6 +349,14 @@
   .foot-right a:hover{color:var(--teal-bright)}
   .foot-legal{max-width:var(--maxw);margin:34px auto 0;padding-top:22px;border-top:1px solid rgba(137,190,186,.1);font-size:.8rem;color:#5f6b6c;letter-spacing:.04em;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   @media(max-width:640px){.foot-right{text-align:left}}
+  .charity{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+  .ccard{background:var(--night-2);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px}
+  .ccard .logo{background:#fff;border-radius:10px;padding:18px 20px;display:flex;align-items:center;justify-content:center;min-height:92px}
+  .ccard .logo img{max-height:56px;max-width:100%;width:auto;object-fit:contain}
+  .ccard p{color:var(--light);font-size:1rem;line-height:1.5;margin:0;flex:1}
+  .ccard a.clink{color:var(--teal-bright);font-weight:700;text-decoration:none;font-size:.95rem;letter-spacing:.02em}
+  .ccard a.clink:hover{text-decoration:underline}
+  @media(max-width:640px){.charity{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -372,12 +380,12 @@
   <nav>
     <div class="nav-links">
     <a class="link" href="why.html">Why Level Up Fest</a>
-    <a class="link" href="index.html#schedule">Schedule</a>
+    <a class="link" href="index.html#recap">Vol 1 Recap</a>
     <a class="link" href="index.html#lineup">Lineup</a>
     <a class="link" href="index.html#who">Who’s There</a>
     <a class="link" href="#faq">FAQ</a>
     </div>
-    <a class="btn" href="/tickets" target="_blank" rel="noopener">Request Your Spot</a>
+    <a class="btn" href="https://evt.to/qy6lzhxmh08p" target="_blank" rel="noopener">Save the Date</a>
     <button class="nav-toggle" aria-label="Open menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </nav>
 </header>
@@ -385,8 +393,8 @@
 <!-- TICKER -->
 <div class="ticker" aria-hidden="true">
   <div class="run">
-    <span>Sat · Nov 21 · 2026</span><span>Werklab · East Van</span><span>100 Spots</span><span>Wellness Breakout Talks 7:00PM</span><span>Sound Bath Meditation 8:30PM</span><span>House Music 9:30PM–1:30AM</span><span>100% of Net Proceeds to Charity</span>
-    <span>Sat · Nov 21 · 2026</span><span>Werklab · East Van</span><span>100 Spots</span><span>Wellness Breakout Talks 7:00PM</span><span>Sound Bath Meditation 8:30PM</span><span>House Music 9:30PM–1:30AM</span><span>100% of Net Proceeds to Charity</span>
+    <span>Volume 2 · Sat June 19 · 2027</span><span>Vancouver, BC</span><span>Late Afternoon → Evening</span><span>Save the Date</span><span>Registration Opening Soon</span><span>100% of Net Proceeds to Charity</span>
+    <span>Volume 2 · Sat June 19 · 2027</span><span>Vancouver, BC</span><span>Late Afternoon → Evening</span><span>Save the Date</span><span>Registration Opening Soon</span><span>100% of Net Proceeds to Charity</span>
   </div>
 </div>
 </div>
@@ -412,11 +420,31 @@
 
 <section class="blk" style="padding-top:0;text-align:center">
   <div class="wrap" style="max-width:880px">
-    <a class="btn" href="/tickets" target="_blank" rel="noopener" style="font-size:1rem">Request Your Spot →</a>
+    <a class="btn" href="https://evt.to/qy6lzhxmh08p" target="_blank" rel="noopener" style="font-size:1rem">Save the Date →</a>
     <p style="margin-top:16px"><a href="index.html" style="color:var(--sage)">← Back to levelupfest.com</a></p>
   </div>
 </section>
 
+<!-- CHARITY -->
+<section class="blk" id="charity">
+  <div class="wrap" style="max-width:880px">
+    <span class="kicker reveal">100% of Net Proceeds to Charity</span>
+    <h2 class="sec reveal">The Charities You Voted For</h2>
+    <p class="sec-intro reveal">100% of net proceeds went to charity. These were the two causes the community voted between at checkout.</p>
+    <div class="charity">
+      <div class="ccard reveal">
+        <div class="logo"><img src="assets/charity-wirth.png" alt="Wirth Foundation" loading="lazy"></div>
+        <p>Helping people afford therapy by making it 100% free for people that are low-income and facing barriers to accessing support.</p>
+        <a class="clink" href="https://wirthfoundation.org/" target="_blank" rel="noopener">wirthfoundation.org →</a>
+      </div>
+      <div class="ccard reveal">
+        <div class="logo"><img src="assets/charity-powerplay.png" alt="PowerPlay Young Entrepreneurs" loading="lazy"></div>
+        <p>Funding for experiential in-school programs that help students in grades 4 through 8 create their very own business through fun, interactive games, exercises and prototyping.</p>
+        <a class="clink" href="https://www.powerplay4success.com/" target="_blank" rel="noopener">powerplay4success.com →</a>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 <footer>
   <div class="foot-inner">
