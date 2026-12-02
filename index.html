@@ -489,6 +489,15 @@
   .recap-gallery img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
   .recap-gallery figure:hover img{transform:scale(1.045)}
   @media(max-width:680px){.recap-gallery{grid-template-columns:repeat(2,1fr);gap:7px}}
+  .recap-gallery figure.vid{cursor:pointer;position:relative}
+  .recap-gallery figure.vid .playbadge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  .recap-gallery figure.vid .playbadge svg{width:70px;height:70px;color:#fff;background:rgba(15,20,22,.5);border:2px solid rgba(255,255,255,.85);border-radius:50%;padding:18px;box-sizing:border-box;transition:transform .25s ease,background .25s ease}
+  .recap-gallery figure.vid:hover .playbadge svg{transform:scale(1.08);background:rgba(56,214,208,.8)}
+  .vlb{position:fixed;inset:0;z-index:200;background:rgba(6,8,9,.92);display:none;align-items:center;justify-content:center;padding:4vmin}
+  .vlb.open{display:flex}
+  .vlb video{max-width:100%;max-height:92vh;border-radius:12px;box-shadow:0 20px 70px rgba(0,0,0,.6);background:#000}
+  .vlb .vlb-x{position:absolute;top:16px;right:20px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+  .vlb .vlb-x:hover{background:rgba(255,255,255,.22)}
 </style>
 <section class="blk recap-head" id="recap">
   <div class="wrap">
@@ -507,6 +516,9 @@
       <figure><img src="assets/recap-speaker-tank.jpg" alt="A physical-wellness speaker addressing the room" loading="lazy"></figure>
       <figure><img src="assets/recap-crowd-seated.jpg" alt="The crowd gathered for a speaker station" loading="lazy"></figure>
       <figure><img src="assets/recap-chill-purple.jpg" alt="Guests relaxing on the floor under purple light" loading="lazy"></figure>
+      <figure><img src="assets/recap-dj-decks.jpg" alt="A DJ spinning on Pioneer decks during the Volume 1 wellness rave" loading="lazy"></figure>
+      <figure class="vid" data-src="assets/recap-dj-set.mp4" tabindex="0" role="button" aria-label="Play DJ set video"><img src="assets/recap-dj-set-poster.jpg" alt="Video: the DJ set during the Volume 1 wellness rave" loading="lazy"><span class="playbadge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></figure>
+      <figure><img src="assets/recap-tanks.jpg" alt="Two guests in Level Up Fest tank tops at the rave" loading="lazy"></figure>
       <figure><img src="assets/recap-hosts.jpg" alt="Hosts Paul Davidescu and Jordan Wade at Level Up Fest Volume 1" loading="lazy"></figure>
     </div>
   </div>
@@ -702,6 +714,24 @@
   <img id="lb-img" src="" alt="Werklab parking and blue-door entrance at night">
   <div class="lb-cap" id="lb-cap"></div>
 </div>
+<div class="vlb" id="vlb" role="dialog" aria-modal="true" aria-label="DJ set video player">
+  <button class="vlb-x" aria-label="Close video">&times;</button>
+  <video id="vlb-video" controls playsinline preload="none"></video>
+</div>
+<script>
+  (function(){
+    var vlb=document.getElementById('vlb'), vv=document.getElementById('vlb-video');
+    if(!vlb||!vv) return;
+    function openVid(src){ vv.src=src; vlb.classList.add('open'); var p=vv.play(); if(p&&p.catch) p.catch(function(){}); }
+    function closeVid(){ vlb.classList.remove('open'); try{vv.pause();}catch(e){} vv.removeAttribute('src'); vv.load(); }
+    document.querySelectorAll('.recap-gallery figure.vid').forEach(function(f){
+      f.addEventListener('click', function(){ openVid(f.getAttribute('data-src')); });
+      f.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openVid(f.getAttribute('data-src')); } });
+    });
+    vlb.addEventListener('click', function(e){ if(e.target===vlb || e.target.classList.contains('vlb-x')) closeVid(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && vlb.classList.contains('open')) closeVid(); });
+  })();
+</script>
 <script>
   // Scroll reveal
   const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.14});
