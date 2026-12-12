@@ -16,6 +16,18 @@ fails a basic structural sanity check (so callers can abort before deploying).
 """
 import re, sys
 
+# Script/style bodies and comments can contain HTML-looking text (the in-page editor
+# builds '<!doctype html><html><head>…</body></html>' strings). Structural searches and
+# the sanity check must ignore them, or they cut the page short or count phantom tags.
+_OPAQUE = re.compile(r'(<script\b[^>]*>)([\s\S]*?)(</script\s*>)|(<style\b[^>]*>)([\s\S]*?)(</style\s*>)|<!--[\s\S]*?-->', re.I)
+def mask(html: str) -> str:
+    """Same length as html, with script/style bodies and comments blanked out."""
+    def blank(m):
+        if m.group(1): return m.group(1) + ' ' * len(m.group(2)) + m.group(3)
+        if m.group(4): return m.group(4) + ' ' * len(m.group(5)) + m.group(6)
+        return ' ' * len(m.group(0))
+    return _OPAQUE.sub(blank, html)
+
 # Normalize the artifact-read document WITHOUT ripping out structural tags.
 # These pages come in two shapes: (a) a complete <!DOCTYPE html><html>…</html>, and
 # (b) a FRAGMENT (title/meta/styles + body markup) that leans on the claude skeleton for its
@@ -25,10 +37,10 @@ import re, sys
 # collapse a DUPLICATED trailing close the skeleton sometimes adds. It must never key off a
 # bare '<!DOCTYPE html>' elsewhere (e.g. the editor JS literal) — that was the old bug.
 def unwrap(html: str) -> str:
-    i = html.lower().find('<!doctype html>')
+    i = mask(html).lower().find('<!doctype html>')
     if i > 0:
         html = html[i:]
-    low = html.lower()
+    low = mask(html).lower()
     # Two shapes come back from the artifact read:
     #  (a) skeleton + FRAGMENT  → one <html> total (the skeleton's). Keep the whole thing;
     #      sanitize() strips the skeleton's reset styles. Our head elements sit in <body>,
@@ -40,7 +52,7 @@ def unwrap(html: str) -> str:
         ds = low.rfind('<!doctype html>', 0, second)   # doctype just before the 2nd <html>
         start = ds if ds != -1 else second
         html = html[start:]
-        j = html.lower().find('</html>')                # inner doc's own close
+        j = mask(html).lower().find('</html>')          # inner doc's own close (ignoring code)
         if j != -1:
             html = html[:j + len('</html>')]
     # Collapse any doubled trailing close the skeleton may add.
@@ -51,23 +63,37 @@ CS = re.compile(r'<[a-z][a-z0-9]*-[a-z0-9-]+\b[^>]*/>', re.I)
 CI = re.compile(r'<([a-z][a-z0-9]*-[a-z0-9-]+)\b[^>]*>[^<]*?</\1\s*>', re.I)
 CA = re.compile(r'</?[a-z][a-z0-9]*-[a-z0-9-]+\b[^>]*>', re.I)
 
+def _sub(pattern, repl, html, flags=0):
+    """re.sub, but only for matches that start in real markup (not inside script/style/comments)."""
+    rx = re.compile(pattern, flags) if isinstance(pattern, str) else pattern
+    m = mask(html)
+    out, last = [], 0
+    for mt in rx.finditer(html):
+        if m[mt.start()] == ' ' and html[mt.start()] != ' ':
+            continue  # inside code: leave it alone
+        out.append(html[last:mt.start()])
+        out.append(mt.expand(repl) if isinstance(repl, str) else repl(mt))
+        last = mt.end()
+    out.append(html[last:])
+    return ''.join(out)
+
 def sanitize(html: str) -> str:
-    html = CS.sub('', html)
+    html = _sub(CS, '', html)
     prev = None
     while prev != html:
         prev = html
-        html = CI.sub('', html)
-    html = CA.sub('', html)
-    html = re.sub(r'\s+data-new-gr-[a-z0-9-]+(="[^"]*")?', '', html)
-    html = re.sub(r'\s+data-gr-[a-z0-9-]+(="[^"]*")?', '', html)
-    html = re.sub(r'\s+data-grammarly-[a-z0-9-]+(="[^"]*")?', '', html)
-    html = re.sub(r'\s+data-gpts?-[a-z0-9-]+(="[^"]*")?', '', html)
+        html = _sub(CI, '', html)
+    html = _sub(CA, '', html)
+    for a in ('data-new-gr-', 'data-gr-', 'data-grammarly-', 'data-gpts?-'):
+        html = _sub(r'\s+' + a + r'[a-z0-9-]+(="[^"]*")?', '', html)
     # Remove EVERY claude skeleton reset <style> (they can duplicate across publish cycles,
     # and come in variants: ":root{color-scheme:light}…" or ":root{color-scheme:light;box-sizing:…}…").
-    html = re.sub(r'<style>:root\{color-scheme:light[;}][\s\S]*?</style>', '', html)
-    html = re.sub(r'<style>\s*artifact-[\s\S]*?</style>', '', html)
-    html = re.sub(r'<style>\s*</style>', '', html)
-    html = re.sub(r'(<body\b[^>]*?)\s+class=""', r'\1', html)
+    # A <style> tag itself is real markup (mask keeps its opening tag), so this only hits real blocks,
+    # never the editor's LU_SKELETON string inside <script>.
+    html = _sub(r'<style>:root\{color-scheme:light[;}][\s\S]*?</style>', '', html)
+    html = _sub(r'<style>\s*artifact-[\s\S]*?</style>', '', html)
+    html = _sub(r'<style>\s*</style>', '', html)
+    html = _sub(r'(<body\b[^>]*?)\s+class=""', r'\1', html)
     return html
 
 def main():
@@ -75,8 +101,8 @@ def main():
     raw = open(src, encoding='utf-8').read()
     out = sanitize(unwrap(raw))
     open(dst, 'w', encoding='utf-8').write(out)
-    low = out.lower()
-    custom = len(CA.findall(out))
+    low = mask(out).lower()
+    custom = len(CA.findall(mask(out)))
     # Site-agnostic structural sanity: one well-formed document, no extension cruft,
     # a title, and non-trivial size. (Do NOT hard-code brand strings — this runs on any site.)
     ok = (out.lstrip().lower().startswith('<!doctype html>')
