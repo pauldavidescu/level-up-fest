@@ -293,6 +293,8 @@ button.chip{cursor:pointer}
 .ln-prev .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ln-hero .ln-prev{background:rgba(255,255,255,.9);color:var(--fg)}
 .ln-hero .ln-prev b,.ln-hero .ln-prev a{color:var(--fg);text-shadow:none}
+.ln-seeprof{display:inline-block;background:#E3F25C;color:#14212B!important;font-weight:800;font-size:16px;padding:12px 20px;border-radius:999px;text-decoration:none!important;text-shadow:none!important;box-shadow:0 6px 18px rgba(227,242,92,.35)}
+.ln-seeprof:hover{background:#F0FA8A}
 .ln-hero .ln-prev .muted{color:var(--muted)!important;text-shadow:none}
 .ln-hero .ln-prev a{color:var(--blue)!important;text-decoration:underline}
 .ln-hold{border-color:var(--olive)}
@@ -800,10 +802,10 @@ function lunchBook(){
     <p class="ln-place">${esc(L.t)} · ${lunchPlace(L)}</p>
     <div class="stack small" style="gap:8px">
       <div class="check"><i class="y">✓</i><span><b>Now:</b> your seat is saved</span></div>
-      <div class="check"><i>2</i><span><b>Two days before:</b> a text with who you're sitting beside, and why</span></div>
+      <div class="check"><i>2</i><span><b>Two days before:</b> an email with the profiles of everyone at your table</span></div>
       <div class="check"><i>3</i><span><b>At lunch:</b> eat well and bring one challenge</span></div>
     </div>
-    <p class="small"><a href="#profile">See your profile</a>, it's what your seatmates get.</p>${LIVE.on?"":`<p class="small">Prototype: nothing was sent or saved.</p>`}`; };
+    <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><a class="ln-seeprof" href="#profile">See your profile →</a><span class="small">It's what your seatmates get.</span></div>${LIVE.on?"":`<p class="small">Prototype: nothing was sent or saved.</p>`}`; };
   if(LIVE.on){
     if(!LIVE.uid){ lunchPickSet(pick); LIVE.pending="lunch"; liveOpen(ME.email); return; }
     const btn=document.querySelector('#ln-form button[type="submit"]'); if(btn){ btn.disabled=true; btn.textContent="Booking..."; }
