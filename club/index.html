@@ -237,10 +237,25 @@ button.chip{cursor:pointer}
 .pfchips .chip:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:2px}
 /* lunch css */
 /* ---------- Lunch RSVP page ---------- */
-.ln-hero{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;padding:clamp(20px,4vw,40px);padding-top:max(38%,170px);background:#121B21;color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:start}
+.ln-hero{position:relative;overflow:hidden;isolation:isolate;border-radius:20px;padding:clamp(20px,4vw,40px);padding-top:max(9%,90px);background:#121B21;color:#fff;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:start}
 .ln-hero .ln-hero-bg{position:absolute;top:0;left:0;right:0;z-index:-1;margin:0}
-.ln-hero-bg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;-webkit-mask-image:linear-gradient(180deg,#000 42%,transparent 82%);mask-image:linear-gradient(180deg,#000 42%,transparent 82%)}
+.ln-hero-bg img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 62%;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 96%);mask-image:linear-gradient(180deg,#000 55%,transparent 96%)}
 .ln-hero h1,.ln-hero .lede,.ln-hero .eyebrow{text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.ln-hero > .stack{padding-top:max(44%,120px)}
+.ln-hero .ln-card{background:rgba(10,20,28,.42);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.ln-hero .ln-card h2,.ln-hero .ln-card h3,.ln-hero .ln-card label,.ln-hero .ln-card b{color:#fff}
+.ln-hero .ln-card p,.ln-hero .ln-card .small{color:#E8EEF2}
+.ln-hero .ln-card .eyebrow{color:#E9EDB8!important}
+.ln-hero .ln-card h2,.ln-hero .ln-card .eyebrow,.ln-hero .ln-card p,.ln-hero .ln-card label{text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.ln-hero .ln-opt{background:rgba(255,255,255,.80);border-color:rgba(255,255,255,.85)}
+.ln-hero .ln-opt b{color:var(--fg)}
+.ln-hero .ln-opt:has(input:checked){background:rgba(255,255,255,.94);border-color:var(--olive)}
+.ln-hero .ln-opt,.ln-hero .ln-opt *{text-shadow:none}
+.ln-hero .ln-opt .t span{color:#33424C}
+.ln-hero .ln-card input[type=text],.ln-hero .ln-card input[type=email],.ln-hero .ln-card input[type=tel],.ln-hero .ln-card textarea{background:rgba(255,255,255,.92);color:var(--fg)}
+.ln-hero .ln-steps span{background:rgba(255,255,255,.35)}
+.ln-hero .ln-steps span.on{background:var(--olive)}
+@media (max-width:820px){.ln-hero{padding-top:max(48%,150px)}.ln-hero > .stack{padding-top:0}.ln-hero .ln-card{background:rgba(10,20,28,.55)}}
 .ln-hero h1{color:#fff;font-size:clamp(30px,4.6vw,48px);line-height:1.05}
 .ln-hero p{color:#E4F0F7}
 .ln-hero .eyebrow{color:#E9EDB8}
