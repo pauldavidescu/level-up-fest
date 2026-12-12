@@ -542,7 +542,7 @@ function liveLoad(){
   sc.onload=async()=>{ try{ await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}); LIVE.ready=true; Clerk.addListener(()=>liveUser()); liveUser(); }catch(e){ console.warn("Clerk",e); toast("Sign-in couldn't load. Please refresh."); } };
   sc.onerror=()=>toast("Sign-in couldn't load. Check your connection and refresh.");
   document.head.appendChild(sc);
-  if(LIVE.api) fetch(LIVE.api).then(r=>r.json()).then(j=>{ if(j.ok){ liveLunches(j.lunches); if(location.hash==="#lunch"&&!document.querySelector('#ln-form fieldset[data-step="1"][hidden]')) render(); } }).catch(()=>{});
+  if(LIVE.api) fetch(LIVE.api).then(r=>r.json()).then(j=>{ if(j.ok){ liveLunches(j.lunches); if(document.getElementById("ln-form")&&!document.querySelector('#ln-form fieldset[data-step="1"][hidden]')) render(); } }).catch(()=>{});
 }
 async function liveUser(){
   const u = window.Clerk && Clerk.user;
@@ -560,10 +560,10 @@ async function liveUser(){
   ME.name=(ME.full||email).split(/[\s@]/)[0]||"there";
   let next=LIVE.pending, snap=null; LIVE.pending=null;
   try{ const sp=JSON.parse(sessionStorage.getItem("lulz-pending")||"null"); sessionStorage.removeItem("lulz-pending"); if(!next&&sp){ next=sp.next; snap=sp.form; } }catch(e){}
-  if(next==="book"&&snap){ if(location.hash!=="#lunch") location.hash="lunch"; render(); lunchRestore(snap); }
+  if(next==="book"&&snap){ if(!document.getElementById("ln-form")) location.hash="lunch"; render(); lunchRestore(snap); }
   if(next==="book"){ lunchBook(); return; }
   if(next==="profile"){ toast(ME.saved?"Welcome back, "+ME.name+".":"Welcome, "+ME.name+". Let's make your profile."); location.hash="profile-edit"; return; }
-  if(location.hash!=="#lunch") render();
+  if(!document.getElementById("ln-form")) render();
   else { const n=document.getElementById("ln-name"), m=document.getElementById("ln-email"); if(n&&!n.value) n.value=ME.full; if(m){ m.value=email; m.readOnly=true; } }
 }
 /* wellness menu: edit this list to add or remove options for every member */
@@ -589,7 +589,8 @@ V.welcome = () => `
       <span class="eyebrow">Level Up Clubhouse · Vancouver</span>
       <h1>Level Up your relationships, wellness, and career in the same room.</h1>
       <p class="lede">Make networking and all levels of personal growth actually compound, with the same vetted people, offline, all year.</p>
-      <div class="row"><a class="btn" href="#welcome" data-top="1" style="text-decoration:none;background:var(--olive);color:#1b1d08">Start a profile</a></div>
+      <div class="row"><a class="btn" href="#welcome" data-top="1" style="text-decoration:none;background:var(--olive);color:#1b1d08">Start a profile</a><a class="btn ghostw" href="#welcome" data-lnfocus="1" style="text-decoration:none">Book a free lunch</a></div>
+      <p class="small">The easiest way in: come to a lunch. Your first one is on us.</p>
     </div>
     <div class="hero-side">
     <figure class="hero-photo" data-photo="hero">
@@ -605,6 +606,8 @@ V.welcome = () => `
     </form>
     </div>
   </section>
+  <div class="stack ln-bridge" style="gap:4px;text-align:center;padding-top:8px"><span class="eyebrow">Start here</span><h2>Your way in is lunch</h2><p class="muted">Make your profile, book a seat, and meet the people worth seeing again.</p></div>
+  ${V.lunch()}
   `;
 
 
@@ -782,7 +785,7 @@ function lunchBook(){
 document.addEventListener("click",e=>{
   if(document.body.classList.contains("editing")) return;
   const n=e.target.closest("[data-lnnext]"); if(n){ e.preventDefault(); lunchStep(+n.dataset.lnnext); return; }
-  const f=e.target.closest("[data-lnfocus]"); if(f){ e.preventDefault(); window.scrollTo({top:0,behavior:"smooth"}); setTimeout(()=>{const r=document.querySelector('#ln-form input[name="lunch"]:checked'); if(r) r.focus();},400); return; }
+  const f=e.target.closest("[data-lnfocus]"); if(f){ e.preventDefault(); const card=document.getElementById("ln-card"); if(card) card.scrollIntoView({behavior:"smooth",block:"center"}); else window.scrollTo({top:0,behavior:"smooth"}); setTimeout(()=>{const r=document.querySelector('#ln-form input[name="lunch"]:checked'); if(r) r.focus();},400); return; }
   const h=e.target.closest("[data-lnhow]"); if(h){ e.preventDefault(); const s=document.getElementById("ln-how"); if(s) s.scrollIntoView({behavior:"smooth"}); }
 });
 document.addEventListener("click",e=>{
