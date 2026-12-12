@@ -451,10 +451,11 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
 
   function apply(v){
     cur=v; var view=document.getElementById('view'); if(!view) return; var d=vw(v);
-    var cand=[].slice.call(view.querySelectorAll(SEL)).filter(function(el){ return !el.querySelector('svg,img,input,select,textarea'); });
+    var LIVEBITS='.mh,.ln-card,[data-noedit]'; /* drawn from live data: not editable, and skipped so positions stay the same signed in or out */
+    var cand=[].slice.call(view.querySelectorAll(SEL)).filter(function(el){ return !el.querySelector('svg,img,input,select,textarea') && !el.closest(LIVEBITS); });
     cand=cand.filter(function(el){ return !cand.some(function(o){ return o!==el && el.contains(o); }); });
     cand.forEach(function(el,i){ el.dataset.luId='E'+i; el._luOrig=el.innerHTML; if(d.text['E'+i]!=null) el.innerHTML=d.text['E'+i]; });
-    var blks=[].slice.call(view.querySelectorAll(BLK)).filter(function(b){return b.id!=='toast';});
+    var blks=[].slice.call(view.querySelectorAll(BLK)).filter(function(b){return b.id!=='toast' && !b.closest('.mh');});
     blks.forEach(function(b,i){ b.dataset.luB='B'+i; b.classList.add('lu-blk'); });
     var parents=[]; blks.forEach(function(b){ if(parents.indexOf(b.parentNode)<0) parents.push(b.parentNode); });
     parents.forEach(function(p,i){ p.dataset.luP='P'+i; var ord=d.order['P'+i]; if(ord) ord.forEach(function(bid){ var c=p.querySelector(':scope > [data-lu-b="'+bid+'"]'); if(c) p.appendChild(c); }); });
