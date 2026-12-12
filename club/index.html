@@ -377,9 +377,10 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent}
 .ln-photo img{display:block;width:100%;aspect-ratio:21/9;object-fit:cover;object-position:50% 40%}
 .ln-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 16px;background:linear-gradient(transparent,rgba(8,30,45,.8));color:#fff;font-family:var(--display);font-weight:800;font-size:clamp(18px,2.6vw,26px)}
 .ln-faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.ln-faq{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 28px}
+.ln-faq{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0 28px}
 .ln-faq details{border-top:1px solid var(--line);padding:12px 0}
-.ln-faq summary{font-family:var(--display);font-weight:700;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.ln-faq summary{font-family:var(--display);font-weight:700;font-size:15px;cursor:pointer;list-style:none;display:block;position:relative;padding-right:28px;overflow-wrap:anywhere}
+.ln-faq summary::after{position:absolute;right:2px;top:-2px}
 .ln-faq summary::after,.ln-faqs>summary::after{content:"+";font-weight:700;font-size:20px;line-height:1;color:var(--blue);flex:none}
 .ln-faq details[open]>summary::after,.ln-faqs[open]>summary::after{content:"\2212"}
 .ln-faq summary::-webkit-details-marker,.ln-faqs>summary::-webkit-details-marker{display:none}
@@ -795,8 +796,8 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
     <h2>Come once as a guest.</h2>
     <a class="btn" href="#lunch" data-lnfocus="1">Book my seat</a>
   </section>
-  <details class="ln-faqs">
-    <summary><h2>Good questions</h2></summary>
+  <section class="ln-faqs stack" style="gap:6px">
+    <h2>FAQs</h2>
     <div class="ln-faq">
       <details><summary>Can I come if I'm not a member?</summary><p class="small muted">Yes, once, as a guest. It's the best way to see if it's your crowd. After that, lunches are for members.</p></details>
       <details><summary>What happens with my bio?</summary><p class="small muted">Only the people seated beside you get it, by text, before that lunch. Nothing is posted publicly.</p></details>
@@ -805,7 +806,7 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
       <details><summary>What should I bring?</summary><p class="small muted">An appetite, and one thing you're working on that you'd love input on.</p></details>
       <details><summary>Can I stop the texts?</summary><p class="small muted">Any time. Reply STOP and we won't text you again.</p></details>
     </div>
-  </details>
+  </section>
   <p class="small muted" style="text-align:center">A Level Up Advisors community. Take care of your current self, your future potential, and your people.</p><i data-lu-scope-end hidden></i>`;
 
 /* Booking: 1 pick a lunch, 2 sign in and make your profile (the profile page), 3 confirm the seat. */
