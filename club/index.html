@@ -230,7 +230,7 @@ button.chip{cursor:pointer}
 .aboutme a{color:var(--blue-ink);font-weight:600}
 /* profile form */
 .pf label{font-size:13px;font-weight:600}
-.pf input[type=text],.pf input[type=url],.pf input[type=email],.pf input[type=tel],.pf textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.pf input[type=text],.pf input[type=url],.pf input[type=email],.pf input[type=tel],.pf select,.pf textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .pf textarea{resize:vertical;min-height:72px}
 .pf legend{margin-bottom:8px}
 .pfchips .chip{color:var(--fg);background:var(--sunk);border-color:var(--line);cursor:pointer;display:inline-flex;align-items:center}
@@ -876,6 +876,7 @@ async function pfPullPhoto(){
 }
 /* Grey examples in empty boxes: Paul's own answers. They vanish when you click in. */
 /* Paul's answers, kept apart from PROFILE_DEFAULT so the public build keeps them as examples. */
+const MY_SQUADS = ["Kits Coffee Club"];
 const PROFILE_EXAMPLE = {
   full:"Paul Davidescu", squad:"Kitsilano Squad",
   levelup:"A healthy back and no injuries as I conquer a half Ironman on May 30 in Victoria. Always looking to raise my HRV and sleep scores, and to work remotely from cities that inspire me and my tribe.",
@@ -923,7 +924,10 @@ V["profile-edit"] = () => {
       <div class="avatar xl o" id="pf-av">${(ME.photo||usePhotoHint)?`<img src="${esc(ME.photo||ME.photoHint)}" alt="">`:esc((ME.name||ME.full||"?")[0])}</div>
       <div class="stack" style="gap:6px"><label for="pf-photo">Profile photo</label>${usePhotoHint?`<p class="small muted">We used the photo from your sign-in. Choose another if you like.</p>`:""}<input id="pf-photo" type="file" accept="image/*"></div>
     </div>
-    <div class="stack" style="gap:6px;max-width:420px"><label for="pf-squad">Squad</label><input id="pf-squad" type="text" value="${esc(ME.squad)}" placeholder="${esc(EG.squad)}"></div>
+    <div class="stack" style="gap:6px;max-width:420px"><label for="pf-squad"><a href="https://claude.ai/artifact/1dr4d2sSQwFR2RFR9oDchp" target="_blank" rel="noopener">Your Squad</a></label>
+      <select id="pf-squad">${(()=>{ const opts=MY_SQUADS.concat(ME.squad&&!MY_SQUADS.includes(ME.squad)?[ME.squad]:[]);
+        return `<option value="">Not in a squad yet</option>`+opts.map(o=>`<option ${o===ME.squad?"selected":""}>${esc(o)}</option>`).join(""); })()}</select>
+      <a class="btn ghost" href="https://cal.com/level-up-with-paul-davidescu/15min" target="_blank" rel="noopener" style="align-self:flex-start;text-decoration:none">Inquire about the next Squad</a></div>
     <div class="stack" style="gap:6px"><b>A "slashapreneur" in</b><p class="small muted">Other projects or brands, with a link.</p>
       <div class="stack" id="pf-slash" style="gap:6px">${slash.map(x=>`<div class="grid g2 pfrow" style="gap:6px"><input type="text" class="pf-sn" aria-label="Project or brand" value="${esc(x.name)}" placeholder="${esc(EG.sn)}"><input type="url" class="pf-su" aria-label="Link" value="${esc(x.url)}" placeholder="${esc(EG.su)}"></div>`).join("")}</div>
       <button type="button" class="btn ghost" data-pfadd="1" style="align-self:flex-start">+ Add another</button>
