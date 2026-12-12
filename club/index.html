@@ -5,7 +5,7 @@
 <title>Level Up Clubhouse</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap">
 <style>
 /* Layout: app shell. Left rail of rooms (stacks to a scrolling tab strip on phones), one working canvas, a role switch for Member / Advisor / Building. */
 :root{
@@ -423,7 +423,7 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
   <div class="brand"><b>LEVEL UP</b><i>CLUBHOUSE</i></div>
   <div class="roles" role="group" aria-label="View as">
     <button id="role-guest" data-role="guest" aria-pressed="false">Main page</button>
-    <button id="role-lunch" data-role="lunch" aria-pressed="false">Lunch RSVP</button>
+    <button id="role-lunch" data-role="lunch" aria-pressed="true">Lunch RSVP</button>
   </div>
 </div></header>
 
@@ -431,7 +431,7 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
   <nav class="rail" id="rail" aria-label="Sections"></nav>
   <main id="view" tabindex="-1"></main>
 </div>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" hidden=""></div>
 
 <script type="application/json" id="lu-edits">{"v":1,"at":1797042792268,"views":{"welcome":{"text":{},"order":{}},"home":{"text":{"E1":"Good morning, Tao. Your year is on track."},"order":{"P1":["B2","B3","B4"],"P2":["B7","B8"]}},"lunch":{"text":{"E7":"\"Networking\" lunches or dinners are broken...does this sound familiar?"},"order":{"P1":["B2","B3","B4"],"P2":["B7","B8","B9","B10"],"P3":["B12","B13","B14"]},"img":{}}}}</script>
 <script>
@@ -1221,4 +1221,5 @@ if(!location.hash){try{const l=localStorage.getItem("lulz-last");if(signedIn&&l&
 liveLoad();
 render();
 </script>
+
 </body></html>

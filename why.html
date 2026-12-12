@@ -562,12 +562,40 @@
   var MODE='local';        // 'live' when hosted on claude.ai as owner, else 'local'
   var artCap=null;          // resolved artifact capability namespace (owner only)
 
+  function cleanClone(clone){
+    // keep artifact runtime wrappers' children, drop the wrapper tags themselves
+    [].slice.call(clone.querySelectorAll('artifact-sync,artifact-local')).forEach(function(el){
+      var p=el.parentNode; if(!p) return;
+      while(el.firstChild) p.insertBefore(el.firstChild, el);
+      p.removeChild(el);
+    });
+    // drop every remaining custom-element node — browser-extension injections
+    // (Grammarly / Superhuman / ChatGPT-sidebar etc.); our pages use no hyphenated tags
+    [].slice.call(clone.querySelectorAll('*')).forEach(function(el){
+      if(el.tagName && el.tagName.indexOf('-')!==-1) el.remove();
+    });
+    // drop injected <style> blocks: claude skeleton reset, runtime display:contents, empties
+    [].slice.call(clone.querySelectorAll('style')).forEach(function(s){
+      var t=(s.textContent||'');
+      if(t.indexOf('color-scheme:light')!==-1 && t.indexOf('--')===-1) s.remove();
+      else if(/artifact-(sync|local)[^}]*display:contents/.test(t)) s.remove();
+      else if(t.replace(/\s/g,'')==='') s.remove();
+    });
+    // drop extension-injected attributes + any empty class=""
+    [].slice.call(clone.querySelectorAll('*')).forEach(function(el){
+      if(el.attributes){ [].slice.call(el.attributes).forEach(function(a){
+        if(/^data-(new-gr|gr|grammarly|gpt)/i.test(a.name)) el.removeAttribute(a.name);
+      }); }
+      if(el.getAttribute && el.getAttribute('class')==='') el.removeAttribute('class');
+    });
+  }
   function buildHTML(){
     var clone=document.documentElement.cloneNode(true);
     var bar=clone.querySelector('#lu-editbar'); if(bar) bar.remove();
     var la=clone.querySelector('#lu-launch'); if(la) la.remove();
     [].slice.call(clone.querySelectorAll('.lu-handle')).forEach(function(h){h.remove();});
     [].slice.call(clone.querySelectorAll('[contenteditable]')).forEach(function(e){e.removeAttribute('contenteditable');});
+    cleanClone(clone);   // strip extension + runtime cruft BEFORE publishing (keeps the artifact clean at source)
     var cb=clone.querySelector('body'); if(cb) cb.classList.remove('editing');
     return '<!DOCTYPE html>\n'+clone.outerHTML;
   }
