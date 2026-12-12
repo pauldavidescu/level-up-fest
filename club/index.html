@@ -80,6 +80,11 @@ main{min-width:0;display:flex;flex-direction:column;gap:22px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.pf-social>summary,.pf-social-more>summary{cursor:pointer;font-weight:600}
+.pf-social{border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:12px 14px}
+.pfreq .grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}#pf-dob{min-width:0;width:100%;box-sizing:border-box}
+.pf-social .grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}.pf-social input{min-width:0;width:100%;box-sizing:border-box}
+.pf-social-more>summary{font-weight:500;color:var(--blue-ink,#1d4e89)}
 .stack{display:flex;flex-direction:column;gap:12px}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .spread{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
@@ -230,7 +235,7 @@ button.chip{cursor:pointer}
 .aboutme a{color:var(--blue-ink);font-weight:600}
 /* profile form */
 .pf label{font-size:13px;font-weight:600}
-.pf input[type=text],.pf input[type=url],.pf input[type=email],.pf input[type=tel],.pf select,.pf textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.pf input[type=text],.pf input[type=url],.pf input[type=email],.pf input[type=tel],.pf input[type=date],.pf select,.pf textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .pf textarea{resize:vertical;min-height:72px}
 .pf legend{margin-bottom:8px}
 .pfchips .chip{color:var(--fg);background:var(--sunk);border-color:var(--line);cursor:pointer;display:inline-flex;align-items:center}
@@ -620,7 +625,14 @@ const LIVE = {
   on: false, ready: false, admin: false, pending: null, uid: null
 };
 LIVE.on = /^https?:$/.test(location.protocol);
-const BLANK_PROFILE = {full:"",squad:"",levelup:"",acts:[],dbaRole:"",dba:{name:"",url:""},slash:[],excited:"",remember:"",innate:"",photo:""};
+const SOCIALS = [["linkedin","LinkedIn","https://www.linkedin.com/in/"],["instagram","Instagram","https://www.instagram.com/"],["x","X","https://x.com/"],
+  ["facebook","Facebook","https://www.facebook.com/"],["youtube","YouTube","https://www.youtube.com/@"],["tiktok","TikTok","https://www.tiktok.com/@"],["github","GitHub","https://github.com/"]];
+/* turn "@handle", "linkedin.com/in/x" or a full link into one https link */
+function socialUrl(base,v){ v=String(v||"").trim(); if(!v) return "";
+  if(/^https?:\/\//i.test(v)) return v.replace(/^http:\/\//i,"https://");
+  if(/^(www\.)?[a-z0-9-]+\.[a-z]{2,}\//i.test(v)) return "https://"+v;
+  return base+v.replace(/^@/,"").replace(/^\/+/,""); }
+const BLANK_PROFILE = {dob:"",socials:{},full:"",squad:"",levelup:"",acts:[],dbaRole:"",dba:{name:"",url:""},slash:[],excited:"",remember:"",innate:"",photo:""};
 if(LIVE.on){ Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {saved:false, email:""}); }
 async function clubApi(action, body){
   if(!LIVE.api) throw new Error("Saving opens soon. The club server isn't connected yet.");
@@ -657,11 +669,14 @@ async function liveUser(){
   LIVE.uid=u.id;
   const email=(u.primaryEmailAddress&&u.primaryEmailAddress.emailAddress)||"";
   Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {full:u.fullName||[u.firstName,u.lastName].filter(Boolean).join(" ")||"", email, saved:false, photoHint:u.hasImage&&u.imageUrl?u.imageUrl:"", mobile:(u.primaryPhoneNumber&&u.primaryPhoneNumber.phoneNumber)||""});
+  const li=(u.externalAccounts||[]).find(a=>/linkedin/i.test(a.provider||""));
+  ME.viaLinkedIn=!!li; ME.liHint=li&&li.username?"https://www.linkedin.com/in/"+li.username.replace(/^\/+/,""):"";
   try{
     const j=await clubApi("me");
     LIVE.admin=!!j.admin; document.body.classList.toggle("admin", LIVE.admin);
     ME.bookings=Array.isArray(j.bookings)?j.bookings:[];
     if(j.profile){ const nm=ME.full, em=ME.email, mo=ME.mobile; Object.assign(ME, j.profile, {saved:true}); if(!ME.full) ME.full=nm; if(!ME.email) ME.email=em; if(!ME.mobile) ME.mobile=mo; }
+    ME.socials=ME.socials||{}; if(!ME.socials.linkedin&&ME.liHint) ME.socials.linkedin=ME.liHint;
     liveLunches(j.lunches);
   }catch(e){ console.warn(e); }
   ME.name=(ME.full||email).split(/[\s@]/)[0]||"there";
@@ -1060,6 +1075,7 @@ V.profile = () => {
       <div class="stack" style="gap:10px;min-width:0;flex:1">
         <div class="spread" style="align-items:center"><span class="eyebrow">Level Up Club · ${esc(ME.squad)}</span><a class="btn" href="#profile-edit" style="background:#fff;color:var(--blue-ink);text-decoration:none;padding:7px 12px">✎ Edit my profile</a></div>
         <h1>${esc(ME.full)}</h1>
+        ${(()=>{ const so=ME.socials||{}, l=SOCIALS.filter(s=>/^https:\/\/\S+$/.test(so[s[0]]||"")); return l.length?`<p class="small pf-links">${l.map(s=>`<a href="${esc(so[s[0]])}" target="_blank" rel="noopener" style="color:#fff">${s[1]}</a>`).join(" · ")}</p>`:""; })()}
         ${ME.excited?`<p><b style="color:#fff">Most excited to be working on right now:</b> ${esc(ME.excited)}</p>`:""}
         <div class="stack" style="gap:6px">
           <b class="small" style="color:#fff">Wellness I'm most into these days</b>
@@ -1121,10 +1137,11 @@ V["profile-edit"] = () => {
   <form id="pf-form" class="stack pf" novalidate>
   <section class="panel stack pfreq">
     <div class="stack" style="gap:2px"><span class="eyebrow">Required</span><p class="small muted">We pre-filled what we could from your sign-in.</p></div>
-    <div class="grid g3">
+    <div class="grid g2">
       <div class="stack" style="gap:6px"><label for="pf-full">Full name</label><input id="pf-full" type="text" autocomplete="name" value="${esc(ME.full)}" placeholder="${esc(EG.full)}"></div>
       <div class="stack" style="gap:6px"><label for="pf-email">Email</label><input id="pf-email" type="email" autocomplete="email" value="${esc(ME.email||"")}" placeholder="you@company.com"></div>
       <div class="stack" style="gap:6px"><label for="pf-mobile">Cell #</label><input id="pf-mobile" type="tel" autocomplete="tel" value="${esc(ME.mobile||"")}" placeholder="604 555 0123"></div>
+      <div class="stack" style="gap:6px"><label for="pf-dob">Date of birth</label><input id="pf-dob" type="date" autocomplete="bday" value="${esc(ME.dob||"")}" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"><span class="small muted">Never shown on your profile.</span></div>
     </div>
     ${ta("pf-levelup","Things I want to level up in my wellness and personal life for 2027",ME.levelup,"",EG.levelup)}
     <fieldset class="stack" id="pf-acts" style="gap:8px;border:0;padding:0;margin:0"><legend><b>What wellness activities are you most into these days?</b> <span class="small muted">Pick at least one.</span></legend>
@@ -1142,6 +1159,14 @@ V["profile-edit"] = () => {
       <div class="avatar xl o" id="pf-av">${(ME.photo||usePhotoHint)?`<img src="${esc(ME.photo||ME.photoHint)}" alt="">`:esc((ME.name||ME.full||"?")[0])}</div>
       <div class="stack" style="gap:6px"><label for="pf-photo">Profile photo</label>${usePhotoHint?`<p class="small muted">We used the photo from your sign-in. Choose another if you like.</p>`:""}<input id="pf-photo" type="file" accept="image/*"></div>
     </div>
+    ${(()=>{ const so=ME.socials||{}, inp=s=>`<div class="stack" style="gap:6px"><label for="pf-so-${s[0]}">${s[1]}</label><input id="pf-so-${s[0]}" class="pf-so" data-net="${s[0]}" type="url" inputmode="url" value="${esc(so[s[0]]||"")}" placeholder="${esc(s[2].replace(/^https:\/\/(www\.)?/,""))}yourname"></div>`;
+      const more=SOCIALS.slice(3), anyMore=more.some(s=>so[s[0]]), anyAt=SOCIALS.some(s=>so[s[0]])||ME.viaLinkedIn;
+      return `<details class="pf-social"${anyAt?" open":""}><summary>Social profiles <span class="small muted">Optional</span></summary>
+      <div class="stack" style="gap:10px;margin-top:10px">
+        ${ME.viaLinkedIn&&!so.linkedin?`<p class="small muted">You signed in with LinkedIn, but LinkedIn keeps your profile link private. <a href="https://www.linkedin.com/in/me/" target="_blank" rel="noopener">Open your LinkedIn profile</a>, copy the link from the address bar and paste it below.</p>`:""}
+        <div class="grid g3">${SOCIALS.slice(0,3).map(inp).join("")}</div>
+        <details class="pf-social-more"${anyMore?" open":""}><summary>+ Add other profiles</summary><div class="grid g4" style="margin-top:10px">${more.map(inp).join("")}</div></details>
+      </div></details>`; })()}
     <div class="stack" style="gap:6px;max-width:420px"><label for="pf-squad"><a href="https://claude.ai/artifact/1dr4d2sSQwFR2RFR9oDchp" target="_blank" rel="noopener">Your Squad</a></label>
       <select id="pf-squad">${(()=>{ const opts=MY_SQUADS.concat(ME.squad&&!MY_SQUADS.includes(ME.squad)?[ME.squad]:[]);
         return `<option value="">Not in a squad yet</option>`+opts.map(o=>`<option ${o===ME.squad?"selected":""}>${esc(o)}</option>`).join(""); })()}</select>
@@ -1164,20 +1189,23 @@ function pfSave(){
   const full=v("pf-full").trim(), pfErr=m=>{ const er=document.getElementById("pf-err"); er.textContent=m; er.hidden=false; er.scrollIntoView({block:"center"}); };
   document.querySelectorAll(".pf .bad").forEach(x=>x.classList.remove("bad"));
   let site=v("pf-colink").trim(); if(site&&!/^https?:\/\//i.test(site)) site="https://"+site; site=site.replace(/^http:\/\//i,"https://");
+  const dob=v("pf-dob").trim(), dobY=+dob.slice(0,4), dobOk=/^\d{4}-\d{2}-\d{2}$/.test(dob)&&dobY>=1900&&dob<=new Date().toISOString().slice(0,10);
+  const socials={}; let soBad=null; SOCIALS.forEach(s=>{ const el=document.getElementById("pf-so-"+s[0]); const u=socialUrl(s[2],el&&el.value); if(u){ if(/^https:\/\/[^\s.]+\.\S+$/.test(u)) socials[s[0]]=u; else soBad=soBad||[el,s[1]]; } });
   const email=v("pf-email").trim(), mobile=v("pf-mobile").trim(), actsN=document.querySelectorAll('.pfchips input:checked').length;
-  const need=[["pf-full",full,"your name"],["pf-email",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),"an email"],["pf-mobile",mobile.replace(/\D/g,"").length>=10,"your cell #"],
+  const need=[["pf-full",full,"your name"],["pf-email",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),"an email"],["pf-mobile",mobile.replace(/\D/g,"").length>=10,"your cell #"],["pf-dob",dobOk,"your date of birth"],
     ["pf-levelup",v("pf-levelup").trim(),"what you want to level up in 2027"],["pf-acts",actsN,"at least one wellness activity"],
     ["pf-role",v("pf-role").trim(),"what you do"],["pf-co",v("pf-co").trim(),"where you do it"],["pf-colink",/^https:\/\/[^\s.]+\.\S+$/.test(site),"your website"]].filter(x=>!x[1]);
   if(need.length){ need.forEach(x=>{ const el=document.getElementById(x[0]); if(el) el.classList.add("bad"); });
     const names=need.map(x=>x[2]); return pfErr("Please add "+(names.length>1?names.slice(0,-1).join(", ")+" and "+names.slice(-1):names[0])+"."); }
+  if(soBad){ soBad[0].classList.add("bad"); soBad[0].closest("details").open=true; return pfErr("Check your "+soBad[1]+" link."); }
   const after=()=>{ if(lunchPick()){ location.hash="lunch"; toast("Profile saved. Now confirm your seat."); } else { location.hash="profile"; toast("Profile saved. This is what members see."); } };
   const acts=[...document.querySelectorAll('.pfchips input:checked')].map(i=>i.value);
   const slash=[...document.querySelectorAll('#pf-slash .pfrow')].map(r=>({name:r.querySelector('.pf-sn').value.trim(),url:r.querySelector('.pf-su').value.trim()})).filter(x=>x.name);
   Object.assign(ME,{full,name:full.split(/\s+/)[0],squad:v("pf-squad").trim(),levelup:v("pf-levelup").trim(),acts,dbaRole:v("pf-role").trim(),
-    dba:{name:v("pf-co").trim(),url:site},email,mobile,slash,excited:v("pf-excited").trim(),remember:v("pf-remember").trim(),innate:v("pf-innate").trim(),saved:true});
+    dba:{name:v("pf-co").trim(),url:site},email,mobile,dob,socials,slash,excited:v("pf-excited").trim(),remember:v("pf-remember").trim(),innate:v("pf-innate").trim(),saved:true});
   if(LIVE.on){
     const btn=document.querySelector('#pf-form button[type="submit"]'), f=ME; if(btn){ btn.disabled=true; btn.textContent="Saving..."; }
-    clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate},photo:pendingPhoto||""})
+    clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,dob:f.dob,socials:f.socials,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate},photo:pendingPhoto||""})
       .then(j=>{ Object.assign(ME,j.profile,{saved:true}); if(!ME.email) ME.email=f.email; if(!ME.mobile) ME.mobile=f.mobile; ME.name=ME.full.split(/\s+/)[0]; after(); })
       .catch(e=>{ ME.saved=false; if(btn){ btn.disabled=false; btn.textContent="Save my profile"; } const er=document.getElementById("pf-err"); if(er){ er.textContent=e.message; er.hidden=false; } });
     return;
