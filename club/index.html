@@ -293,6 +293,8 @@ button.chip{cursor:pointer}
 .ln-prev .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ln-hero .ln-prev{background:rgba(255,255,255,.9);color:var(--fg)}
 .ln-hero .ln-prev b,.ln-hero .ln-prev a{color:var(--fg);text-shadow:none}
+.ln-hero .ln-prev .muted{color:var(--muted)!important;text-shadow:none}
+.ln-hero .ln-prev a{color:var(--blue)!important;text-decoration:underline}
 .ln-hold{border-color:var(--olive)}
 .pf .bad,.pf fieldset.bad .chips{outline:2px solid #C0392B;outline-offset:2px;border-radius:12px}
 .pfreq{border-left:4px solid var(--olive)}
@@ -738,7 +740,7 @@ function lunchPickSet(id){ try{ id?sessionStorage.setItem("lulz-lunchpick",id):s
 function lunchReady(){ return !!(ME.saved && ME.full && (!LIVE.on || LIVE.uid)); }
 function lunchMe(){
   const first=(ME.full||"").split(/\s+/)[0], role=[ME.dbaRole, ME.dba&&ME.dba.name].filter(Boolean).join(" at ");
-  return `<div class="who"><div class="avatar s">${ME.photo?`<img src="${esc(ME.photo)}" alt="">`:esc(first[0]||"?")}</div><div><b>${esc(ME.full)}</b>${role?`<div class="small muted">${esc(role)}</div>`:""}</div></div>
+  return `<div class="who"><div class="avatar s">${ME.photo?`<img src="${esc(ME.photo)}" alt="" onerror="this.parentNode.textContent='${esc(first[0]||"?")}'">`:esc(first[0]||"?")}</div><div><b>${esc(ME.full)}</b>${role?`<div class="small muted">${esc(role)}</div>`:""}</div></div>
     ${ME.excited?`<div class="clamp"><b>Working on:</b> ${esc(ME.excited)}</div>`:""}
     ${ME.innate?`<div class="clamp"><b>Innate edge:</b> ${esc(ME.innate)}</div>`:""}
     <a class="small" href="#profile-edit">Edit my profile</a>`;
