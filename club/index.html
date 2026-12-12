@@ -294,6 +294,8 @@ button.chip{cursor:pointer}
 .ln-hero .ln-prev{background:rgba(255,255,255,.9);color:var(--fg)}
 .ln-hero .ln-prev b,.ln-hero .ln-prev a{color:var(--fg);text-shadow:none}
 .ln-hold{border-color:var(--olive)}
+input::placeholder,textarea::placeholder{color:#9AA5AD;opacity:1;font-style:italic}
+input:focus::placeholder,textarea:focus::placeholder{color:transparent}
 .ln-hero .ln-card .ln-place a{color:#fff}
 .ln-hero .ln-opt .ln-place a{color:inherit}
 .ln-sms{align-self:flex-start;max-width:92%;background:#E9E9EB;color:#111;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:13px;line-height:1.4}
@@ -569,15 +571,15 @@ function liveLoad(){
 }
 async function liveUser(){
   const u = window.Clerk && Clerk.user;
-  if(!u){ if(LIVE.uid){ LIVE.uid=null; LIVE.admin=false; document.body.classList.remove("admin"); Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {saved:false,email:""}); render(); } return; }
+  if(!u){ if(LIVE.uid){ LIVE.uid=null; LIVE.admin=false; document.body.classList.remove("admin"); Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {saved:false,email:"",photoHint:""}); render(); } return; }
   if(u.id===LIVE.uid) return;
   LIVE.uid=u.id;
   const email=(u.primaryEmailAddress&&u.primaryEmailAddress.emailAddress)||"";
-  Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {full:u.fullName||"", email, saved:false});
+  Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {full:u.fullName||[u.firstName,u.lastName].filter(Boolean).join(" ")||"", email, saved:false, photoHint:u.hasImage&&u.imageUrl?u.imageUrl:""});
   try{
     const j=await clubApi("me");
     LIVE.admin=!!j.admin; document.body.classList.toggle("admin", LIVE.admin);
-    if(j.profile) Object.assign(ME, j.profile, {saved:true});
+    if(j.profile){ const nm=ME.full; Object.assign(ME, j.profile, {saved:true}); if(!ME.full) ME.full=nm; }
     liveLunches(j.lunches);
   }catch(e){ console.warn(e); }
   ME.name=(ME.full||email).split(/[\s@]/)[0]||"there";
@@ -861,40 +863,65 @@ V.profile = () => {
 /* work-in-progress sections, kept offline under Admin */
 /* start / edit my profile */
 let pendingPhoto = null;
+/* Turn the sign-in photo into a saved profile photo (resized, like an upload). */
+async function pfPullPhoto(){
+  try{
+    const b=await (await fetch(ME.photoHint)).blob(), im=await createImageBitmap(b);
+    const k=Math.min(1,360/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    if(!pendingPhoto) pendingPhoto=c.toDataURL("image/jpeg",0.85);
+  }catch(e){ console.warn("sign-in photo",e); }
+}
+/* Grey examples in empty boxes: Paul's own answers. They vanish when you click in. */
+/* Paul's answers, kept apart from PROFILE_DEFAULT so the public build keeps them as examples. */
+const PROFILE_EXAMPLE = {
+  full:"Paul Davidescu", squad:"Kitsilano Squad",
+  levelup:"A healthy back and no injuries as I conquer a half Ironman on May 30 in Victoria. Always looking to raise my HRV and sleep scores, and to work remotely from cities that inspire me and my tribe.",
+  acts:["Run","Swim","Bike","Breathwork","Cold Plunge/Sauna"],
+  dbaRole:"Mortgage broker", dba:{name:"Level Up Mortgages",url:"https://www.levelupmortgages.com/"},
+  slash:[{name:"@grindlessflowmore",url:"https://apple.co/3yDP9Ue"},{name:"@levelupfest",url:"https://www.levelupfest.com/"}],
+  excited:"Level Up Club Membership Community",
+  remember:"Someone who made it fun, healthy and meaningful for others to be bold in their contributions to the world.",
+  innate:"When the bold are dismissed by the old guard, I spark their momentum with contagious belief and concrete structure, so they break through, succeed, and become the proof that emboldens the next wave."
+};
+const EG = (()=>{ const d=PROFILE_EXAMPLE, cut=t=>t.length>150?t.slice(0,147).replace(/\s+\S*$/,"")+"…":t; return {
+  full:"First and last name", squad:"e.g. "+d.squad, levelup:"e.g. "+cut(d.levelup), role:"e.g. "+d.dbaRole, co:"e.g. "+d.dba.name, colink:"e.g. "+d.dba.url,
+  sn:"e.g. "+d.slash[0].name, su:"e.g. "+d.slash[0].url, excited:"e.g. "+d.excited, remember:"e.g. "+d.remember, innate:"e.g. "+cut(d.innate) }; })();
 V["profile-edit"] = () => {
   pendingPhoto = null;
+  const usePhotoHint = LIVE.on && !ME.photo && ME.photoHint; if(usePhotoHint) setTimeout(pfPullPhoto,0);
   if(LIVE.on&&!LIVE.uid) return `<section class="panel stack" style="max-width:520px"><span class="eyebrow">Your profile</span><h1>Sign in to make your profile</h1><p class="muted">Use Google, LinkedIn or your email. It takes about a minute.</p><button class="btn" data-signin="1">Sign in or start a profile</button></section>`;
   const slash = (ME.slash||[]).concat([{name:"",url:""}]);
-  const ta = (id,label,val,help) => `<label for="${id}">${label}</label>${help?`<p class="small muted">${help}</p>`:""}<textarea id="${id}" rows="3">${esc(val)}</textarea>`;
+  const ta = (id,label,val,help,eg) => `<label for="${id}">${label}</label>${help?`<p class="small muted">${help}</p>`:""}<textarea id="${id}" rows="3" placeholder="${esc(eg||"")}">${esc(val)}</textarea>`;
   return `
   <div class="stack" style="gap:4px"><span class="eyebrow">Your profile</span><h1>${ME.saved?"Edit your profile":"Start your profile"}</h1>
   <p class="muted">${ME.saved?"Change anything, then save.":LIVE.on?"This is what the people seated beside you get. Fill in what you like, then save.":"We pre-filled this from what you've already shared with us. Check it, change anything, then save."}</p></div>
   ${(()=>{ const L=LUNCHES.find(l=>l.id===lunchPick()); return L?`<div class="panel ln-hold"><span class="eyebrow" style="color:var(--olive-ink)">Step 2 of 3 · Your profile</span><p>Save your profile to hold your seat at <b>${esc(L.d)} · ${lunchPlace(L)}</b>. At minimum, add your name and what you're working on.</p></div>`:""; })()}
   <form id="pf-form" class="panel stack pf" novalidate>
     <div class="row" style="gap:14px">
-      <div class="avatar xl o" id="pf-av">${ME.photo?`<img src="${esc(ME.photo)}" alt="">`:esc(ME.name[0]||"?")}</div>
-      <div class="stack" style="gap:6px"><label for="pf-photo">Profile photo</label><input id="pf-photo" type="file" accept="image/*"></div>
+      <div class="avatar xl o" id="pf-av">${(ME.photo||usePhotoHint)?`<img src="${esc(ME.photo||ME.photoHint)}" alt="">`:esc(ME.name[0]||"?")}</div>
+      <div class="stack" style="gap:6px"><label for="pf-photo">Profile photo</label>${usePhotoHint?`<p class="small muted">We used the photo from your sign-in. Choose another if you like.</p>`:""}<input id="pf-photo" type="file" accept="image/*"></div>
     </div>
     <div class="grid g2">
-      <div class="stack" style="gap:6px"><label for="pf-full">Full name</label><input id="pf-full" type="text" autocomplete="name" value="${esc(ME.full)}"></div>
-      <div class="stack" style="gap:6px"><label for="pf-squad">Squad</label><input id="pf-squad" type="text" value="${esc(ME.squad)}"></div>
+      <div class="stack" style="gap:6px"><label for="pf-full">Full name</label><input id="pf-full" type="text" autocomplete="name" value="${esc(ME.full)}" placeholder="${esc(EG.full)}"></div>
+      <div class="stack" style="gap:6px"><label for="pf-squad">Squad</label><input id="pf-squad" type="text" value="${esc(ME.squad)}" placeholder="${esc(EG.squad)}"></div>
     </div>
-    ${ta("pf-levelup","Things I want to level up in my wellness and personal life for 2027",ME.levelup)}
+    ${ta("pf-levelup","Things I want to level up in my wellness and personal life for 2027",ME.levelup,"",EG.levelup)}
     <fieldset class="stack" style="gap:8px;border:0;padding:0;margin:0"><legend><b>What wellness activities are you most into these days?</b></legend>
       <div class="chips pfchips">${ACTIVITIES.map(a=>`<label class="chip ${ME.acts.includes(a)?"on":""}"><input type="checkbox" value="${esc(a)}" ${ME.acts.includes(a)?"checked":""}>${esc(a)}</label>`).join("")}</div>
     </fieldset>
     <div class="grid g3">
-      <div class="stack" style="gap:6px"><label for="pf-role">Doing business as</label><input id="pf-role" type="text" value="${esc(ME.dbaRole)}" placeholder="e.g. Mortgage broker"></div>
-      <div class="stack" style="gap:6px"><label for="pf-co">At</label><input id="pf-co" type="text" value="${esc(ME.dba&&ME.dba.name)}" placeholder="Business name"></div>
-      <div class="stack" style="gap:6px"><label for="pf-colink">Website</label><input id="pf-colink" type="url" value="${esc(ME.dba&&ME.dba.url)}" placeholder="https://"></div>
+      <div class="stack" style="gap:6px"><label for="pf-role">Doing business as</label><input id="pf-role" type="text" value="${esc(ME.dbaRole)}" placeholder="${esc(EG.role)}"></div>
+      <div class="stack" style="gap:6px"><label for="pf-co">At</label><input id="pf-co" type="text" value="${esc(ME.dba&&ME.dba.name)}" placeholder="${esc(EG.co)}"></div>
+      <div class="stack" style="gap:6px"><label for="pf-colink">Website</label><input id="pf-colink" type="url" value="${esc(ME.dba&&ME.dba.url)}" placeholder="${esc(EG.colink)}"></div>
     </div>
     <div class="stack" style="gap:6px"><b>A "slashapreneur" in</b><p class="small muted">Other projects or brands, with a link.</p>
-      <div class="stack" id="pf-slash" style="gap:6px">${slash.map(x=>`<div class="grid g2 pfrow" style="gap:6px"><input type="text" class="pf-sn" aria-label="Project or brand" value="${esc(x.name)}" placeholder="@yourproject"><input type="url" class="pf-su" aria-label="Link" value="${esc(x.url)}" placeholder="https://"></div>`).join("")}</div>
+      <div class="stack" id="pf-slash" style="gap:6px">${slash.map(x=>`<div class="grid g2 pfrow" style="gap:6px"><input type="text" class="pf-sn" aria-label="Project or brand" value="${esc(x.name)}" placeholder="${esc(EG.sn)}"><input type="url" class="pf-su" aria-label="Link" value="${esc(x.url)}" placeholder="${esc(EG.su)}"></div>`).join("")}</div>
       <button type="button" class="btn ghost" data-pfadd="1" style="align-self:flex-start">+ Add another</button>
     </div>
-    ${ta("pf-excited","What I am most excited to be working on right now",ME.excited)}
-    ${ta("pf-remember","How I want to be remembered",ME.remember)}
-    ${ta("pf-innate","Innate edge",ME.innate,'Not sure yet? <a href="https://innateedge.com/" target="_blank" rel="noopener">Find your innate edge</a>.')}
+    ${ta("pf-excited","What I am most excited to be working on right now",ME.excited,"",EG.excited)}
+    ${ta("pf-remember","How I want to be remembered",ME.remember,"",EG.remember)}
+    ${ta("pf-innate","Innate edge",ME.innate,'Not sure yet? <a href="https://innateedge.com/" target="_blank" rel="noopener">Find your innate edge</a>.',EG.innate)}
     <p class="ln-err" id="pf-err" hidden>Add your name so people know who they're meeting.</p>
     <div class="row"><button class="btn" type="submit">Save my profile</button><a class="btn ghost" href="${lunchPick()?"#lunch":"#profile"}" style="text-decoration:none">Cancel</a><button type="button" class="btn ghost pnote" data-pfreset="1">Reset to what I shared</button></div>
     <p class="small muted pnote">Prototype: your profile is saved in this browser only.</p><p class="small muted lnote">Signed in as ${esc(ME.email||"")}. Only people seated beside you at a lunch get your short bio.</p>
