@@ -841,19 +841,25 @@ function lunchConfirm(L){
 }
 /* Who's going: first name and photo of everyone booked at this lunch. */
 const GOING_SAMPLE = [{first:"Maya"},{first:"Dev"},{first:"Sarah"},{first:"Jordan"}];
+function goingWithMe(people){
+  const list=(people||[]).slice(), first=(ME.full||"").split(/\s+/)[0];
+  if(first&&!list.some(p=>p.me)) list.push({first,photo:ME.photo||ME.photoHint,me:true});
+  return list;
+}
 function goingHTML(people,L){
-  const taken=L?Math.max(0,(L.of||0)-(L.left||0)):0;
-  if(people===null) return `<h3>Who's going</h3><p class="small muted">${L&&L.of?`${taken} of ${L.of} seats taken. `:""}Loading the table…</p>`;
+  const of=(L&&+L.of)||8;
+  if(people===null) return `<h3>Who's going</h3><p class="small muted">Loading the table…</p>`;
   const av=p=>{ const ini=esc((p.first||"?")[0].toUpperCase()); return `<figure class="lnm-person${p.me?" me":""}"><div class="avatar lnm-pav">${p.photo?`<img src="${esc(p.photo)}" alt="" onerror="this.parentNode.textContent='${ini}'">`:ini}</div><figcaption>${esc(p.first||"")}${p.me?" (you)":""}</figcaption></figure>`; };
-  const open=L&&L.of?Math.max(0,L.of-people.length):0;
-  return `<h3>Who's going</h3><p class="small muted">${people.length?`${people.length} of ${L&&L.of?L.of:8} seats taken.`:"Be the first at the table."}</p>
+  const open=Math.max(0,of-people.length), others=people.filter(p=>!p.me).length;
+  return `<h3>Who's going</h3><p class="small muted">${others?`${people.length} of ${of} seats.`:"You're first at the table."}</p>
     <div class="lnm-people">${people.map(av).join("")}${Array.from({length:Math.min(open,8)},()=>`<figure class="lnm-person open"><div class="avatar lnm-pav">+</div><figcaption>Open seat</figcaption></figure>`).join("")}</div>`;
 }
 function goingLoad(L){
   const box=()=>document.getElementById("lnm-going"); if(!box()||!L) return;
-  if(!LIVE.on){ const me=lunchReady()&&!lunchPick()?[{first:(ME.full||"").split(/\s+/)[0],photo:ME.photo||ME.photoHint,me:true}]:[]; box().innerHTML=goingHTML(GOING_SAMPLE.concat(me),L); return; }
-  clubApi("going",{lunchId:L.id}).then(j=>{ if(box()) box().innerHTML=goingHTML(j.people||[],L); })
-    .catch(()=>{ if(box()) box().innerHTML=`<h3>Who's going</h3><p class="small muted">${Math.max(0,L.of-L.left)} of ${L.of} seats taken.</p>`; });
+  L=LUNCHES.find(l=>l.id===L.id)||L;
+  if(!LIVE.on){ box().innerHTML=goingHTML(goingWithMe(GOING_SAMPLE),L); return; }
+  clubApi("going",{lunchId:L.id}).then(j=>{ if(box()) box().innerHTML=goingHTML(goingWithMe(j.people),L); })
+    .catch(()=>{ if(box()) box().innerHTML=goingHTML(goingWithMe([]),L); });
 }
 function lunchModalSync(v){
   const pick=lunchPick(), L=LUNCHES.find(l=>l.id===pick), want=v==="lunch"&&lunchReady()&&L;
@@ -931,10 +937,9 @@ function memberHome(){
 function memberHomeLoad(){
   const box=document.getElementById("mh-going"); if(!box) return;
   const L=LUNCHES.find(l=>l.id===box.dataset.lunch); if(!L) return;
-  const first=(ME.full||"").split(/\s+/)[0], me={first,photo:ME.photo||ME.photoHint,me:true};
-  if(!LIVE.on){ box.innerHTML=goingHTML(GOING_SAMPLE.concat([me]),L); return; }
-  clubApi("going",{lunchId:L.id}).then(j=>{ if(document.getElementById("mh-going")===box) box.innerHTML=goingHTML(j.people||[],L); })
-    .catch(()=>{ box.innerHTML=`<h3>Who's going</h3><p class="small muted">${Math.max(0,L.of-L.left)} of ${L.of} seats taken.</p>`; });
+  if(!LIVE.on){ box.innerHTML=goingHTML(goingWithMe(GOING_SAMPLE),L); return; }
+  clubApi("going",{lunchId:L.id}).then(j=>{ if(document.getElementById("mh-going")===box) box.innerHTML=goingHTML(goingWithMe(j.people),L); })
+    .catch(()=>{ box.innerHTML=goingHTML(goingWithMe([]),L); });
 }
 document.addEventListener("click",e=>{
   const h=e.target.closest("[data-mhhold]"); if(h){ lunchPickSet(h.dataset.mhhold); render(); return; }
@@ -995,7 +1000,7 @@ function lunchBook(){
     </div>
     <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><a class="ln-seeprof" href="#profile">See your profile →</a><span class="small">It's what your seatmates get.</span></div>${LIVE.on?"":`<p class="small">Prototype: nothing was sent or saved.</p>`}`;
     const x=document.querySelector("#ln-modal .lnm-x"); if(x){ x.removeAttribute("data-lnnext"); x.onclick=()=>{ lunchModalClose(); render(); }; }
-    if(!LIVE.on){ const g=document.getElementById("lnm-going"); if(g) g.innerHTML=goingHTML(GOING_SAMPLE.concat([{first,photo:ME.photo||ME.photoHint,me:true}]),L); } else goingLoad(L); };
+    goingLoad(LUNCHES.find(l=>l.id===L.id)||L); };
   if(LIVE.on){
     if(!LIVE.uid){ lunchPickSet(pick); LIVE.pending="lunch"; liveOpen(ME.email); return; }
     const btn=document.querySelector('#ln-form3 button[type="submit"]'); if(btn){ btn.disabled=true; btn.textContent="Booking..."; }
