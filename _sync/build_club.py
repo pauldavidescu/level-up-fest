@@ -83,10 +83,10 @@ def main(src, out):
     body = re.sub(r'LIVE\.on = [^\n]*\n', 'LIVE.on = /^https?:$/.test(location.protocol);\n', body, count=1)
     # Only the member pages exist.
     rep('const HOME = {', 'const NAV = {guest:[],member:[],advisor:[],building:[],admin:[],lunch:[]};\nconst HOME = {')
-    rep('  if(LIVE.on&&!LIVE.admin&&!["welcome","lunch","profile","profile-edit"].includes(v)) v = "welcome";',
-        '  if(!V[v]) v = "welcome";')
-    rep('let v = (location.hash||"").slice(1); if(!V[v]) v = signedIn ? "home" : "welcome";',
-        'let v = (location.hash||"").slice(1); if(!V[v]) v = "welcome";')
+    rep('  if(LIVE.on&&!LIVE.admin&&!["welcome","lunch","profile","profile-edit"].includes(v)) v = "lunch";',
+        '  if(!V[v]) v = "lunch";')
+    rep('let v = (location.hash||"").slice(1); if(!V[v]) v = LIVE.on ? "lunch" : (signedIn ? "home" : "welcome");',
+        'let v = (location.hash||"").slice(1); if(!V[v]) v = "lunch";')
     rep('document.body.classList.toggle("guest",role==="guest"||role==="lunch"||(LIVE.on&&!LIVE.admin));',
         'document.body.classList.add("guest");')
     # Profile: keep the member card and About me; drop the example Road to Fest, meetup log and Life Team.
