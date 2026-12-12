@@ -498,12 +498,26 @@
   .vlb video{max-width:100%;max-height:92vh;border-radius:12px;box-shadow:0 20px 70px rgba(0,0,0,.6);background:#000}
   .vlb .vlb-x{position:absolute;top:16px;right:20px;width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;font-size:26px;line-height:1;cursor:pointer}
   .vlb .vlb-x:hover{background:rgba(255,255,255,.22)}
+  .recap-feature{margin:34px auto 0;max-width:420px;cursor:pointer;position:relative;border-radius:18px;overflow:hidden;background:#101314;aspect-ratio:9/16}
+  .recap-feature img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s ease}
+  .recap-feature:hover img{transform:scale(1.04)}
+  .recap-feature .playbadge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  .recap-feature .playbadge svg{width:74px;height:74px;color:#fff;background:rgba(15,20,22,.5);border:2px solid rgba(255,255,255,.85);border-radius:50%;padding:19px;box-sizing:border-box;transition:transform .25s ease,background .25s ease}
+  .recap-feature:hover .playbadge svg{transform:scale(1.08);background:rgba(56,214,208,.8)}
+  .recap-feature .vcap{position:absolute;left:0;right:0;bottom:0;padding:48px 20px 16px;background:linear-gradient(to top,rgba(6,8,9,.85),rgba(6,8,9,0));color:#fff}
+  .recap-feature .vcap b{display:block;font-size:1.05rem;letter-spacing:.2px}
+  .recap-feature .vcap span{display:block;font-size:.8rem;opacity:.8;margin-top:3px}
 </style>
 <section class="blk recap-head" id="recap">
   <div class="wrap">
     <span class="kicker reveal">The Story So Far · Nov 21, 2026</span>
     <h2 class="sec reveal">Level Up Fest Volume 1 Recap</h2>
     <p class="sec-intro reveal">On November 21, 2026, around 80 founders, builders, and wellness-minded professionals came together at Werklab in East Vancouver for the first-ever Level Up Fest — a wellness and house music night built on one idea: your party days were never meant to be behind you, they just needed to start working for you. We started in matched breakout squads as wellness speakers dropped wisdom to spark the right kinds of conversations, dropped into a live breathwork session, and woke up into a progressive house music show — with 100% of net proceeds going to charity. Here’s how the night went.</p>
+    <figure class="recap-feature reveal vid" data-src="assets/recap-paul-speech.mp4" tabindex="0" role="button" aria-label="Play Paul's opening speech">
+      <img src="assets/recap-speech-poster.jpg" alt="Video: host Paul Davidescu giving the opening speech at Level Up Fest Volume 1" loading="lazy">
+      <span class="playbadge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+      <span class="vcap"><b>How the night opened</b><span>Paul Davidescu's welcome · 8 min</span></span>
+    </figure>
     <div class="recap-gallery reveal">
       <figure><img src="assets/recap-soundbath-crowd.jpg" alt="Guests under blue light during the live breathwork session" loading="lazy"></figure>
       <figure><img src="assets/recap-talk-dawn.jpg" alt="A wellness speaker presenting to a seated breakout squad" loading="lazy"></figure>
@@ -714,7 +728,7 @@
   <img id="lb-img" src="" alt="Werklab parking and blue-door entrance at night">
   <div class="lb-cap" id="lb-cap"></div>
 </div>
-<div class="vlb" id="vlb" role="dialog" aria-modal="true" aria-label="DJ set video player">
+<div class="vlb" id="vlb" role="dialog" aria-modal="true" aria-label="Video player">
   <button class="vlb-x" aria-label="Close video">&times;</button>
   <video id="vlb-video" controls playsinline preload="none"></video>
 </div>
@@ -724,7 +738,7 @@
     if(!vlb||!vv) return;
     function openVid(src){ vv.src=src; vlb.classList.add('open'); var p=vv.play(); if(p&&p.catch) p.catch(function(){}); }
     function closeVid(){ vlb.classList.remove('open'); try{vv.pause();}catch(e){} vv.removeAttribute('src'); vv.load(); }
-    document.querySelectorAll('.recap-gallery figure.vid').forEach(function(f){
+    document.querySelectorAll('figure.vid[data-src]').forEach(function(f){
       f.addEventListener('click', function(){ openVid(f.getAttribute('data-src')); });
       f.addEventListener('keydown', function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openVid(f.getAttribute('data-src')); } });
     });
