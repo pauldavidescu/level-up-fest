@@ -288,6 +288,12 @@ button.chip{cursor:pointer}
 .ln-err{color:#B4432F;font-size:13px;font-weight:600}
 .ln-prev{border-radius:14px;background:var(--sunk);padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:13px}
 .ln-prev .who{display:flex;gap:10px;align-items:center}
+.ln-prev .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ln-hero .ln-prev{background:rgba(255,255,255,.9);color:var(--fg)}
+.ln-hero .ln-prev b,.ln-hero .ln-prev a{color:var(--fg);text-shadow:none}
+.ln-hold{border-color:var(--olive)}
+.ln-hero .ln-card .ln-place a{color:#fff}
+.ln-hero .ln-opt .ln-place a{color:inherit}
 .ln-sms{align-self:flex-start;max-width:92%;background:#E9E9EB;color:#111;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:13px;line-height:1.4}
 .ln-dark{background:#14232E;color:#fff;border-radius:20px;padding:clamp(20px,4vw,36px)}
 .ln-dark h2{color:#fff}
@@ -541,18 +547,8 @@ function liveOpen(email){
   if(!LIVE.ready){ toast("One moment, sign-in is still loading."); return; }
   const back=location.href, o={withSignUp:true, forceRedirectUrl:back, signUpForceRedirectUrl:back, fallbackRedirectUrl:back, signUpFallbackRedirectUrl:back};
   if(email&&/\S+@\S+\.\S+/.test(email)) o.initialValues={emailAddress:email};
-  try{ sessionStorage.setItem("lulz-pending", JSON.stringify({next:LIVE.pending, form:LIVE.pending==="book"?lunchSnapshot():null})); }catch(e){}
+  try{ sessionStorage.setItem("lulz-pending", JSON.stringify({next:LIVE.pending})); }catch(e){}
   Clerk.openSignIn(o);
-}
-function lunchSnapshot(){
-  const f={}; ["ln-name","ln-phone","ln-build","ln-help","ln-give"].forEach(id=>f[id]=lunchVal(id));
-  f.lunch=(document.querySelector('#ln-form input[name="lunch"]:checked')||{}).value||""; return f;
-}
-function lunchRestore(f){
-  Object.keys(f).forEach(id=>{ const el=document.getElementById(id); if(el&&f[id]) el.value=f[id]; });
-  const r=document.querySelector('#ln-form input[name="lunch"][value="'+f.lunch+'"]'); if(r) r.checked=true;
-  const m=document.getElementById("ln-email"); if(m){ m.value=ME.email; m.readOnly=true; }
-  lunchStep(3); ["ln-ok-sms","ln-ok-bio"].forEach(id=>{ const c=document.getElementById(id); if(c) c.checked=true; });
 }
 function liveLoad(){
   if(!LIVE.on) return;
@@ -582,13 +578,12 @@ async function liveUser(){
     liveLunches(j.lunches);
   }catch(e){ console.warn(e); }
   ME.name=(ME.full||email).split(/[\s@]/)[0]||"there";
-  let next=LIVE.pending, snap=null; LIVE.pending=null;
-  try{ const sp=JSON.parse(sessionStorage.getItem("lulz-pending")||"null"); sessionStorage.removeItem("lulz-pending"); if(!next&&sp){ next=sp.next; snap=sp.form; } }catch(e){}
-  if(next==="book"&&snap){ if(!document.getElementById("ln-form")) location.hash="lunch"; render(); lunchRestore(snap); }
-  if(next==="book"){ lunchBook(); return; }
+  let next=LIVE.pending; LIVE.pending=null;
+  try{ const sp=JSON.parse(sessionStorage.getItem("lulz-pending")||"null"); sessionStorage.removeItem("lulz-pending"); if(!next&&sp) next=sp.next; }catch(e){}
+  const go=h=>{ if(location.hash==="#"+h) render(); else location.hash=h; };
+  if(next==="lunch"||next==="book"){ if(ME.saved) go("lunch"); else { toast("Welcome, "+ME.name+". Make your profile to hold your seat."); go("profile-edit"); } return; }
   if(next==="profile"){ toast(ME.saved?"Welcome back, "+ME.name+".":"Welcome, "+ME.name+". Let's make your profile."); location.hash="profile-edit"; return; }
-  if(!document.getElementById("ln-form")) render();
-  else { const n=document.getElementById("ln-name"), m=document.getElementById("ln-email"); if(n&&!n.value) n.value=ME.full; if(m){ m.value=email; m.readOnly=true; } }
+  render();
 }
 /* wellness menu: edit this list to add or remove options for every member */
 const ACTIVITIES = ["Run","Walk","Sprint","Bike","Swim","Hike","Hyrox / Functional Strength","Cold Plunge/Sauna","Softball","Breathwork","Basketball","Volleyball","Classpass"];
@@ -730,96 +725,85 @@ V.lunch = () => `
   </section>
   <p class="small muted" style="text-align:center">A Level Up Advisors community. Take care of your current self, your future potential, and your people.</p>`;
 
-function lunchForm(){ return `
+/* Booking: 1 pick a lunch, 2 sign in and make your profile (the profile page), 3 confirm the seat. */
+function lunchPick(){ try{ return sessionStorage.getItem("lulz-lunchpick")||""; }catch(e){ return ""; } }
+function lunchPickSet(id){ try{ id?sessionStorage.setItem("lulz-lunchpick",id):sessionStorage.removeItem("lulz-lunchpick"); }catch(e){} }
+function lunchReady(){ return !!(ME.saved && ME.full && (!LIVE.on || LIVE.uid)); }
+function lunchMe(){
+  const first=(ME.full||"").split(/\s+/)[0], role=[ME.dbaRole, ME.dba&&ME.dba.name].filter(Boolean).join(" at ");
+  return `<div class="who"><div class="avatar s">${ME.photo?`<img src="${esc(ME.photo)}" alt="">`:esc(first[0]||"?")}</div><div><b>${esc(ME.full)}</b>${role?`<div class="small muted">${esc(role)}</div>`:""}</div></div>
+    ${ME.excited?`<div class="clamp"><b>Working on:</b> ${esc(ME.excited)}</div>`:""}
+    ${ME.innate?`<div class="clamp"><b>Innate edge:</b> ${esc(ME.innate)}</div>`:""}
+    <a class="small" href="#profile-edit">Edit my profile</a>`;
+}
+function lunchForm(){
+  const ready=lunchReady(), pick=lunchPick(), s3=!!(ready&&pick&&LUNCHES.some(l=>l.id===pick));
+  const sel=LUNCHES.some(l=>l.id===pick)?pick:(LUNCHES[0]||{}).id, first=(ME.full||"").split(/\s+/)[0];
+  return `
   <form id="ln-form" class="stack" style="gap:12px" novalidate>
-    <div class="ln-steps"><span class="on"></span><span></span><span></span></div>
-    <fieldset class="stack" data-step="1" style="gap:10px;border:0;padding:0;margin:0">
+    <div class="ln-steps"><span class="on"></span><span class="${s3?"on":""}"></span><span class="${s3?"on":""}"></span></div>
+    <fieldset class="stack" data-step="1" style="gap:10px;border:0;padding:0;margin:0" ${s3?"hidden":""}>
       <span class="eyebrow" style="color:var(--olive-ink)">Step 1 of 3 · Pick a lunch</span>
       <h2>Save your seat</h2>
-      ${LUNCHES.map((l,i)=>`<label class="ln-opt"><input type="radio" name="lunch" value="${l.id}" ${i===0?"checked":""}><span class="t"><b>${l.d} · ${l.t}</b><span class="ln-place">${lunchPlace(l)}</span></span><span class="left">${l.left} of ${l.of} left</span></label>`).join("")}
-      <button class="btn" type="button" data-lnnext="2">Next: your profile</button>
-      <p class="small" style="text-align:center">Not a member yet? You can join one lunch as a guest.</p>
+      ${LUNCHES.map(l=>`<label class="ln-opt"><input type="radio" name="lunch" value="${l.id}" ${l.id===sel?"checked":""}><span class="t"><b>${l.d} · ${l.t}</b><span class="ln-place">${lunchPlace(l)}</span></span><span class="left">${l.left} of ${l.of} left</span></label>`).join("")}
+      <button class="btn" type="button" data-lnnext="2">${ready?"Next: confirm your seat":"Next: create your profile"}</button>
+      <p class="small" style="text-align:center">${ready?"":"Sign in with Google, Apple, LinkedIn or your email, then tell us about you. "}Not a member yet? You can join one lunch as a guest.</p>
     </fieldset>
-    <fieldset class="stack" data-step="2" style="gap:10px;border:0;padding:0;margin:0" hidden>
-      <span class="eyebrow" style="color:var(--olive-ink)">Step 2 of 3 · Your profile</span>
-      <h2>Tell your seatmates about you</h2>
-      <label for="ln-name">Your name</label><input id="ln-name" type="text" autocomplete="name" placeholder="First and last name" value="${LIVE.uid?esc(ME.full):""}">
-      <label for="ln-email">Email</label><input id="ln-email" type="email" autocomplete="email" placeholder="you@example.com" value="${LIVE.uid?esc(ME.email):""}" ${LIVE.uid?"readonly":""}>
-      <label for="ln-phone">Mobile, for your seating text</label><input id="ln-phone" type="tel" autocomplete="tel" placeholder="604 555 0123">
-      <label for="ln-build">What are you building?</label><input id="ln-build" type="text" placeholder="Your business, project or next bold move">
-      <label for="ln-help">What would you love help with right now?</label><input id="ln-help" type="text" placeholder="e.g. hiring my first salesperson">
-      <label for="ln-give">What are people surprised you're great at?</label><input id="ln-give" type="text" placeholder="e.g. making strangers feel like old friends">
-      <p class="ln-err" id="ln-err2" hidden>Add your name, email and mobile so we can save your seat.</p>
-      <div class="row" style="flex-wrap:nowrap"><button class="btn ghost" type="button" data-lnnext="1" style="width:auto">Back</button><button class="btn" type="button" data-lnnext="3">Next: check your bio</button></div>
-    </fieldset>
-    <fieldset class="stack" data-step="3" style="gap:10px;border:0;padding:0;margin:0" hidden>
-      <span class="eyebrow" style="color:var(--olive-ink)">Step 3 of 3 · Your bio</span>
-      <h2>This is what your seatmates get</h2>
-      <div class="ln-prev" id="ln-prev"></div>
-      <label class="ln-tick"><input type="checkbox" id="ln-ok-sms"><span>Text me about this lunch, including who I'm sitting beside. Reply STOP any time.</span></label>
-      <label class="ln-tick"><input type="checkbox" id="ln-ok-bio"><span>Share my short bio with the people seated beside me.</span></label>
+    <fieldset class="stack" data-step="3" style="gap:10px;border:0;padding:0;margin:0" ${s3?"":"hidden"}>
+      <span class="eyebrow" style="color:var(--olive-ink)">Step 3 of 3 · Confirm your seat</span>
+      <h2>Almost there${first?", "+esc(first):""}.</h2>
+      <p class="small ln-place">${s3?(()=>{const L=LUNCHES.find(l=>l.id===pick);return `${esc(L.d)} · ${esc(L.t)} · ${lunchPlace(L)}`;})():""}</p>
+      <div class="ln-prev" id="ln-prev">${ready?lunchMe():""}</div>
+      <label for="ln-phone">Mobile, for your seating text</label><input id="ln-phone" type="tel" autocomplete="tel" placeholder="604 555 0123" value="${esc(ME.mobile||"")}">
+      <label for="ln-help">One thing you'd love help with at this lunch <span style="font-weight:400">(optional)</span></label><input id="ln-help" type="text" placeholder="e.g. hiring my first salesperson">
+      <label class="ln-tick"><input type="checkbox" id="ln-ok-sms" ${ME.textsOk?"checked":""}><span>Text me about this lunch, including who I'm sitting beside. Reply STOP any time.</span></label>
+      <label class="ln-tick"><input type="checkbox" id="ln-ok-bio" ${ME.bioOk?"checked":""}><span>Share my short bio with the people seated beside me.</span></label>
       <p class="ln-err" id="ln-err3" hidden>Tick both boxes so we can seat you on purpose and text you before lunch.</p>
-      <div class="row" style="flex-wrap:nowrap"><button class="btn ghost" type="button" data-lnnext="2" style="width:auto">Back</button><button class="btn" type="submit">Book my seat</button></div>
-      <p class="small pnote">Prototype: nothing you type is sent or saved.</p><p class="small lnote">Next you sign in with Google, LinkedIn or your email, so you can edit your profile later.</p>
+      <div class="row" style="flex-wrap:nowrap"><button class="btn ghost" type="button" data-lnnext="1" style="width:auto">Back</button><button class="btn" type="submit">Book my seat</button></div>
+      <p class="small pnote">Prototype: nothing is sent or saved.</p>
     </fieldset>
   </form>`; }
 
 function lunchVal(id){ const el=document.getElementById(id); return el?el.value.trim():""; }
 function lunchEsc(t){ return t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
-function lunchPreview(){
-  const box=document.getElementById("ln-prev"); if(!box) return;
-  const n=lunchVal("ln-name")||"Your name", first=n.split(" ")[0];
-  const b=lunchVal("ln-build")||"what you're building", h=lunchVal("ln-help")||"what you'd love help with", g=lunchVal("ln-give")||"what you're great at";
-  box.innerHTML=`<div class="who"><div class="avatar s">${lunchEsc(first[0]||"Y")}</div><div><b>${lunchEsc(n)}</b><div class="small muted">Building: ${lunchEsc(b)}</div></div></div>
-    <div><b>Could use help with:</b> ${lunchEsc(h)}</div><div><b>Great at:</b> ${lunchEsc(g)}</div>
-    <div class="ln-sms" style="margin-top:6px">Level Up: you're sitting beside ${lunchEsc(first)} at lunch. ${lunchEsc(first)} is building ${lunchEsc(b)} and could use help with ${lunchEsc(h)}. Ask about it!</div>`;
-}
 function lunchStep(n){
   const f=document.getElementById("ln-form"); if(!f) return;
-  if(n===3){ const ok=lunchVal("ln-name")&&/\S+@\S+\.\S+/.test(lunchVal("ln-email"))&&lunchVal("ln-phone").replace(/\D/g,"").length>=10;
-    document.getElementById("ln-err2").hidden=!!ok; if(!ok) return; lunchPreview(); }
+  if(n===2){
+    const pick=(f.querySelector('input[name="lunch"]:checked')||{}).value||""; lunchPickSet(pick);
+    if(lunchReady()){ render(); const c=document.getElementById("ln-card"); if(c) c.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+    if(LIVE.on&&!LIVE.uid){ LIVE.pending="lunch"; liveOpen(); return; }
+    location.hash="profile-edit"; return;
+  }
+  if(n===1) lunchPickSet("");
   f.querySelectorAll("fieldset").forEach(fs=>fs.hidden=fs.dataset.step!==String(n));
   f.querySelectorAll(".ln-steps span").forEach((s,i)=>s.classList.toggle("on",i<n));
   const first=f.querySelector(`fieldset[data-step="${n}"] input,fieldset[data-step="${n}"] button`); if(first) first.focus();
 }
 function lunchBook(){
-  if(!(document.getElementById("ln-ok-sms").checked&&document.getElementById("ln-ok-bio").checked)){ document.getElementById("ln-err3").hidden=false; return; }
-  if(LIVE.on){
-    const err=document.getElementById("ln-err3"), btn=document.querySelector('#ln-form button[type="submit"]');
-    if(!LIVE.uid){ LIVE.pending="book"; liveOpen(lunchVal("ln-email")); return; }
-    const pick=(document.querySelector('#ln-form input[name="lunch"]:checked')||{}).value;
-    if(btn){ btn.disabled=true; btn.textContent="Booking..."; }
-    clubApi("book",{lunchId:pick,name:lunchVal("ln-name"),mobile:lunchVal("ln-phone"),build:lunchVal("ln-build"),help:lunchVal("ln-help"),give:lunchVal("ln-give"),textsOk:true,bioOk:true})
-      .then(j=>{
-        const L=j.lunch, first=(lunchVal("ln-name")||ME.full).split(" ")[0], place=lunchPlace(L);
-        document.getElementById("ln-card").innerHTML=`
-          <span class="eyebrow" style="color:var(--olive-ink)">You're booked</span>
-          <h2>See you ${lunchEsc(L.d)}, ${lunchEsc(first)}.</h2>
-          <p>${lunchEsc(L.t)} · ${place}</p>
-          <div class="stack small" style="gap:8px">
-            <div class="check"><i class="y">✓</i><span><b>Now:</b> your seat is saved</span></div>
-            <div class="check"><i>2</i><span><b>Two days before:</b> a text with the restaurant, who you're sitting beside, and why</span></div>
-            <div class="check"><i>3</i><span><b>At lunch:</b> eat well and bring one challenge</span></div>
-          </div>
-          <p class="small"><a href="#profile-edit">Add to your profile</a> so your seatmates know more about you.</p>`;
-      })
-      .catch(e=>{ if(err){ err.textContent=e.message; err.hidden=false; } if(btn){ btn.disabled=false; btn.textContent="Book my seat"; } });
-    return;
-  }
-  const pick=(document.querySelector('#ln-form input[name="lunch"]:checked')||{}).value, L=LUNCHES.find(l=>l.id===pick)||LUNCHES[0];
-  const first=lunchVal("ln-name").split(" ")[0];
-  document.getElementById("ln-card").innerHTML=`
+  const err=document.getElementById("ln-err3"), mobile=lunchVal("ln-phone"), pick=lunchPick()||(document.querySelector('#ln-form input[name="lunch"]:checked')||{}).value;
+  const fail=m=>{ if(err){ err.textContent=m; err.hidden=false; } };
+  if(mobile.replace(/\D/g,"").length<10) return fail("Add your mobile so we can text you who you're sitting beside.");
+  if(!(document.getElementById("ln-ok-sms").checked&&document.getElementById("ln-ok-bio").checked)) return fail("Tick both boxes so we can seat you on purpose and text you before lunch.");
+  const first=(ME.full||"").split(/\s+/)[0];
+  const done=L=>{ ME.mobile=mobile; ME.textsOk=ME.bioOk=true; lunchPickSet(""); document.getElementById("ln-card").innerHTML=`
     <span class="eyebrow" style="color:var(--olive-ink)">You're booked</span>
-    <h2>See you ${L.d}, ${lunchEsc(first)}.</h2>
-    <p>${L.t} · ${lunchPlace(L)}</p>
+    <h2>See you ${esc(L.d)}, ${esc(first)}.</h2>
+    <p class="ln-place">${esc(L.t)} · ${lunchPlace(L)}</p>
     <div class="stack small" style="gap:8px">
       <div class="check"><i class="y">✓</i><span><b>Now:</b> your seat is saved</span></div>
       <div class="check"><i>2</i><span><b>Two days before:</b> a text with who you're sitting beside, and why</span></div>
       <div class="check"><i>3</i><span><b>At lunch:</b> eat well and bring one challenge</span></div>
-      <div class="check"><i>4</i><span><b>After:</b> become a member to open your portal, IRL Score and badges</span></div>
     </div>
-    <p class="small">Your profile is saved. The member portal opens when you join.</p>
-    <p class="small">Prototype: nothing was sent or saved.</p>`;
+    <p class="small"><a href="#profile">See your profile</a>, it's what your seatmates get.</p>${LIVE.on?"":`<p class="small">Prototype: nothing was sent or saved.</p>`}`; };
+  if(LIVE.on){
+    if(!LIVE.uid){ lunchPickSet(pick); LIVE.pending="lunch"; liveOpen(ME.email); return; }
+    const btn=document.querySelector('#ln-form button[type="submit"]'); if(btn){ btn.disabled=true; btn.textContent="Booking..."; }
+    clubApi("book",{lunchId:pick,name:ME.full,mobile,build:ME.excited,help:lunchVal("ln-help"),give:ME.innate,textsOk:true,bioOk:true})
+      .then(j=>done(j.lunch))
+      .catch(e=>{ fail(e.message); if(btn){ btn.disabled=false; btn.textContent="Book my seat"; } });
+    return;
+  }
+  done(LUNCHES.find(l=>l.id===pick)||LUNCHES[0]);
 }
 document.addEventListener("click",e=>{
   if(document.body.classList.contains("editing")) return;
@@ -881,7 +865,8 @@ V["profile-edit"] = () => {
   const ta = (id,label,val,help) => `<label for="${id}">${label}</label>${help?`<p class="small muted">${help}</p>`:""}<textarea id="${id}" rows="3">${esc(val)}</textarea>`;
   return `
   <div class="stack" style="gap:4px"><span class="eyebrow">Your profile</span><h1>${ME.saved?"Edit your profile":"Start your profile"}</h1>
-  <p class="muted">${ME.saved?"Change anything, then save.":"We pre-filled this from what you've already shared with us. Check it, change anything, then save."}</p></div>
+  <p class="muted">${ME.saved?"Change anything, then save.":LIVE.on?"This is what the people seated beside you get. Fill in what you like, then save.":"We pre-filled this from what you've already shared with us. Check it, change anything, then save."}</p></div>
+  ${(()=>{ const L=LUNCHES.find(l=>l.id===lunchPick()); return L?`<div class="panel ln-hold"><span class="eyebrow" style="color:var(--olive-ink)">Step 2 of 3 · Your profile</span><p>Save your profile to hold your seat at <b>${esc(L.d)} · ${lunchPlace(L)}</b>. At minimum, add your name and what you're working on.</p></div>`:""; })()}
   <form id="pf-form" class="panel stack pf" novalidate>
     <div class="row" style="gap:14px">
       <div class="avatar xl o" id="pf-av">${ME.photo?`<img src="${esc(ME.photo)}" alt="">`:esc(ME.name[0]||"?")}</div>
@@ -908,13 +893,16 @@ V["profile-edit"] = () => {
     ${ta("pf-remember","How I want to be remembered",ME.remember)}
     ${ta("pf-innate","Innate edge",ME.innate,'Not sure yet? <a href="https://innateedge.com/" target="_blank" rel="noopener">Find your innate edge</a>.')}
     <p class="ln-err" id="pf-err" hidden>Add your name so people know who they're meeting.</p>
-    <div class="row"><button class="btn" type="submit">Save my profile</button><a class="btn ghost" href="#profile" style="text-decoration:none">Cancel</a><button type="button" class="btn ghost pnote" data-pfreset="1">Reset to what I shared</button></div>
+    <div class="row"><button class="btn" type="submit">Save my profile</button><a class="btn ghost" href="${lunchPick()?"#lunch":"#profile"}" style="text-decoration:none">Cancel</a><button type="button" class="btn ghost pnote" data-pfreset="1">Reset to what I shared</button></div>
     <p class="small muted pnote">Prototype: your profile is saved in this browser only.</p><p class="small muted lnote">Signed in as ${esc(ME.email||"")}. Only people seated beside you at a lunch get your short bio.</p>
   </form>`;
 };
 function pfSave(){
   const v=id=>(document.getElementById(id)||{}).value||"";
-  const full=v("pf-full").trim(); if(!full){ document.getElementById("pf-err").hidden=false; return; }
+  const full=v("pf-full").trim(), pfErr=m=>{ const er=document.getElementById("pf-err"); er.textContent=m; er.hidden=false; er.scrollIntoView({block:"center"}); };
+  if(!full) return pfErr("Add your name so people know who they're meeting.");
+  if(lunchPick()&&!v("pf-excited").trim()) return pfErr("Add what you're most excited to be working on, so we can seat you beside the right people.");
+  const after=()=>{ if(lunchPick()){ location.hash="lunch"; toast("Profile saved. Now confirm your seat."); } else { location.hash="profile"; toast("Profile saved. This is what members see."); } };
   const acts=[...document.querySelectorAll('.pfchips input:checked')].map(i=>i.value);
   const slash=[...document.querySelectorAll('#pf-slash .pfrow')].map(r=>({name:r.querySelector('.pf-sn').value.trim(),url:r.querySelector('.pf-su').value.trim()})).filter(x=>x.name);
   Object.assign(ME,{full,name:full.split(/\s+/)[0],squad:v("pf-squad").trim(),levelup:v("pf-levelup").trim(),acts,dbaRole:v("pf-role").trim(),
@@ -922,13 +910,13 @@ function pfSave(){
   if(LIVE.on){
     const btn=document.querySelector('#pf-form button[type="submit"]'), f=ME; if(btn){ btn.disabled=true; btn.textContent="Saving..."; }
     clubApi("saveProfile",{profile:{full:f.full,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate},photo:pendingPhoto||""})
-      .then(j=>{ Object.assign(ME,j.profile,{saved:true}); ME.name=ME.full.split(/\s+/)[0]; location.hash="profile"; toast("Profile saved. This is what members see."); })
+      .then(j=>{ Object.assign(ME,j.profile,{saved:true}); ME.name=ME.full.split(/\s+/)[0]; after(); })
       .catch(e=>{ ME.saved=false; if(btn){ btn.disabled=false; btn.textContent="Save my profile"; } const er=document.getElementById("pf-err"); if(er){ er.textContent=e.message; er.hidden=false; } });
     return;
   }
   if(pendingPhoto) ME.photo=pendingPhoto;
   profileStore();
-  location.hash="profile"; toast("Profile saved. This is what members see.");
+  after();
 }
 document.addEventListener("submit",e=>{ if(e.target.id==="pf-form"){ e.preventDefault(); pfSave(); } });
 document.addEventListener("change",e=>{
