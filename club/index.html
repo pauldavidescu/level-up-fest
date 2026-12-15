@@ -300,11 +300,26 @@ button.chip{cursor:pointer}
 .lnm-when dd.ln-place a{color:#fff}
 .ln-confirm{font-size:18px!important;font-weight:800;padding:15px 18px!important;background:var(--olive)!important;color:#1b1d08!important}
 .seat-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.seat-row{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
-.seat-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--olive);color:#1b1d08;display:grid;place-items:center;font-weight:800;font-size:13px}
-.seat-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.seat-mv{display:flex;flex-direction:column;gap:4px}
-.seat-mv .btn{padding:4px 10px;min-width:0}
+.seat-row{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.seat-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--olive);color:#1b1d08;display:grid;place-items:center;font-weight:800;font-size:12px}
+.seat-who{flex:1;min-width:0}
+.seat-name{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--blue-ink,#1d4e89);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.seat-table{--r:min(36vw,190px);position:relative;width:calc(var(--r)*2 + 110px);max-width:100%;aspect-ratio:1;margin:8px auto}
+.seat-table::before{content:"";position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a5a3f,#22352a);box-shadow:inset 0 0 0 6px #6b4f33,0 10px 30px rgba(0,0,0,.18)}
+.seat-top{position:absolute;inset:22%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#EEF2D0;gap:2px;padding:10px;pointer-events:none}
+.seat-top .small{opacity:.7}
+.seat-spot{position:absolute;left:50%;top:50%;width:92px;margin:-44px 0 0 -46px;display:flex;flex-direction:column;align-items:center;gap:2px;transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(calc(var(--a)*-1));cursor:grab;transition:transform .2s}
+.seat-spot.dragging{opacity:.4}
+.seat-spot.over .seat-av,.seat-spot.picked .seat-av{box-shadow:0 0 0 4px var(--olive);border-radius:50%}
+.seat-av{background:none;border:0;padding:0;cursor:grab}
+.seat-av .avatar.m{width:58px;height:58px;font-size:22px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.seat-spot .seat-name{font-size:13px;background:var(--surface,#fff);padding:1px 8px;border-radius:99px;text-decoration:none;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.seat-sent{position:absolute;top:0;right:14px;background:#4C8A3F;color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;display:grid;place-items:center}
+.seat-pop{position:fixed;inset:0;background:rgba(10,20,28,.55);z-index:60;display:grid;place-items:center;padding:16px}
+.seat-pop-in{position:relative;background:var(--surface,#fff);color:var(--fg);border-radius:16px;padding:22px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+.seat-pop-in .lnm-x{position:absolute;top:10px;right:10px}
+.avatar.l{width:64px;height:64px;font-size:24px}
+.seat-mail{width:100%;height:60vh;border:1px solid var(--line);border-radius:10px;background:#fff}
 .ln-steps{display:flex;gap:6px}
 .ln-steps span{flex:1;height:5px;border-radius:99px;background:var(--sunk)}
 .ln-steps span.on{background:var(--olive)}
@@ -932,35 +947,113 @@ function lunchModalClose(){ const m=document.getElementById("ln-modal"); if(m) m
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("ln-modal")){ lunchPickSet(""); lunchModalClose(); render(); } });
 document.addEventListener("click",e=>{ if(e.target.id==="ln-modal"){ lunchPickSet(""); lunchModalClose(); render(); } });
 window.addEventListener("hashchange",()=>{ if(location.hash!=="#lunch") lunchModalClose(); });
-/* ---------- Admin: seat a lunch, then email each guest their table ---------- */
-const SEAT = {lunch:"", guests:null, err:"", busy:false};
+/* ---------- Admin: seat a lunch, then email each guest their table ----------
+   All the logic lives here; the server only reads rows, updates cells and sends mail. */
+const SEAT = {lunch:"", guests:null, err:"", busy:"", pick:null, view:null, preview:null};
 const SEAT_SAMPLE = [
-  {bookingId:"S1",name:"Maya Chen",role:"Founder",company:"Juniper Studio",excited:"Launching a wellness app",help:"Finding a technical co-founder",socials:{linkedin:"https://www.linkedin.com/in/example"},sent:false},
-  {bookingId:"S2",name:"Dev Patel",role:"Realtor",company:"Independent",excited:"Opening a Kits office",help:"",socials:{},sent:false},
-  {bookingId:"S3",name:"Sarah Lee",role:"Engineer",company:"",excited:"Training for a marathon",help:"Hiring a first salesperson",socials:{instagram:"https://www.instagram.com/example"},sent:false},
-  {bookingId:"S4",name:"Jordan Smith",role:"COO",company:"Pause Breathwork",excited:"AI systems for the team",help:"",socials:{},sent:false}];
+  {bookingId:"S1",name:"Maya Chen",email:"maya@example.com",help:"Finding a technical co-founder",sent:false,profile:{dbaRole:"Founder",dba:{name:"Juniper Studio",url:"https://example.com"},excited:"Launching a wellness app",innate:"Turns chaos into checklists",acts:["Run","Breathwork"],levelup:"Sleep 8 hours",socials:{linkedin:"https://www.linkedin.com/in/example"}}},
+  {bookingId:"S2",name:"Dev Patel",email:"dev@example.com",help:"",sent:false,profile:{dbaRole:"Realtor",dba:{name:"Independent"},excited:"Opening a Kits office",acts:["Hike"],socials:{}}},
+  {bookingId:"S3",name:"Sarah Lee",email:"sarah@example.com",help:"Hiring a first salesperson",sent:false,profile:{dbaRole:"Engineer",dba:{},excited:"Training for a marathon",acts:["Run","Swim"],socials:{instagram:"https://www.instagram.com/example"}}},
+  {bookingId:"S4",name:"Jordan Smith",email:"jordan@example.com",help:"",sent:false,profile:{dbaRole:"COO",dba:{name:"Pause Breathwork"},excited:"AI systems for the team",acts:["Breathwork","Cold Plunge/Sauna"],socials:{}}},
+  {bookingId:"S5",name:"Priya Nair",email:"priya@example.com",help:"Pricing a new offer",sent:false,profile:{dbaRole:"Coach",dba:{},excited:"First group program",acts:["Walk"],socials:{}}}];
 function seatBeside(list,i){ const n=list.length; if(n<2) return []; if(n===2) return [list[1-i]]; const a=list[(i+n-1)%n], c=list[(i+1)%n]; return a===c?[a]:[a,c]; }
+function seatFirst(n){ return String(n||"").split(/\s+/)[0]; }
+function seatLunchInfo(){ const L=LUNCHES.find(l=>l.id===SEAT.lunch)||{}; const v=Object.assign({},VENUES[L.id]||{},L); return {d:L.d||"",t:L.t||"",restaurant:v.restaurant||L.hood||"",address:v.address||""}; }
 function seatLoad(id){
-  SEAT.lunch=id; SEAT.guests=null; SEAT.err=""; render();
+  Object.assign(SEAT,{lunch:id,guests:null,err:"",pick:null,view:null,preview:null}); render();
   if(!LIVE.on){ SEAT.guests=JSON.parse(JSON.stringify(SEAT_SAMPLE)); render(); return; }
   clubApi("seating",{lunchId:id}).then(j=>{ if(SEAT.lunch===id){ SEAT.guests=j.guests||[]; render(); } }).catch(e=>{ SEAT.err=e.message; SEAT.guests=[]; render(); });
 }
-document.addEventListener("click",e=>{
-  if(document.body.classList.contains("editing")) return;
+/* The email each guest gets. Edit the wording here: it ships with the website, no backend change needed. */
+function seatSubject(L){ return "Your Level Up lunch table: "+L.d+" at "+L.restaurant; }
+function seatEmail(L,list,i,test){
+  const h=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+  const me=list[i], first=h(seatFirst(me.name))||"there", beside=seatBeside(list,i), others=list.filter((g,k)=>k!==i);
+  const map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(L.restaurant+", "+L.address), A='style="color:#1d4e89"';
+  const card=g=>{ const p=g.profile||{}, d=p.dba||{}, url=/^https:\/\//.test(d.url||"")?d.url:"";
+    const role=[h(p.dbaRole), d.name?(url?`<a href="${h(url)}" ${A}>${h(d.name)}</a>`:h(d.name)):""].filter(Boolean).join(" at ");
+    const links=SOCIALS.filter(n=>/^https:\/\//.test((p.socials||{})[n[0]]||"")).map(n=>`<a href="${h(p.socials[n[0]])}" ${A}>${n[1]}</a>`).join(" · ");
+    const b=beside.includes(g);
+    return `<div style="border:1px solid ${b?"#C9CF5E":"#E3E7EA"};border-radius:12px;padding:12px 14px;margin:0 0 10px;background:${b?"#FAFBEA":"#fff"}">`+
+      (b?`<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6B7114;font-weight:bold">Beside you</div>`:"")+
+      `<div style="font-size:17px;font-weight:bold">${h(g.name)}</div>`+(role?`<div style="color:#55636D">${role}</div>`:"")+
+      (p.excited?`<div style="margin-top:6px"><b>Working on:</b> ${h(p.excited)}</div>`:"")+(g.help?`<div><b>Would love input on:</b> ${h(g.help)}</div>`:"")+
+      (p.innate?`<div><b>Innate edge:</b> ${h(p.innate)}</div>`:"")+(links?`<div style="margin-top:6px">${links}</div>`:"")+`</div>`; };
+  return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#14212B;max-width:580px">`+
+    (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${h(me.name)} will get. Nothing was sent to guests.</p>`:"")+
+    `<p>Hi ${first},</p><p>Here's who you're having lunch with, so you walk in already knowing who you're meeting and what they're working on.</p>`+
+    `<p style="background:#F2F5F7;padding:10px 14px;border-radius:10px"><b>${h(L.d)} · ${h(L.t)}</b><br>${h(L.restaurant)}, ${h(L.address)}<br><a href="${map}" ${A}>Directions</a></p>`+
+    (beside.length?`<p>You're sitting beside <b>${beside.map(g=>h(seatFirst(g.name))).join("</b> and <b>")}</b>.</p>`:"")+
+    (others.length?others.map(card).join(""):"<p>You're the first one at the table. More people may join before lunch.</p>")+
+    `<p><b>How it goes:</b> we eat well, then everyone shares a quick high and low, with room for feedback and introductions from the whole table.</p>`+
+    `<p>Can't make it? Please <a href="https://www.levelupfest.com/club/#lunch" ${A}>release your seat</a> so someone else can take it. Want to change what your table sees? <a href="https://www.levelupfest.com/club/#profile-edit" ${A}>Edit your profile</a>.</p>`+
+    `<p>See you at the table,<br>Paul Davidescu<br>Level Up Club</p></div>`;
+}
+function seatAv(g,cls){ const p=g.profile||{}, ini=esc((seatFirst(g.name)[0]||"?").toUpperCase());
+  return `<div class="avatar ${cls}">${p.photo?`<img src="${esc(p.photo)}" alt="" draggable="false" onerror="this.parentNode.textContent='${ini}'">`:ini}</div>`; }
+function seatProfileHTML(g){
+  const p=g.profile||{}, d=p.dba||{}, row=(k,v)=>v?`<div><b>${k}</b> ${esc(v)}</div>`:"";
+  const links=SOCIALS.filter(n=>(p.socials||{})[n[0]]).map(n=>`<a href="${esc(p.socials[n[0]])}" target="_blank" rel="noopener">${n[1]}</a>`).join(" · ");
+  return `<div class="seat-pop" role="dialog" aria-modal="true"><div class="seat-pop-in stack" style="gap:8px">
+    <button type="button" class="lnm-x" data-seatclose="1" aria-label="Close">×</button>
+    <div class="row" style="gap:12px;align-items:center">${seatAv(g,"l")}<div><h2 style="margin:0">${esc(g.name)}</h2><div class="muted">${esc([p.dbaRole,d.name].filter(Boolean).join(" at "))}</div></div></div>
+    ${links?`<div>${links}</div>`:""}${/^https:\/\//.test(d.url||"")?`<div><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.url.replace(/^https:\/\/(www\.)?/,""))}</a></div>`:""}
+    ${row("Working on:",p.excited)}${row("Would love input on:",g.help)}${row("Innate edge:",p.innate)}${row("How I want to be remembered:",p.remember)}
+    ${row("Into:",(p.acts||[]).join(", "))}${row("Squad:",p.squad)}${row("Leveling up in 2027 (private):",p.levelup)}
+    <div class="small muted">${esc(g.email||"")}${p.mobile?" · "+esc(p.mobile):""}</div>
+  </div></div>`;
+}
+function seatPreviewHTML(L,i){
+  const g=SEAT.guests[i];
+  return `<div class="seat-pop" role="dialog" aria-modal="true"><div class="seat-pop-in stack" style="gap:10px;max-width:680px">
+    <button type="button" class="lnm-x" data-seatclose="1" aria-label="Close">×</button>
+    <span class="eyebrow">Email preview · ${esc(g.name)}</span><p class="small"><b>Subject:</b> ${esc(seatSubject(L))}</p>
+    <iframe class="seat-mail" sandbox title="Email preview" srcdoc="${esc('<meta charset="utf-8"><body style="margin:12px">'+seatEmail(L,SEAT.guests,i,false)+'</body>')}"></iframe>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><select id="seat-prevwho" aria-label="Preview for">${SEAT.guests.map((x,k)=>`<option value="${k}" ${k===i?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+    <button class="btn" type="button" data-seatgo="test" ${SEAT.busy?"disabled":""}>Email me this test</button></div>
+  </div></div>`;
+}
+function seatSwap(i,j){ const g=SEAT.guests; if(!g||i===j||i<0||j<0||i>=g.length||j>=g.length) return; [g[i],g[j]]=[g[j],g[i]]; SEAT.pick=null; render(); }
+let seatDrag=null;
+document.addEventListener("dragstart",e=>{ const s=e.target.closest&&e.target.closest("[data-seatspot]"); if(!s) return; seatDrag=+s.dataset.seatspot; e.dataTransfer.effectAllowed="move"; try{e.dataTransfer.setData("text/plain",String(seatDrag));}catch(x){} s.classList.add("dragging"); });
+document.addEventListener("dragover",e=>{ const s=e.target.closest&&e.target.closest("[data-seatspot]"); if(s&&seatDrag!=null){ e.preventDefault(); document.querySelectorAll(".seat-spot.over").forEach(x=>x!==s&&x.classList.remove("over")); s.classList.add("over"); } });
+document.addEventListener("drop",e=>{ const s=e.target.closest&&e.target.closest("[data-seatspot]"); if(s&&seatDrag!=null){ e.preventDefault(); const from=seatDrag; seatDrag=null; seatSwap(from,+s.dataset.seatspot); } });
+document.addEventListener("dragend",()=>{ seatDrag=null; document.querySelectorAll(".seat-spot.over,.seat-spot.dragging").forEach(x=>x.classList.remove("over","dragging")); });
+document.addEventListener("change",e=>{ if(e.target.id==="seat-prevwho"){ SEAT.preview=+e.target.value; render(); } });
+async function seatSaveOrder(){
+  const g=SEAT.guests;
+  await clubApi("adminUpdate",{tab:"Bookings",rows:g.map((x,i)=>({id:x.bookingId,values:{"Seat":i+1,"Seated beside":seatBeside(g,i).map(y=>y.name).join(", ")}}))});
+}
+document.addEventListener("click",async e=>{
+  if(document.body.classList.contains("editing")||!document.querySelector(".seat")) return;
   const l=e.target.closest("[data-seatlunch]"); if(l){ seatLoad(l.dataset.seatlunch); return; }
-  const m=e.target.closest("[data-seatmv]"); if(m&&SEAT.guests){ const i=+m.dataset.seatmv, j=i+(+m.dataset.d), g=SEAT.guests; if(j<0||j>=g.length) return; [g[i],g[j]]=[g[j],g[i]]; render(); return; }
+  if(e.target.closest("[data-seatclose]")||e.target.classList.contains("seat-pop")){ SEAT.view=SEAT.preview=null; render(); return; }
+  const pf=e.target.closest("[data-seatprof]"); if(pf){ SEAT.view=+pf.dataset.seatprof; render(); return; }
+  const pv=e.target.closest("[data-seatprev]"); if(pv){ SEAT.preview=+pv.dataset.seatprev; render(); return; }
+  const pk=e.target.closest("[data-seatpick]"); if(pk){ const i=+pk.dataset.seatpick; if(SEAT.pick==null){ SEAT.pick=i; render(); } else if(SEAT.pick===i){ SEAT.pick=null; render(); } else seatSwap(SEAT.pick,i); return; }
   const go=e.target.closest("[data-seatgo]"); if(!go||!SEAT.guests||SEAT.busy) return;
-  const mode=go.dataset.seatgo, L=LUNCHES.find(x=>x.id===SEAT.lunch);
-  if(mode==="send"&&!confirm(`Email all ${SEAT.guests.length} guests their table for ${L?L.d:"this lunch"}?`)) return;
+  const mode=go.dataset.seatgo, L=seatLunchInfo(), g=SEAT.guests;
+  if(mode==="send"&&!confirm(`Email all ${g.length} guests their table for ${L.d}?`)) return;
   if(!LIVE.on){ toast(mode==="save"?"Seating saved (prototype)":"Prototype: nothing was sent"); return; }
-  SEAT.busy=true; render();
-  clubApi("seatSend",{lunchId:SEAT.lunch,mode,order:SEAT.guests.map(x=>x.bookingId)})
-    .then(j=>{ SEAT.busy=false;
-      if(mode==="save") toast("Seating saved");
-      else if(mode==="test") toast("Test sent to "+j.test);
-      else { toast("Sent to "+j.sent+(j.skipped&&j.skipped.length?". Skipped: "+j.skipped.join(", "):"")); }
-      seatLoad(SEAT.lunch); })
-    .catch(err=>{ SEAT.busy=false; SEAT.err=err.message; render(); });
+  SEAT.busy=mode; SEAT.err=""; render();
+  try{
+    if(mode==="save"){ await seatSaveOrder(); toast("Seating saved"); }
+    else if(mode==="test"){ const i=SEAT.preview!=null?SEAT.preview:0; const j=await clubApi("adminEmail",{to:ME.email,subject:"[Test] "+seatSubject(L),html:seatEmail(L,g,i,true)}); toast("Test sent to "+j.sent); }
+    else {
+      await seatSaveOrder();
+      let sent=0; const skipped=[];
+      for(let i=0;i<g.length;i++){
+        const to=String(g[i].email||"");
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)||/@example\.com$/i.test(to)){ skipped.push(g[i].name); continue; }
+        toast(`Sending ${i+1} of ${g.length}…`);
+        await clubApi("adminEmail",{to,subject:seatSubject(L),html:seatEmail(L,g,i,false)});
+        await clubApi("adminUpdate",{tab:"Bookings",rows:[{id:g[i].bookingId,values:{"Seating text sent":true}}]});
+        g[i].sent=true; sent++;
+      }
+      toast("Sent to "+sent+(skipped.length?". Skipped: "+skipped.join(", "):""));
+    }
+  }catch(err){ SEAT.err=err.message; }
+  SEAT.busy=""; render();
 });
 /* ---------- Member home: what a signed-in member sees at the top of Lunch RSVP ---------- */
 try{ const inv=new URLSearchParams(location.search).get("invite"); if(inv&&/^[a-z0-9-]{1,30}$/i.test(inv)) sessionStorage.setItem("lulz-invite",inv.toLowerCase()); }catch(e){}
