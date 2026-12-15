@@ -278,6 +278,33 @@ button.chip{cursor:pointer}
 .ln-card input[type=text],.ln-card input[type=email],.ln-card input[type=tel],.ln-card textarea{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .ln-card textarea{min-height:64px;resize:vertical}
 .ln-card .btn{width:100%;padding:11px 14px}
+.ln-pick{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.ln-pick-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ln-pick-d{font-size:19px;line-height:1.2}
+.ln-pick-time{font-size:14px;font-weight:600}
+.ln-pick .ln-place{font-size:13px;color:var(--muted)}
+.ln-pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ln-pick .left{font-size:13px;font-weight:700;color:var(--olive-ink)}
+.ln-card .ln-booknow,.ln-booknow{width:auto;flex:1 1 160px;font-size:18px;font-weight:800;padding:14px 22px;border-radius:12px;background:var(--olive);color:#1b1d08;border:0;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.ln-booknow:hover{filter:brightness(1.05)}
+.ln-booknow[disabled]{opacity:.5;box-shadow:none}
+.ln-hero .ln-pick{background:rgba(255,255,255,.94);border-color:rgba(255,255,255,.9)}
+.ln-hero .ln-pick,.ln-hero .ln-pick *{text-shadow:none}
+.ln-hero .ln-pick b,.ln-hero .ln-pick .ln-pick-time{color:var(--fg)}
+.ln-hero .ln-pick .ln-place,.ln-hero .ln-pick .ln-place a{color:#33424C!important}
+.ln-pick .ln-place a:first-child{font-weight:700}
+.lnm-when{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin:6px 0 0}
+.lnm-when div{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 12px}
+.lnm-when dt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.lnm-when dd{margin:2px 0 0;font-size:17px;font-weight:700}
+.lnm-when dd.ln-place a{color:#fff}
+.ln-confirm{font-size:18px!important;font-weight:800;padding:15px 18px!important;background:var(--olive)!important;color:#1b1d08!important}
+.seat-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.seat-row{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.seat-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--olive);color:#1b1d08;display:grid;place-items:center;font-weight:800;font-size:13px}
+.seat-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.seat-mv{display:flex;flex-direction:column;gap:4px}
+.seat-mv .btn{padding:4px 10px;min-width:0}
 .ln-steps{display:flex;gap:6px}
 .ln-steps span{flex:1;height:5px;border-radius:99px;background:var(--sunk)}
 .ln-steps span.on{background:var(--olive)}
@@ -351,7 +378,7 @@ body.lnm-open{overflow:hidden}
 .lnm-person.open{color:var(--muted);font-weight:400}
 .lnm-body .ln-seeprof{box-shadow:none;border:2px solid #14212B}
 .lnm-body .check{color:var(--fg)}
-@media (max-width:820px){#ln-modal{padding:0}.lnm-panel{border-radius:0;min-height:100%}.lnm-grid{grid-template-columns:1fr}.lnm-top,.lnm-body,.lnm-going{padding-left:20px;padding-right:20px}.lnm-top h2{font-size:26px}.lnm-me{flex-direction:column;align-items:center;text-align:center}}
+@media (max-width:820px){#ln-modal{padding:0}.lnm-panel{border-radius:0;min-height:100%}.lnm-grid{grid-template-columns:1fr}#ln-form3{order:-1}.lnm-top,.lnm-body,.lnm-going{padding-left:20px;padding-right:20px}.lnm-top h2{font-size:26px}.lnm-me{flex-direction:column;align-items:center;text-align:center}}
 .ln-seeprof{display:inline-block;background:#E3F25C;color:#14212B!important;font-weight:800;font-size:16px;padding:12px 20px;border-radius:999px;text-decoration:none!important;text-shadow:none!important;box-shadow:0 6px 18px rgba(227,242,92,.35)}
 .ln-seeprof:hover{background:#F0FA8A}
 .ln-hero .ln-prev .muted{color:var(--muted)!important;text-shadow:none}
@@ -755,7 +782,7 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
       <span class="eyebrow">Level Up Lunch · Last Friday of the month</span>
       <h1>Lunch with people worth seeing again.</h1>
       <p class="lede">A healthy lunch, one real challenge on the table, and a seat beside the right people. For business owners who want to grow without burning out.</p>
-      <div class="ln-seat"><span class="ic">✆</span><div><b>We seat you on purpose.</b><p class="small" style="margin-top:2px">Before lunch we text you who you're sitting beside and why, with their short bio. They get yours. You walk in already knowing what to ask.</p></div></div>
+      <div class="ln-seat"><span class="ic">✉</span><div><b>We seat you on purpose.</b><p class="small" style="margin-top:2px">Two days before lunch we email you who you're sitting beside and why, with their short profile. They get yours. You walk in already knowing what to ask.</p></div></div>
       <div class="row"><a class="btn" href="#lunch" data-lnfocus="1" style="background:var(--olive);color:#1b1d08;text-decoration:none">Book my seat</a><a class="btn ghostw" href="#lunch" data-lnhow="1">How it works</a></div>
       <p class="small">Not a member yet? You're welcome once as a guest.</p>
     </div>
@@ -788,11 +815,10 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
 
   <section class="stack" id="ln-how">
     <div class="stack" style="gap:4px"><h2>How It Works</h2></div>
-    <div class="grid g4 ln-how">
+    <div class="grid g3 ln-how">
       <section class="panel stack"><h3>Make your profile</h3><p class="small muted">What you're building, what you'd love help with, and what you're great at. It becomes your short bio.</p></section>
       <section class="panel stack"><h3>Pick a lunch</h3><p class="small muted">Eight seats, one table, the last Friday of the month. Pick the one that works.</p></section>
-      <section class="panel stack"><h3>Get your seatmates by text</h3><p class="small muted">We text you who's beside you and why, with their bio. They get yours, so nobody starts from zero.</p></section>
-      <section class="panel stack"><h3>Show up hungry</h3><p class="small muted">Eat well, bring one challenge, and leave with ideas and an intro or two.</p></section>
+      <section class="panel stack"><h3>Meet your table by email</h3><p class="small muted">Two days before, we email you who's beside you and why, with their profile. They get yours, so nobody starts from zero.</p></section>
     </div>
   </section>
 
@@ -815,11 +841,11 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
     <h2>FAQs</h2>
     <div class="ln-faq">
       <details><summary>Can I come if I'm not a member?</summary><p class="small muted">Yes, once, as a guest. It's the best way to see if it's your crowd. After that, lunches are for members.</p></details>
-      <details><summary>What happens with my bio?</summary><p class="small muted">Only the people seated beside you get it, by text, before that lunch. Nothing is posted publicly.</p></details>
+      <details><summary>What happens with my bio?</summary><p class="small muted">Only the people at your table get it, by email, two days before that lunch. Nothing is posted publicly.</p></details>
       <details><summary>Can I log in to the member portal?</summary><p class="small muted">Not yet. Your profile is saved now, and the portal opens when you become a member.</p></details>
       <details><summary>Do I have to own a business?</summary><p class="small muted">No. You just need to be building something you care about, at work or in life.</p></details>
       <details><summary>What should I bring?</summary><p class="small muted">An appetite, and one thing you're working on that you'd love input on.</p></details>
-      <details><summary>Can I stop the texts?</summary><p class="small muted">Any time. Reply STOP and we won't text you again.</p></details>
+      <details><summary>Will you spam me?</summary><p class="small muted">No. You get one email before each lunch you book. Reply to any of them and we'll take you off the list.</p></details>
     </div>
   </section>
   <p class="small muted" style="text-align:center">A Level Up Advisors community. Take care of your current self, your future potential, and your people.</p><i data-lu-scope-end hidden></i>`;
@@ -851,21 +877,20 @@ function lunchConfirm(L){
   return `<div class="lnm-panel" role="dialog" aria-modal="true" aria-labelledby="lnm-h">
     <button type="button" class="lnm-x" data-lnnext="1" aria-label="Close">×</button>
     <header class="lnm-top" style="${hero?`background-image:linear-gradient(180deg,rgba(10,20,28,.25),rgba(10,20,28,.85)),url('${hero}')`:""}">
-      <div class="ln-steps"><span class="on"></span><span class="on"></span><span class="on"></span></div>
-      <span class="eyebrow">Step 3 of 3 · Confirm your seat</span>
-      <h2 id="lnm-h">Almost there${first?", "+esc(first):""}.</h2>
-      <p class="ln-place">${esc(L.d)} · ${esc(L.t)} · ${lunchPlace(L)}</p>
+      <span class="eyebrow">Last step${first?" · "+esc(first):""}</span>
+      <h2 id="lnm-h">Please confirm the below to book.</h2>
+      <dl class="lnm-when"><div><dt>Date</dt><dd>${esc(L.d)}</dd></div><div><dt>Time</dt><dd>${esc(L.t)}</dd></div><div><dt>Restaurant</dt><dd class="ln-place">${lunchPlace(L)}</dd></div></dl>
     </header>
     <div class="lnm-body" id="lnm-body">
       <div class="lnm-grid">
         ${lunchMeBig()}
         <form id="ln-form3" class="stack" style="gap:10px" novalidate>
-          <label for="ln-phone">Mobile, for your seating text</label><input id="ln-phone" type="tel" autocomplete="tel" placeholder="604 555 0123" value="${esc(ME.mobile||"")}">
-          <label for="ln-help">One thing you'd love help with at this lunch <span style="font-weight:400">(optional)</span></label><input id="ln-help" type="text" placeholder="e.g. hiring my first salesperson">
-          <label class="ln-tick"><input type="checkbox" id="ln-ok-sms" ${ME.textsOk?"checked":""}><span>Text me about this lunch, including who I'm sitting beside. Reply STOP any time.</span></label>
-          <label class="ln-tick"><input type="checkbox" id="ln-ok-bio" ${ME.bioOk?"checked":""}><span>Share my short bio with the people seated beside me.</span></label>
-          <p class="ln-err" id="ln-err3" hidden>Tick both boxes so we can seat you on purpose and text you before lunch.</p>
-          <div class="row" style="flex-wrap:nowrap"><button class="btn ghost" type="button" data-lnnext="1" style="width:auto">Back</button><button class="btn" type="submit">Book my seat</button></div>
+          ${String(ME.mobile||"").replace(/\D/g,"").length>=10?"":`<label for="ln-phone">Your cell #, in case plans change</label><input id="ln-phone" type="tel" autocomplete="tel" placeholder="604 555 0123">`}
+          <label for="ln-help">Anything you'd love input on at this lunch? <span style="font-weight:400">(optional)</span></label><input id="ln-help" type="text" placeholder="e.g. hiring my first salesperson, or just say hi">
+          <label class="ln-tick"><input type="checkbox" id="ln-ok" ${ME.bioOk?"checked":""}><span>Share my short profile with my table, and email me who I'm sitting beside two days before.</span></label>
+          <p class="ln-err" id="ln-err3" hidden></p>
+          <button class="btn ln-confirm" type="submit">Confirm and book my seat</button>
+          <button class="btn ghost" type="button" data-lnnext="1">Back</button>
           <p class="small pnote">Prototype: nothing is sent or saved.</p>
         </form>
       </div>
@@ -907,13 +932,43 @@ function lunchModalClose(){ const m=document.getElementById("ln-modal"); if(m) m
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("ln-modal")){ lunchPickSet(""); lunchModalClose(); render(); } });
 document.addEventListener("click",e=>{ if(e.target.id==="ln-modal"){ lunchPickSet(""); lunchModalClose(); render(); } });
 window.addEventListener("hashchange",()=>{ if(location.hash!=="#lunch") lunchModalClose(); });
+/* ---------- Admin: seat a lunch, then email each guest their table ---------- */
+const SEAT = {lunch:"", guests:null, err:"", busy:false};
+const SEAT_SAMPLE = [
+  {bookingId:"S1",name:"Maya Chen",role:"Founder",company:"Juniper Studio",excited:"Launching a wellness app",help:"Finding a technical co-founder",socials:{linkedin:"https://www.linkedin.com/in/example"},sent:false},
+  {bookingId:"S2",name:"Dev Patel",role:"Realtor",company:"Independent",excited:"Opening a Kits office",help:"",socials:{},sent:false},
+  {bookingId:"S3",name:"Sarah Lee",role:"Engineer",company:"",excited:"Training for a marathon",help:"Hiring a first salesperson",socials:{instagram:"https://www.instagram.com/example"},sent:false},
+  {bookingId:"S4",name:"Jordan Smith",role:"COO",company:"Pause Breathwork",excited:"AI systems for the team",help:"",socials:{},sent:false}];
+function seatBeside(list,i){ const n=list.length; if(n<2) return []; if(n===2) return [list[1-i]]; const a=list[(i+n-1)%n], c=list[(i+1)%n]; return a===c?[a]:[a,c]; }
+function seatLoad(id){
+  SEAT.lunch=id; SEAT.guests=null; SEAT.err=""; render();
+  if(!LIVE.on){ SEAT.guests=JSON.parse(JSON.stringify(SEAT_SAMPLE)); render(); return; }
+  clubApi("seating",{lunchId:id}).then(j=>{ if(SEAT.lunch===id){ SEAT.guests=j.guests||[]; render(); } }).catch(e=>{ SEAT.err=e.message; SEAT.guests=[]; render(); });
+}
+document.addEventListener("click",e=>{
+  if(document.body.classList.contains("editing")) return;
+  const l=e.target.closest("[data-seatlunch]"); if(l){ seatLoad(l.dataset.seatlunch); return; }
+  const m=e.target.closest("[data-seatmv]"); if(m&&SEAT.guests){ const i=+m.dataset.seatmv, j=i+(+m.dataset.d), g=SEAT.guests; if(j<0||j>=g.length) return; [g[i],g[j]]=[g[j],g[i]]; render(); return; }
+  const go=e.target.closest("[data-seatgo]"); if(!go||!SEAT.guests||SEAT.busy) return;
+  const mode=go.dataset.seatgo, L=LUNCHES.find(x=>x.id===SEAT.lunch);
+  if(mode==="send"&&!confirm(`Email all ${SEAT.guests.length} guests their table for ${L?L.d:"this lunch"}?`)) return;
+  if(!LIVE.on){ toast(mode==="save"?"Seating saved (prototype)":"Prototype: nothing was sent"); return; }
+  SEAT.busy=true; render();
+  clubApi("seatSend",{lunchId:SEAT.lunch,mode,order:SEAT.guests.map(x=>x.bookingId)})
+    .then(j=>{ SEAT.busy=false;
+      if(mode==="save") toast("Seating saved");
+      else if(mode==="test") toast("Test sent to "+j.test);
+      else { toast("Sent to "+j.sent+(j.skipped&&j.skipped.length?". Skipped: "+j.skipped.join(", "):"")); }
+      seatLoad(SEAT.lunch); })
+    .catch(err=>{ SEAT.busy=false; SEAT.err=err.message; render(); });
+});
 /* ---------- Member home: what a signed-in member sees at the top of Lunch RSVP ---------- */
 try{ const inv=new URLSearchParams(location.search).get("invite"); if(inv&&/^[a-z0-9-]{1,30}$/i.test(inv)) sessionStorage.setItem("lulz-invite",inv.toLowerCase()); }catch(e){}
 function inviteFrom(){ try{ return sessionStorage.getItem("lulz-invite")||""; }catch(e){ return ""; } }
 function myBookings(){ return (ME.bookings||[]).filter(id=>LUNCHES.some(l=>l.id===id)); }
 function profilePct(){
-  const f=[ME.full,ME.email,ME.mobile,ME.levelup,(ME.acts||[]).length,ME.dbaRole,ME.dba&&ME.dba.name,ME.dba&&ME.dba.url];
-  const nice=[["a photo",ME.photo||ME.photoHint],["your squad",ME.squad],["a slashapreneur project",(ME.slash||[]).length],["what you're working on",ME.excited],["how you want to be remembered",ME.remember],["your innate edge",ME.innate]];
+  const f=[ME.full,ME.email,ME.mobile,ME.dob,(ME.acts||[]).length,ME.dbaRole];
+  const nice=[["a photo",ME.photo||ME.photoHint],["your LinkedIn",(ME.socials||{}).linkedin],["what you're leveling up in 2027",ME.levelup],["your squad",ME.squad],["a slashapreneur project",(ME.slash||[]).length],["what you're working on",ME.excited],["how you want to be remembered",ME.remember],["your innate edge",ME.innate]];
   const all=f.concat(nice.map(x=>x[1])), done=all.filter(Boolean).length;
   return {pct:Math.round(done/all.length*100), missing:nice.filter(x=>!x[1]).map(x=>x[0])};
 }
@@ -948,7 +1003,7 @@ function memberHome(){
       <div class="mh-acts">${lunchCal(next)?`<a class="btn ghost" href="${esc(lunchCal(next))}" target="_blank" rel="noopener">Add to calendar</a>`:""}${lunchMap(next)?`<a class="btn ghost" href="${esc(lunchMap(next))}" target="_blank" rel="noopener">Directions</a>`:""}<button class="btn ghost mh-cancel" type="button" data-mhcancel="${esc(next.id)}">Can't make it</button></div>
     </div>`:""}
     ${more.length?`<div class="stack" style="gap:8px"><b class="mh-k">${next?"Book your next one":"Upcoming lunches"}</b>
-      ${more.map(l=>`<div class="mh-lunch"><div><b>${esc(l.d)} · ${esc((VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</b><div class="small muted">${esc(l.t)} · ${l.left} of ${l.of} seats left</div></div><button class="btn mh-hold" type="button" data-mhhold="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Hold my seat":"Full"}</button></div>`).join("")}
+      ${more.map(l=>`<div class="mh-lunch"><div><b>${esc(l.d)} · ${esc((VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</b><div class="small muted">${esc(l.t)} · ${l.left} of ${l.of} seats left</div></div><button class="btn mh-hold" type="button" data-mhhold="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Full"}</button></div>`).join("")}
     </div>`:""}
     <div class="mh-two">
       <div class="mh-card">
@@ -985,19 +1040,18 @@ document.addEventListener("click",e=>{
     clubApi("cancel",{lunchId:L.id}).then(drop).catch(err=>{ x.disabled=false; x.textContent="Can't make it"; toast(err.message||"Couldn't cancel. Try again."); }); }
 });
 function lunchForm(){
-  const ready=lunchReady(), pick=lunchPick(), s3=!!(ready&&pick&&LUNCHES.some(l=>l.id===pick));
-  const sel=LUNCHES.some(l=>l.id===pick)?pick:(LUNCHES[0]||{}).id, first=(ME.full||"").split(/\s+/)[0];
+  const ready=lunchReady();
   return `
-  <form id="ln-form" class="stack" style="gap:12px" novalidate>
-    <div class="ln-steps"><span class="on"></span><span class="${s3?"on":""}"></span><span class="${s3?"on":""}"></span></div>
-    <fieldset class="stack" data-step="1" style="gap:10px;border:0;padding:0;margin:0">
-      <span class="eyebrow" style="color:var(--olive-ink)">Step 1 of 3 · Pick a lunch</span>
-      <h2>Save your seat</h2>
-      ${LUNCHES.map(l=>`<label class="ln-opt"><input type="radio" name="lunch" value="${l.id}" ${l.id===sel?"checked":""}><span class="t"><b>${l.d} · ${l.t}</b><span class="ln-place">${lunchPlace(l)}</span></span><span class="left">${l.left} of ${l.of} left</span></label>`).join("")}
-      <button class="btn" type="button" data-lnnext="2">${ready?"Next: confirm your seat":"Next: create your profile"}</button>
-      <p class="small" style="text-align:center">${ready?"":"Sign in with Google, Apple, LinkedIn or your email, then tell us about you. "}Not a member yet? You can join one lunch as a guest.</p>
-    </fieldset>
-  </form>`; }
+  <div id="ln-form" class="stack" style="gap:12px">
+    <span class="eyebrow" style="color:var(--olive-ink)">Upcoming lunches</span>
+    <h2>Pick your lunch</h2>
+    ${LUNCHES.map(l=>`<div class="ln-pick">
+      <div class="ln-pick-t"><b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span><span class="ln-place">${lunchPlace(l)}</span></div>
+      <div class="ln-pick-row"><span class="left">${l.left>0?`${l.left} of ${l.of} seats left`:"Full"}</span>
+      <button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Full"}</button></div>
+    </div>`).join("")}
+    <p class="small" style="text-align:center">${ready?"":"Next you'll sign in with Google, LinkedIn or your email and make a quick profile. "}Not a member yet? You can join one lunch as a guest.</p>
+  </div>`; }
 
 function lunchVal(id){ const el=document.getElementById(id); return el?el.value.trim():""; }
 function lunchEsc(t){ return t.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
@@ -1017,10 +1071,10 @@ function lunchStep(n){
   const first=f.querySelector(`fieldset[data-step="${n}"] input,fieldset[data-step="${n}"] button`); if(first) first.focus();
 }
 function lunchBook(){
-  const err=document.getElementById("ln-err3"), mobile=lunchVal("ln-phone"), pick=lunchPick()||(document.querySelector('#ln-form input[name="lunch"]:checked')||{}).value;
+  const err=document.getElementById("ln-err3"), mobile=lunchVal("ln-phone")||String(ME.mobile||"").replace(/^'/,""), pick=lunchPick()||(document.querySelector('#ln-form input[name="lunch"]:checked')||{}).value;
   const fail=m=>{ if(err){ err.textContent=m; err.hidden=false; } };
-  if(mobile.replace(/\D/g,"").length<10) return fail("Add your mobile so we can text you who you're sitting beside.");
-  if(!(document.getElementById("ln-ok-sms").checked&&document.getElementById("ln-ok-bio").checked)) return fail("Tick both boxes so we can seat you on purpose and text you before lunch.");
+  if(mobile.replace(/\D/g,"").length<10) return fail("Add your cell # so we can reach you if plans change.");
+  if(!document.getElementById("ln-ok").checked) return fail("Tick the box so we can share your profile with your table.");
   const first=(ME.full||"").split(/\s+/)[0];
   const done=L=>{ ME.mobile=mobile; ME.textsOk=ME.bioOk=true; lunchPickSet("");
     ME.bookings=(ME.bookings||[]).concat(ME.bookings&&ME.bookings.includes(L.id)?[]:[L.id]); const LL=LUNCHES.find(l=>l.id===L.id); if(LL&&!LIVE.on) LL.left=Math.max(0,LL.left-1); else if(LL&&L.left!=null) LL.left=L.left;
@@ -1040,15 +1094,22 @@ function lunchBook(){
     const btn=document.querySelector('#ln-form3 button[type="submit"]'); if(btn){ btn.disabled=true; btn.textContent="Booking..."; }
     clubApi("book",{lunchId:pick,name:ME.full,mobile,build:ME.excited,help:lunchVal("ln-help"),give:ME.innate,textsOk:true,bioOk:true,invitedBy:inviteFrom()})
       .then(j=>done(j.lunch))
-      .catch(e=>{ fail(e.message); if(btn){ btn.disabled=false; btn.textContent="Book my seat"; } });
+      .catch(e=>{ fail(e.message); if(btn){ btn.disabled=false; btn.textContent="Confirm and book my seat"; } });
     return;
   }
   done(LUNCHES.find(l=>l.id===pick)||LUNCHES[0]);
 }
+function lunchStart(id){
+  lunchPickSet(id);
+  if(lunchReady()){ if(location.hash==="#lunch") render(); else location.hash="lunch"; return; }
+  if(LIVE.on&&!LIVE.uid){ LIVE.pending="lunch"; liveOpen(); return; }
+  location.hash="profile-edit";
+}
 document.addEventListener("click",e=>{
   if(document.body.classList.contains("editing")) return;
+  const bk=e.target.closest("[data-lnbook]"); if(bk){ e.preventDefault(); lunchStart(bk.dataset.lnbook); return; }
   const n=e.target.closest("[data-lnnext]"); if(n){ e.preventDefault(); lunchStep(+n.dataset.lnnext); return; }
-  const f=e.target.closest("[data-lnfocus]"); if(f){ e.preventDefault(); const card=document.getElementById("ln-card"); if(card) card.scrollIntoView({behavior:"smooth",block:"center"}); else window.scrollTo({top:0,behavior:"smooth"}); setTimeout(()=>{const r=document.querySelector('#ln-form input[name="lunch"]:checked'); if(r) r.focus();},400); return; }
+  const f=e.target.closest("[data-lnfocus]"); if(f){ e.preventDefault(); const card=document.getElementById("ln-card"); if(card) card.scrollIntoView({behavior:"smooth",block:"center"}); else window.scrollTo({top:0,behavior:"smooth"}); setTimeout(()=>{const r=document.querySelector('#ln-form [data-lnbook]:not([disabled])'); if(r) r.focus();},400); return; }
   const h=e.target.closest("[data-lnhow]"); if(h){ e.preventDefault(); const s=document.getElementById("ln-how"); if(s) s.scrollIntoView({behavior:"smooth"}); }
 });
 document.addEventListener("click",e=>{
@@ -1088,8 +1149,8 @@ V.profile = () => {
   <section class="panel stack aboutme">
     <h2>About me</h2>
     <div class="grid g2">
-      <div class="stack" style="gap:4px"><h3>Leveling up in 2027, in wellness and life</h3><p>${esc(ME.levelup)||'<span class="muted">Not filled in yet</span>'}</p></div>
-      <div class="stack" style="gap:4px"><h3>Doing business as</h3><p>${esc(ME.dbaRole)}${ME.dba&&ME.dba.name?` at ${lk(ME.dba.url,ME.dba.name)}`:""}.${slash.length?` A "slashapreneur" behind ${slash.map(x=>lk(x.url,x.name)).join(" and ")}.`:""}</p></div>
+      <div class="stack" style="gap:4px"><h3>Leveling up in 2027 <span class="small muted" style="font-weight:400">(private: only you and Paul see this)</span></h3><p>${esc(ME.levelup)||'<span class="muted">Not filled in yet</span>'}</p></div>
+      <div class="stack" style="gap:4px"><h3>What I do</h3><p>${esc(ME.dbaRole)}${ME.dba&&ME.dba.name?` at ${lk(ME.dba.url,ME.dba.name)}`:""}.${slash.length?` A "slashapreneur" behind ${slash.map(x=>lk(x.url,x.name)).join(" and ")}.`:""}</p></div>
       <div class="stack" style="gap:4px"><h3>Innate edge</h3><p>${esc(ME.innate)||'<span class="muted">Not filled in yet</span>'}</p><p class="small"><a href="https://innateedge.com/" target="_blank" rel="noopener">What's an innate edge?</a></p></div>
       <div class="stack" style="gap:4px"><h3>How I want to be remembered</h3><p>${esc(ME.remember)||'<span class="muted">Not filled in yet</span>'}</p></div>
     </div>
@@ -1122,7 +1183,7 @@ const PROFILE_EXAMPLE = {
   innate:"When the bold are dismissed by the old guard, I spark their momentum with contagious belief and concrete structure, so they break through, succeed, and become the proof that emboldens the next wave."
 };
 const EG = (()=>{ const d=PROFILE_EXAMPLE, cut=t=>t.length>150?t.slice(0,147).replace(/\s+\S*$/,"")+"…":t; return {
-  full:"First and last name", squad:"e.g. "+d.squad, levelup:"e.g. "+cut(d.levelup), role:"e.g. "+d.dbaRole, co:"e.g. "+d.dba.name, colink:"e.g. "+d.dba.url,
+  full:"First and last name", squad:"e.g. "+d.squad, levelup:"e.g. "+cut(d.levelup), role:"e.g. Realtor, engineer, founder", co:"e.g. your company, or Independent", colink:"e.g. yoursite.com",
   sn:"e.g. "+d.slash[0].name, su:"e.g. "+d.slash[0].url, excited:"e.g. "+d.excited, remember:"e.g. "+d.remember, innate:"e.g. "+cut(d.innate) }; })();
 V["profile-edit"] = () => {
   pendingPhoto = null;
@@ -1132,8 +1193,8 @@ V["profile-edit"] = () => {
   const ta = (id,label,val,help,eg) => `<label for="${id}">${label}</label>${help?`<p class="small muted">${help}</p>`:""}<textarea id="${id}" rows="3" placeholder="${esc(eg||"")}">${esc(val)}</textarea>`;
   return `
   <div class="stack" style="gap:4px"><span class="eyebrow">Your profile</span><h1>${ME.saved?"Edit your profile":"Start your profile"}</h1>
-  <p class="muted">${ME.saved?"Change anything, then save.":"The questions at the top are required. Everything below them is nice to have, and helps us seat you beside the right people."}</p></div>
-  ${(()=>{ const L=LUNCHES.find(l=>l.id===lunchPick()); return L?`<div class="panel ln-hold"><span class="eyebrow" style="color:var(--olive-ink)">Step 2 of 3 · Your profile</span><p>Save your profile to hold your seat at <b>${esc(L.d)} · ${lunchPlace(L)}</b>. Fill in the required questions at the top. The rest is nice to have.</p></div>`:""; })()}
+  <p class="muted">${ME.saved?"Change anything, then save.":"Only the questions at the top are required. The rest is nice to have, and helps us seat you beside the right people."}</p></div>
+  ${(()=>{ const L=LUNCHES.find(l=>l.id===lunchPick()); return L?`<div class="panel ln-hold"><span class="eyebrow" style="color:var(--olive-ink)">Almost there · Your profile</span><p>Save your profile, then confirm your seat at <b>${esc(L.d)} · ${lunchPlace(L)}</b>. Only the questions at the top are required.</p></div>`:""; })()}
   <form id="pf-form" class="stack pf" novalidate>
   <section class="panel stack pfreq">
     <div class="stack" style="gap:2px"><span class="eyebrow">Required</span><p class="small muted">We pre-filled what we could from your sign-in.</p></div>
@@ -1141,16 +1202,15 @@ V["profile-edit"] = () => {
       <div class="stack" style="gap:6px"><label for="pf-full">Full name</label><input id="pf-full" type="text" autocomplete="name" value="${esc(ME.full)}" placeholder="${esc(EG.full)}"></div>
       <div class="stack" style="gap:6px"><label for="pf-email">Email</label><input id="pf-email" type="email" autocomplete="email" value="${esc(ME.email||"")}" placeholder="you@company.com"></div>
       <div class="stack" style="gap:6px"><label for="pf-mobile">Cell #</label><input id="pf-mobile" type="tel" autocomplete="tel" value="${esc(ME.mobile||"")}" placeholder="604 555 0123"></div>
-      <div class="stack" style="gap:6px"><label for="pf-dob">Date of birth</label><input id="pf-dob" type="date" autocomplete="bday" value="${esc(ME.dob||"")}" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"><span class="small muted">Never shown on your profile.</span></div>
+      <div class="stack" style="gap:6px"><label for="pf-dob">Date of birth</label><input id="pf-dob" type="date" autocomplete="bday" value="${esc(ME.dob||"")}" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"><span class="small muted">So we can celebrate you. Never shown on your profile.</span></div>
     </div>
-    ${ta("pf-levelup","Things I want to level up in my wellness and personal life for 2027",ME.levelup,"",EG.levelup)}
     <fieldset class="stack" id="pf-acts" style="gap:8px;border:0;padding:0;margin:0"><legend><b>What wellness activities are you most into these days?</b> <span class="small muted">Pick at least one.</span></legend>
       <div class="chips pfchips">${ACTIVITIES.map(a=>`<label class="chip ${ME.acts.includes(a)?"on":""}"><input type="checkbox" value="${esc(a)}" ${ME.acts.includes(a)?"checked":""}>${esc(a)}</label>`).join("")}</div>
     </fieldset>
     <div class="grid g3">
-      <div class="stack" style="gap:6px"><label for="pf-role">Doing business as</label><input id="pf-role" type="text" value="${esc(ME.dbaRole)}" placeholder="${esc(EG.role)}"></div>
-      <div class="stack" style="gap:6px"><label for="pf-co">At</label><input id="pf-co" type="text" value="${esc(ME.dba&&ME.dba.name)}" placeholder="${esc(EG.co)}"></div>
-      <div class="stack" style="gap:6px"><label for="pf-colink">Website</label><input id="pf-colink" type="url" value="${esc(ME.dba&&ME.dba.url)}" placeholder="${esc(EG.colink)}"></div>
+      <div class="stack" style="gap:6px"><label for="pf-role">What you do</label><input id="pf-role" type="text" value="${esc(ME.dbaRole)}" placeholder="${esc(EG.role)}"></div>
+      <div class="stack" style="gap:6px"><label for="pf-co">Company or project <span class="small muted">(optional)</span></label><input id="pf-co" type="text" value="${esc(ME.dba&&ME.dba.name)}" placeholder="${esc(EG.co)}"></div>
+      <div class="stack" style="gap:6px"><label for="pf-colink">Website <span class="small muted">(optional)</span></label><input id="pf-colink" type="url" value="${esc(ME.dba&&ME.dba.url)}" placeholder="${esc(EG.colink)}"></div>
     </div>
   </section>
   <section class="panel stack">
@@ -1176,6 +1236,7 @@ V["profile-edit"] = () => {
       <button type="button" class="btn ghost" data-pfadd="1" style="align-self:flex-start">+ Add another</button>
     </div>
     ${ta("pf-excited","What I am most excited to be working on right now",ME.excited,"",EG.excited)}
+    ${ta("pf-levelup","Things I want to level up in 2027 <span class=\"small muted\">(private)</span>",ME.levelup,"Only Paul sees this, so he can seat you well. It isn't shared with your table.",EG.levelup)}
     ${ta("pf-remember","How I want to be remembered",ME.remember,"",EG.remember)}
     ${ta("pf-innate","Innate edge",ME.innate,'Not sure yet? <a href="https://innateedge.com/" target="_blank" rel="noopener">Find your innate edge</a>.',EG.innate)}
   </section>
@@ -1193,8 +1254,8 @@ function pfSave(){
   const socials={}; let soBad=null; SOCIALS.forEach(s=>{ const el=document.getElementById("pf-so-"+s[0]); const u=socialUrl(s[2],el&&el.value); if(u){ if(/^https:\/\/[^\s.]+\.\S+$/.test(u)) socials[s[0]]=u; else soBad=soBad||[el,s[1]]; } });
   const email=v("pf-email").trim(), mobile=v("pf-mobile").trim(), actsN=document.querySelectorAll('.pfchips input:checked').length;
   const need=[["pf-full",full,"your name"],["pf-email",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),"an email"],["pf-mobile",mobile.replace(/\D/g,"").length>=10,"your cell #"],["pf-dob",dobOk,"your date of birth"],
-    ["pf-levelup",v("pf-levelup").trim(),"what you want to level up in 2027"],["pf-acts",actsN,"at least one wellness activity"],
-    ["pf-role",v("pf-role").trim(),"what you do"],["pf-co",v("pf-co").trim(),"where you do it"],["pf-colink",/^https:\/\/[^\s.]+\.\S+$/.test(site),"your website"]].filter(x=>!x[1]);
+    ["pf-acts",actsN,"at least one wellness activity"],["pf-role",v("pf-role").trim(),"what you do"],
+    ["pf-colink",!site||/^https:\/\/[^\s.]+\.\S+$/.test(site),"a full website address, or leave it blank"]].filter(x=>!x[1]);
   if(need.length){ need.forEach(x=>{ const el=document.getElementById(x[0]); if(el) el.classList.add("bad"); });
     const names=need.map(x=>x[2]); return pfErr("Please add "+(names.length>1?names.slice(0,-1).join(", ")+" and "+names.slice(-1):names[0])+"."); }
   if(soBad){ soBad[0].classList.add("bad"); soBad[0].closest("details").open=true; return pfErr("Check your "+soBad[1]+" link."); }
