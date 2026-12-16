@@ -317,6 +317,41 @@ button.chip{cursor:pointer}
 .seat-sent{position:absolute;top:0;right:14px;background:#4C8A3F;color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;display:grid;place-items:center}
 .seat-demo{background:#FFF4D6;border:1px solid #F0D27A;border-radius:12px;padding:12px 14px;color:#4A3A0A}
 .seat-demo a{color:#1d4e89;font-weight:700}
+.soc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.soc a{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--blue-ink,#1d4e89);transition:transform .15s,background .15s}
+.soc a:hover{transform:translateY(-2px)}
+.soc svg{width:17px;height:17px;fill:currentColor}
+.soc.on-blue a{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+.soc.on-blue a:hover{background:#fff;color:var(--blue-ink,#1d4e89)}
+.ways .way{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--surface,#fff)}
+.ways .way figure{margin:0;border-radius:12px;overflow:hidden;aspect-ratio:16/9}
+.ways .way img{width:100%;height:100%;object-fit:cover;display:block}
+.ways .way .btn{align-self:flex-start}
+.ln-price{font-size:13px;font-weight:700;color:var(--blue-ink,#1d4e89)}
+.ln-pick.got{border-color:var(--olive)}
+.seat-pods{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.seat-table.pod{--r:min(22vw,100px);width:calc(var(--r)*2 + 100px)}
+.seat-table.pod::before{inset:26%}
+.seat-table.pod .seat-top{inset:26%}
+.evtl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px}
+.evs{list-style:none;margin:0;padding:0 0 0 6px;display:flex;flex-direction:column;gap:10px;border-left:2px solid var(--line)}
+.ev{display:flex;gap:12px;align-items:flex-start;position:relative;padding-left:12px}
+.ev::before{content:"";position:absolute;left:-13px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--surface,#fff);border:2px solid var(--blue)}
+.ev.done::before{background:var(--olive);border-color:var(--olive)}
+.ev.open::before{border-style:dashed;border-color:var(--muted)}
+.ev.none::before{display:none}
+.ev-date{flex:none;width:50px;border-radius:10px;background:var(--bg);border:1px solid var(--line);text-align:center;padding:5px 0;line-height:1.1}
+.ev-date b{display:block;font-size:20px}
+.ev-date span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.ev.up .ev-date{background:var(--blue);border-color:var(--blue);color:#fff}
+.ev.up .ev-date span{color:#fff}
+.ev.open{opacity:.85}
+.ev.open .ev-date{border-style:dashed}
+.ev-b{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ev-tag{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:var(--bg);color:var(--muted)}
+.ev-tag.lunch{background:color-mix(in srgb,var(--olive) 35%,transparent);color:var(--olive-ink)}
+.ev-tag.exp{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue-ink,#1d4e89)}
+.ev-book{align-self:flex-start;margin-top:4px;padding:5px 12px}
 .seat-pop{position:fixed;inset:0;background:rgba(10,20,28,.55);z-index:60;display:grid;place-items:center;padding:16px}
 .seat-pop-in{position:relative;background:var(--surface,#fff);color:var(--fg);border-radius:16px;padding:22px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
 .seat-pop-in .lnm-x{position:absolute;top:10px;right:10px}
@@ -486,7 +521,8 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
   <div class="brand"><b>LEVEL UP</b><i>CLUBHOUSE</i></div>
   <div class="roles" role="group" aria-label="View as">
     <button id="role-guest" data-role="guest" aria-pressed="false">Main page</button>
-    <button id="role-lunch" data-role="lunch" aria-pressed="false">Lunch RSVP</button>
+    <button id="role-lunch" data-role="lunch" aria-pressed="false">Lunches</button>
+    <button id="role-exp" data-role="exp" aria-pressed="false">Experiences</button>
   </div>
 </div></header>
 
@@ -669,6 +705,19 @@ const LIVE = {
   on: false, ready: false, admin: false, pending: null, uid: null
 };
 LIVE.on = /^https?:$/.test(location.protocol);
+const SOCIAL_ICON = {
+  linkedin:'<path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/>',
+  instagram:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3"/>',
+  x:'<path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z"/>',
+  facebook:'<path d="M24 12.07C24 5.41 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.04V9.41c0-3.02 1.8-4.7 4.54-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.5c-1.5 0-1.96.93-1.96 1.89v2.26h3.32l-.53 3.5h-2.8V24C19.62 23.1 24 18.1 24 12.07"/>',
+  youtube:'<path fill-rule="evenodd" d="M21.6 7.2a2.5 2.5 0 0 0-1.77-1.77C18.27 5 12 5 12 5s-6.27 0-7.83.43A2.5 2.5 0 0 0 2.4 7.2C2 8.77 2 12 2 12s0 3.23.4 4.8a2.5 2.5 0 0 0 1.77 1.77C5.73 19 12 19 12 19s6.27 0 7.83-.43a2.5 2.5 0 0 0 1.77-1.77C22 15.23 22 12 22 12s0-3.23-.4-4.8zM10 15V9l5.2 3z"/>',
+  tiktok:'<path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z"/>',
+  github:'<path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3"/>'
+};
+function socialIcons(so,cls){
+  const l=SOCIALS.filter(x=>/^https:\/\/\S+$/.test((so||{})[x[0]]||""));
+  return l.length?`<div class="soc ${cls||""}">${l.map(x=>`<a href="${esc(so[x[0]])}" target="_blank" rel="noopener" aria-label="${x[1]}" title="${x[1]}"><svg viewBox="0 0 24 24" aria-hidden="true">${SOCIAL_ICON[x[0]]||""}</svg></a>`).join("")}</div>`:"";
+}
 const SOCIALS = [["linkedin","LinkedIn","https://www.linkedin.com/in/"],["instagram","Instagram","https://www.instagram.com/"],["x","X","https://x.com/"],
   ["facebook","Facebook","https://www.facebook.com/"],["youtube","YouTube","https://www.youtube.com/@"],["tiktok","TikTok","https://www.tiktok.com/@"],["github","GitHub","https://github.com/"]];
 /* turn "@handle", "linkedin.com/in/x" or a full link into one https link */
@@ -727,7 +776,7 @@ async function liveUser(){
   let next=LIVE.pending; LIVE.pending=null;
   try{ const sp=JSON.parse(sessionStorage.getItem("lulz-pending")||"null"); sessionStorage.removeItem("lulz-pending"); if(!next&&sp) next=sp.next; }catch(e){}
   const go=h=>{ if(location.hash==="#"+h) render(); else location.hash=h; };
-  if(next==="lunch"||next==="book"){ if(ME.saved) go("lunch"); else { toast("Welcome, "+ME.name+". Make your profile to hold your seat."); go("profile-edit"); } return; }
+  if(next==="lunch"||next==="book"){ if(ME.saved) go(pickPage()); else { toast("Welcome, "+ME.name+". Make your profile to hold your seat."); go("profile-edit"); } return; }
   if(next==="profile"){ toast(ME.saved?"Welcome back, "+ME.name+".":"Welcome, "+ME.name+". Let's make your profile."); location.hash="profile-edit"; return; }
   render();
 }
@@ -736,13 +785,13 @@ const ACTIVITIES = ["Run","Walk","Sprint","Bike","Swim","Hike","Hyrox / Function
 const xl = (href,txt) => `<a href="${href}" target="_blank" rel="noopener">${txt}</a>`;
 /* Prototype clock: the example member is viewing on Feb 14, 2027. */
 /* IRL Score: in-person only. Online sessions are welcome but never score. */
-const NAV = {guest:[],member:[],advisor:[],building:[],admin:[],lunch:[]};
-const HOME = {guest:"welcome",member:"home",advisor:"advisor-home",building:"building-home",admin:"splash-draft",lunch:"lunch"};
+const NAV = {guest:[],member:[],advisor:[],building:[],admin:[],lunch:[],exp:[]};
+const HOME = {exp:"experiences",guest:"welcome",member:"home",advisor:"advisor-home",building:"building-home",admin:"splash-draft",lunch:"lunch"};
 let signedIn = (()=>{try{return localStorage.getItem("lulz-in")==="1"}catch(e){return false}})();
 let booked = new Set(), going = new Set(["e1","e2"]), filter = "All";
 const $ = s => document.querySelector(s);
 function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2200)}
-function roleOf(v){if(v==="welcome") return "guest"; if(v==="lunch") return "lunch"; for(const r in NAV) if(NAV[r].some(n=>n[0]===v)) return r; return "member"}
+function roleOf(v){if(v==="welcome") return "guest"; if(v==="lunch") return "lunch"; if(v==="experiences") return "exp"; for(const r in NAV) if(NAV[r].some(n=>n[0]===v)) return r; return "member"}
 
 const V = {};
 /* advisor */
@@ -754,8 +803,8 @@ V.welcome = () => `
       <span class="eyebrow">Level Up Clubhouse · Vancouver</span>
       <h1>Level Up your relationships, wellness, and career in the same room.</h1>
       <p class="lede">Make networking and all levels of personal growth actually compound, with the same vetted people, offline, all year.</p>
-      <div class="row"><a class="btn" href="#welcome" data-top="1" style="text-decoration:none;background:var(--olive);color:#1b1d08">Start a profile</a><a class="btn ghostw" href="#welcome" data-lnfocus="1" style="text-decoration:none">Book a lunch</a></div>
-      <p class="small">The easiest way in: come to a lunch. Not a member yet? You're welcome once as a guest.</p>
+      <div class="row"><a class="btn" href="#welcome" data-top="1" style="text-decoration:none;background:var(--olive);color:#1b1d08">Start a profile</a><a class="btn ghostw" href="#lunch" style="text-decoration:none">Book a lunch</a><a class="btn ghostw" href="#experiences" style="text-decoration:none">Book an experience</a></div>
+      <p class="small">Two easy ways in: a lunch or an experience. Not a member yet? You're welcome once as a guest.</p>
     </div>
     <div class="hero-side">
     <figure class="hero-photo" data-photo="hero">
@@ -771,18 +820,44 @@ V.welcome = () => `
     </form>
     </div>
   </section>
-  <div class="stack ln-bridge" style="gap:4px;text-align:center;padding-top:8px"><span class="eyebrow">Start here</span><h2>Your way in is lunch</h2><p class="muted">Make your profile, book a seat, and meet the people worth seeing again.</p></div>
-  ${V.lunch()}
-  `;
+  <section class="stack ways" style="gap:18px">
+    <div class="stack" style="gap:4px;text-align:center"><span class="eyebrow">Start here</span><h2>Drop into the community</h2><p class="muted">Two easy ways to meet the people worth seeing again.</p></div>
+    <div class="grid g2">
+      <section class="way">
+        <figure data-photo="way-lunch"><img src="${LN_IMG[1]||HERO}" alt="Members around a lunch table"></figure>
+        <div class="stack" style="gap:8px"><span class="eyebrow">Lunches · Last Friday of the month</span><h3>Lunch with people worth seeing again</h3><p class="small">A healthy lunch, one real challenge on the table, and a seat beside the right people. Eight seats, one table.</p><a class="btn" href="#lunch" style="text-decoration:none">Book a lunch</a></div>
+      </section>
+      <section class="way">
+        <figure data-photo="way-exp"><img src="${LN_IMG[3]||HERO}" alt="Members together at a Level Up experience"></figure>
+        <div class="stack" style="gap:8px"><span class="eyebrow">Experiences · Once a month</span><h3>Healthy experiences with your pod</h3><p class="small">A plunge, a sauna, a run or a breathwork session, in a small pod of people you'll want to see again.</p><a class="btn" href="#experiences" style="text-decoration:none">Book an experience</a></div>
+      </section>
+    </div>
+    <p class="small muted" style="text-align:center">Coming soon: Squads, the third way in. <a href="https://cal.com/level-up-with-paul-davidescu/15min" target="_blank" rel="noopener">Ask about the next Squad</a></p>
+  </section>
+  <p class="small muted" style="text-align:center">A Level Up Advisors community. Take care of your current self, your future potential, and your people.</p>
+  <p class="small muted adminlink" style="text-align:center"><a href="#seating">Admin: lunch seating</a></p>`;
 
 
 /* lunch RSVP: public booking page. Booking is a prototype: nothing is sent or saved. */
 const LUNCHES = [
-  {id:"L1",d:"Fri Dec 18",t:"12:30 to 2:00 pm",hood:"Kitsilano",restaurant:"Sushi Nova",address:"2059 W 4th Ave, Vancouver, BC V6J 1N3",url:"https://sushinova.ca/en/index.php",left:8,of:8},
-  {id:"L3",d:"Fri Jan 29",t:"12:30 to 2:00 pm",hood:"Kitsilano",restaurant:"Tractor",address:"1903 W 4th Ave, Vancouver, BC",url:"https://www.tractorfoods.com/",left:8,of:8}
+  {id:"L1",d:"Fri Dec 18",iso:"2026-12-18",t:"12:30 to 2:00 pm",hood:"Kitsilano",restaurant:"Sushi Nova",address:"2059 W 4th Ave, Vancouver, BC V6J 1N3",url:"https://sushinova.ca/en/index.php",left:8,of:8},
+  {id:"L3",d:"Fri Jan 29",iso:"2027-01-29",t:"12:30 to 2:00 pm",hood:"Kitsilano",restaurant:"Tractor",address:"1903 W 4th Ave, Vancouver, BC",url:"https://www.tractorfoods.com/",left:8,of:8}
 ];
 /* Venue details by Lunch ID, used until the Sheet backend sends them with the lunch list. */
 const VENUES = Object.fromEntries(LUNCHES.map(l=>[l.id,{restaurant:l.restaurant,address:l.address,url:l.url}]));
+/* Experiences live in the same Lunches tab: a row with Type "Experience". Optional columns Name and Price.
+   Prototype only: sample experiences so the page has something to show. */
+const EXP_SAMPLE = [
+  {id:"E1",kind:"exp",d:"Fri Jan 1",iso:"2027-01-01",t:"Meet at 1:11 pm",hood:"Kitsilano",restaurant:"Kitsilano Beach",address:"1499 Arbutus St, Vancouver, BC",url:"",left:15,of:20,more:{Name:"New Year's Day Polar Plunge",Price:"Free"}},
+  {id:"E2",kind:"exp",d:"Mon Jan 18",iso:"2027-01-18",t:"Evening, time TBC",hood:"Kitsilano",restaurant:"Venue TBC",address:"",url:"",left:20,of:20,more:{Name:"F*ck Blue Monday: dinner and DJ",Price:"TBC"}},
+  {id:"E3",kind:"exp",d:"March, date TBC",iso:"2027-03-15",t:"Time TBC",hood:"Kitsilano",restaurant:"Venue TBC",address:"",url:"",left:20,of:20,more:{Name:"March into the Cold",Price:"TBC"}}];
+if(!LIVE.on) LUNCHES.push(...EXP_SAMPLE);
+function isExp(l){ return !!l&&(l.kind==="exp"||/experience/i.test(String((l.more||{}).Type||""))); }
+function expName(l){ return String((l.more||{}).Name||l.restaurant||"Level Up Experience"); }
+function lunchList(){ return LUNCHES.filter(l=>!isExp(l)); }
+function expList(){ return LUNCHES.filter(isExp); }
+function bookPage(l){ return isExp(l)?"experiences":"lunch"; }
+function pickPage(){ return bookPage(LUNCHES.find(l=>l.id===lunchPick())); }
 function lunchPlace(l){
   const v=Object.assign({}, VENUES[l.id]||{}, Object.fromEntries(Object.entries(l).filter(([k,x])=>["restaurant","address","url"].includes(k)&&x&&x!=="TBC")));
   const e=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -803,7 +878,7 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
       <div class="row"><a class="btn" href="#lunch" data-lnfocus="1" style="background:var(--olive);color:#1b1d08;text-decoration:none">Book my seat</a><a class="btn ghostw" href="#lunch" data-lnhow="1">How it works</a></div>
       <p class="small">Not a member yet? You're welcome once as a guest.</p>
     </div>
-    <div class="ln-card" id="ln-card">${lunchForm()}</div>
+    <div class="ln-card" id="ln-card">${lunchForm("lunch")}</div>
   </section>
 
   <section class="ln-dark stack" style="gap:16px">
@@ -867,6 +942,81 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
   </section>
   <p class="small muted" style="text-align:center">A Level Up Advisors community. Take care of your current self, your future potential, and your people.</p><i data-lu-scope-end hidden></i>`;
 
+/* Photos reused from the Lunch page (swap any of them with the editor's photo button). */
+const LN_IMG = String(V.lunch).match(/data:image\/jpeg;base64,[A-Za-z0-9+\/=]+/g)||[];
+V.experiences = () => `
+  <section class="ln-hero">
+    <figure class="ln-hero-bg" data-photo="exp-hero"><img src="${HERO}" alt="" width="1400" height="1026"></figure>
+    <div class="stack" style="gap:18px">
+      <span class="eyebrow">Level Up Experiences · Once a month</span>
+      <h1>Healthy experiences with people worth seeing again.</h1>
+      <p class="lede">Curated events that always deliver health and good people. No more guesswork or rolling to events solo. Every event is a compounding investment into your health and deeper relationships.</p>
+      <div class="ln-seat"><span class="ic">✉</span><div><b>We pod you on purpose.</b><p class="small" style="margin-top:2px">Two days before, we email you your pod of five and their short profiles. They get yours. You never walk in alone.</p></div></div>
+      <div class="row"><a class="btn" href="#experiences" data-lnfocus="1" style="background:var(--olive);color:#1b1d08;text-decoration:none">Book my spot</a><a class="btn ghostw" href="#experiences" data-lnhow="1">How it works</a></div>
+      <p class="small">Not a member yet? You're welcome once as a guest.</p>
+    </div>
+    <div class="ln-card" id="ln-card">${lunchForm("exp")}</div>
+  </section>
+
+  <section class="ln-dark stack" style="gap:16px">
+    <h2>Wellness events are great... until you go alone. Sound familiar?</h2>
+    <div class="grid g3">
+      <div class="q">You show up solo, hover near the snacks, and leave before anything real happens.</div>
+      <div class="q">The event is great, but everyone scatters the second it ends and you never see them again.</div>
+      <div class="q">You keep meaning to try the cold plunge, the sauna or the run club, but it never happens on your own.</div>
+    </div>
+    <div class="ln-turn"><p class="kick">It doesn't have to be like this.</p><h3>Every experience levels up your health and your people. Usually your business too.</h3></div>
+    <div class="grid g3 ln-fix">
+      <section class="stack"><h3>Health built in</h3><p class="small">Every experience has wellness at its core: a plunge, a sauna, breathwork, a run or a nourishing meal. You leave feeling better than you arrived.</p></section>
+      <section class="stack"><h3>Your pod before you arrive</h3><p class="small">We place you in a pod of five and email you who's in it. A facilitator kicks things off with a few guided questions, so conversation goes deep fast.</p></section>
+      <section class="stack"><h3>Compounding, not one-off</h3><p class="small">The same faces show up at lunches, experiences and Squads, so every event builds on the last. Your profile keeps a timeline of every event you've shown up to.</p></section>
+    </div>
+  </section>
+
+  <section class="stack" style="gap:14px">
+    <div class="stack" style="gap:4px"><span class="eyebrow">Around the experience</span><h2>Health first. Good people always.</h2></div>
+    <div class="ln-gallery">
+      <figure data-photo="exp-2"><img src="${LN_IMG[1]||HERO}" alt=""></figure>
+      <figure data-photo="exp-3"><img src="${LN_IMG[2]||HERO}" alt=""></figure>
+      <figure data-photo="exp-4"><img src="${LN_IMG[3]||HERO}" alt=""></figure>
+    </div>
+  </section>
+
+  <section class="stack" id="ln-how">
+    <div class="stack" style="gap:4px"><h2>How It Works</h2></div>
+    <div class="grid g3 ln-how">
+      <section class="panel stack"><h3>Make your profile</h3><p class="small muted">One quick profile for lunches and experiences. It becomes the short bio your pod gets.</p></section>
+      <section class="panel stack"><h3>Pick an experience</h3><p class="small muted">One a month, in small pods. First-timers welcome, and every activity has an easy option.</p></section>
+      <section class="panel stack"><h3>Meet your pod by email</h3><p class="small muted">Two days before, we email you who's in your pod and what to bring. They get your profile too, so nobody starts from zero.</p></section>
+    </div>
+  </section>
+
+  <section class="panel ln-host">
+    <div class="ph" data-photo="exp-host"><img src="${LN_IMG[4]||""}" alt="Paul Davidescu"></div>
+    <div class="stack" style="gap:6px">
+      <span class="eyebrow">Your host</span>
+      <h2>Paul Davidescu</h2>
+      <p class="muted">Host of the Grind Less Flow More podcast and founder of Level Up Mortgages. Half Ironman in training, cold plunge regular, and a big believer that the road to success should be fun, healthy and shared.</p>
+    </div>
+  </section>
+
+  <section class="ln-band">
+    <h2>Come once as a guest.</h2>
+    <a class="btn" href="#experiences" data-lnfocus="1">Book my spot</a>
+  </section>
+  <section class="ln-faqs stack" style="gap:6px">
+    <h2>FAQs</h2>
+    <div class="ln-faq">
+      <details><summary>Can I come if I'm not a member?</summary><p class="small muted">Yes, once, as a guest. It's the best way to see if it's your crowd.</p></details>
+      <details><summary>Do I need to be fit or experienced?</summary><p class="small muted">No. Every activity has an easy option, and first-timers are the point.</p></details>
+      <details><summary>What does it cost?</summary><p class="small muted">It depends on the experience. The price is listed on each one above.</p></details>
+      <details><summary>Can I bring a friend?</summary><p class="small muted">Yes. Send them the link so they make a profile and book their own spot, then tell us and we'll put you in the same pod.</p></details>
+      <details><summary>What should I bring?</summary><p class="small muted">We email what to bring with your pod, for example a towel and swimsuit for a plunge.</p></details>
+      <details><summary>What if I can't make it?</summary><p class="small muted">Reply to your pod email and let us know, so someone else can take your spot.</p></details>
+    </div>
+  </section>
+  <p class="small muted" style="text-align:center">A Level Up Advisors community. Take care of your current self, your future potential, and your people.</p>`;
+
 /* Booking: 1 pick a lunch, 2 sign in and make your profile (the profile page), 3 confirm the seat. */
 function lunchPick(){ try{ return sessionStorage.getItem("lulz-lunchpick")||""; }catch(e){ return ""; } }
 function lunchPickSet(id){ try{ id?sessionStorage.setItem("lulz-lunchpick",id):sessionStorage.removeItem("lulz-lunchpick"); }catch(e){} }
@@ -882,31 +1032,31 @@ function mePhotoTag(cls){
   const first=(ME.full||"").split(/\s+/)[0], ini=esc((first[0]||"?").toUpperCase()), src=ME.photo||ME.photoHint||"", alt=ME.photo&&ME.photoHint?ME.photoHint:"";
   return `<div class="avatar ${cls}">${src?`<img src="${esc(src)}" alt="" data-alt="${esc(alt)}" onerror="if(this.dataset.alt&&this.src!==this.dataset.alt){this.src=this.dataset.alt}else{this.parentNode.textContent='${ini}'}">`:ini}</div>`;
 }
-function lunchMeBig(){
+function lunchMeBig(exp){
   const role=[ME.dbaRole, ME.dba&&ME.dba.name].filter(Boolean).join(" at ");
   return `<div class="lnm-me">${mePhotoTag("lnm-av")}
-    <div class="stack" style="gap:6px;min-width:0"><span class="eyebrow">This is what your table sees</span><h3>${esc(ME.full)}</h3>${role?`<div class="muted">${esc(role)}</div>`:""}
+    <div class="stack" style="gap:6px;min-width:0"><span class="eyebrow">This is what your ${exp?"pod":"table"} sees</span><h3>${esc(ME.full)}</h3>${role?`<div class="muted">${esc(role)}</div>`:""}
     ${ME.excited?`<p><b>Working on:</b> ${esc(ME.excited)}</p>`:""}${ME.innate?`<p class="clamp3"><b>Innate edge:</b> ${esc(ME.innate)}</p>`:""}
     <a href="#profile-edit">Edit my profile</a></div></div>`;
 }
 function lunchConfirm(L){
-  const first=(ME.full||"").split(/\s+/)[0], hero=(document.querySelector(".ln-hero-bg img")||{}).src||"";
+  const exp=isExp(L), first=(ME.full||"").split(/\s+/)[0], hero=(document.querySelector(".ln-hero-bg img")||{}).src||"";
   return `<div class="lnm-panel" role="dialog" aria-modal="true" aria-labelledby="lnm-h">
     <button type="button" class="lnm-x" data-lnnext="1" aria-label="Close">×</button>
     <header class="lnm-top" style="${hero?`background-image:linear-gradient(180deg,rgba(10,20,28,.25),rgba(10,20,28,.85)),url('${hero}')`:""}">
       <span class="eyebrow">Last step${first?" · "+esc(first):""}</span>
       <h2 id="lnm-h">Please confirm the below to book.</h2>
-      <dl class="lnm-when"><div><dt>Date</dt><dd>${esc(L.d)}</dd></div><div><dt>Time</dt><dd>${esc(L.t)}</dd></div><div><dt>Restaurant</dt><dd class="ln-place">${lunchPlace(L)}</dd></div></dl>
+      <dl class="lnm-when">${exp?`<div><dt>Experience</dt><dd>${esc(expName(L))}</dd></div>`:""}<div><dt>Date</dt><dd>${esc(L.d)}</dd></div><div><dt>Time</dt><dd>${esc(L.t)}</dd></div><div><dt>${exp?"Where":"Restaurant"}</dt><dd class="ln-place">${lunchPlace(L)}</dd></div></dl>
     </header>
     <div class="lnm-body" id="lnm-body">
       <div class="lnm-grid">
-        ${lunchMeBig()}
+        ${lunchMeBig(exp)}
         <form id="ln-form3" class="stack" style="gap:10px" novalidate>
           ${String(ME.mobile||"").replace(/\D/g,"").length>=10?"":`<label for="ln-phone">Your cell #, in case plans change</label><input id="ln-phone" type="tel" autocomplete="tel" placeholder="604 555 0123">`}
-          <label for="ln-help">Anything you'd love input on at this lunch? <span style="font-weight:400">(optional)</span></label><input id="ln-help" type="text" placeholder="e.g. hiring my first salesperson, or just say hi">
-          <label class="ln-tick"><input type="checkbox" id="ln-ok" ${ME.bioOk?"checked":""}><span>Share my short profile with my table, and email me who I'm sitting beside two days before.</span></label>
+          <label for="ln-help">Anything you'd love input on at this ${exp?"experience":"lunch"}? <span style="font-weight:400">(optional)</span></label><input id="ln-help" type="text" placeholder="e.g. hiring my first salesperson, or just say hi">
+          <label class="ln-tick"><input type="checkbox" id="ln-ok" ${ME.bioOk?"checked":""}><span>${exp?"Share my short profile with my pod, and email me who's in my pod two days before.":"Share my short profile with my table, and email me who I'm sitting beside two days before."}</span></label>
           <p class="ln-err" id="ln-err3" hidden></p>
-          <button class="btn ln-confirm" type="submit">Confirm and book my seat</button>
+          <button class="btn ln-confirm" type="submit" data-label="Confirm and book my ${exp?"spot":"seat"}">Confirm and book my ${exp?"spot":"seat"}</button>
           <button class="btn ghost" type="button" data-lnnext="1">Back</button>
           <p class="small pnote">Prototype: nothing is sent or saved.</p>
         </form>
@@ -927,8 +1077,9 @@ function goingHTML(people,L){
   if(people===null) return `<h3>Who's going</h3><p class="small muted">Loading the table…</p>`;
   const av=p=>{ const ini=esc((p.first||"?")[0].toUpperCase()); return `<figure class="lnm-person${p.me?" me":""}"><div class="avatar lnm-pav">${p.photo?`<img src="${esc(p.photo)}" alt="" onerror="this.parentNode.textContent='${ini}'">`:ini}</div><figcaption>${esc(p.first||"")}${p.me?" (you)":""}</figcaption></figure>`; };
   const open=Math.max(0,of-people.length), others=people.filter(p=>!p.me).length;
-  return `<h3>Who's going</h3><p class="small muted">${others?`${people.length} of ${of} seats.`:"You're first at the table."}</p>
-    <div class="lnm-people">${people.map(av).join("")}${Array.from({length:Math.min(open,8)},()=>`<figure class="lnm-person open"><div class="avatar lnm-pav">+</div><figcaption>Open seat</figcaption></figure>`).join("")}</div>`;
+  const ex=isExp(L);
+  return `<h3>Who's going</h3><p class="small muted">${others?`${people.length} of ${of} ${ex?"spots":"seats"}.`:ex?"You're the first one in.":"You're first at the table."}</p>
+    <div class="lnm-people">${people.map(av).join("")}${Array.from({length:Math.min(open,8)},()=>`<figure class="lnm-person open"><div class="avatar lnm-pav">+</div><figcaption>${ex?"Open spot":"Open seat"}</figcaption></figure>`).join("")}</div>`;
 }
 function goingLoad(L){
   const box=()=>document.getElementById("lnm-going"); if(!box()||!L) return;
@@ -938,9 +1089,9 @@ function goingLoad(L){
     .catch(()=>{ if(box()) box().innerHTML=goingHTML(goingWithMe([]),L); });
 }
 function lunchModalSync(v){
-  const pick=lunchPick(), L=LUNCHES.find(l=>l.id===pick), want=v==="lunch"&&lunchReady()&&L;
+  const pick=lunchPick(), L=LUNCHES.find(l=>l.id===pick), want=L&&v===bookPage(L)&&lunchReady();
   let m=document.getElementById("ln-modal");
-  if(!want){ if(m&&!m.dataset.booked){ m.remove(); document.body.classList.remove("lnm-open"); } if(m&&m.dataset.booked&&v!=="lunch"){ m.remove(); document.body.classList.remove("lnm-open"); } return; }
+  if(!want){ if(m&&!m.dataset.booked){ m.remove(); document.body.classList.remove("lnm-open"); } if(m&&m.dataset.booked&&v!=="lunch"&&v!=="experiences"){ m.remove(); document.body.classList.remove("lnm-open"); } return; }
   if(!m){ m=document.createElement("div"); m.id="ln-modal"; document.body.appendChild(m); }
   m.removeAttribute("data-booked"); m.innerHTML=lunchConfirm(L); document.body.classList.add("lnm-open");
   goingLoad(L);
@@ -948,7 +1099,7 @@ function lunchModalSync(v){
 function lunchModalClose(){ const m=document.getElementById("ln-modal"); if(m) m.remove(); document.body.classList.remove("lnm-open"); }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.getElementById("ln-modal")){ lunchPickSet(""); lunchModalClose(); render(); } });
 document.addEventListener("click",e=>{ if(e.target.id==="ln-modal"){ lunchPickSet(""); lunchModalClose(); render(); } });
-window.addEventListener("hashchange",()=>{ if(location.hash!=="#lunch") lunchModalClose(); });
+window.addEventListener("hashchange",()=>{ if(location.hash!=="#lunch"&&location.hash!=="#experiences") lunchModalClose(); });
 /* ---------- Admin: seat a lunch, then email each guest their table ----------
    All the logic lives here; the server only reads rows, updates cells and sends mail. */
 const SEAT = {lunch:"", guests:null, err:"", busy:"", pick:null, view:null, preview:null};
@@ -959,23 +1110,27 @@ const SEAT_SAMPLE = [
   {bookingId:"S4",name:"Jordan Smith",email:"jordan@example.com",help:"",sent:false,profile:{dbaRole:"COO",dba:{name:"Pause Breathwork"},excited:"AI systems for the team",acts:["Breathwork","Cold Plunge/Sauna"],socials:{}}},
   {bookingId:"S5",name:"Priya Nair",email:"priya@example.com",help:"Pricing a new offer",sent:false,profile:{dbaRole:"Coach",dba:{},excited:"First group program",acts:["Walk"],socials:{}}}];
 function seatBeside(list,i){ const n=list.length; if(n<2) return []; if(n===2) return [list[1-i]]; const a=list[(i+n-1)%n], c=list[(i+1)%n]; return a===c?[a]:[a,c]; }
+const POD = 5;
+function seatPods(n){ const k=Math.max(1,Math.ceil(n/POD)), base=Math.floor(n/k), extra=n%k, out=[]; let s0=0; for(let p=0;p<k;p++){ const z=base+(p<extra?1:0); out.push([s0,s0+z]); s0+=z; } return out; }
+function seatPodOf(n,i){ return seatPods(n).findIndex(([a,b])=>i>=a&&i<b); }
+function seatNear(list,i,exp){ if(!exp) return seatBeside(list,i); const [a,b]=seatPods(list.length)[seatPodOf(list.length,i)]; return list.slice(a,b).filter((g,k)=>a+k!==i); }
 function seatFirst(n){ return String(n||"").split(/\s+/)[0]; }
-function seatLunchInfo(){ const L=LUNCHES.find(l=>l.id===SEAT.lunch)||{}; const v=Object.assign({},VENUES[L.id]||{},L); return {d:L.d||"",t:L.t||"",restaurant:v.restaurant||L.hood||"",address:v.address||""}; }
+function seatLunchInfo(){ const L=LUNCHES.find(l=>l.id===SEAT.lunch)||{}; const v=Object.assign({},VENUES[L.id]||{},L); return {exp:isExp(L),name:isExp(L)?expName(L):"",d:L.d||"",t:L.t||"",restaurant:v.restaurant||L.hood||"",address:v.address||""}; }
 function seatLoad(id){
   Object.assign(SEAT,{lunch:id,guests:null,err:"",pick:null,view:null,preview:null}); render();
   if(!LIVE.on){ SEAT.guests=JSON.parse(JSON.stringify(SEAT_SAMPLE)); render(); return; }
   clubApi("seating",{lunchId:id}).then(j=>{ if(SEAT.lunch===id){ SEAT.guests=j.guests||[]; render(); } }).catch(e=>{ SEAT.err=e.message; SEAT.guests=[]; render(); });
 }
 /* The email each guest gets. Edit the wording here: it ships with the website, no backend change needed. */
-function seatSubject(L){ return "Your Level Up lunch table: "+L.d+" at "+L.restaurant; }
+function seatSubject(L){ return L.exp?"Your Level Up pod: "+L.name+", "+L.d:"Your Level Up lunch table: "+L.d+" at "+L.restaurant; }
 function seatEmail(L,list,i,test){
   const h=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
-  const me=list[i], first=h(seatFirst(me.name))||"there", beside=seatBeside(list,i), others=list.filter((g,k)=>k!==i);
+  const me=list[i], first=h(seatFirst(me.name))||"there", beside=seatNear(list,i,L.exp), others=L.exp?beside:list.filter((g,k)=>k!==i);
   const map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(L.restaurant+", "+L.address), A='style="color:#1d4e89"';
   const card=g=>{ const p=g.profile||{}, d=p.dba||{}, url=/^https:\/\//.test(d.url||"")?d.url:"";
     const role=[h(p.dbaRole), d.name?(url?`<a href="${h(url)}" ${A}>${h(d.name)}</a>`:h(d.name)):""].filter(Boolean).join(" at ");
     const links=SOCIALS.filter(n=>/^https:\/\//.test((p.socials||{})[n[0]]||"")).map(n=>`<a href="${h(p.socials[n[0]])}" ${A}>${n[1]}</a>`).join(" · ");
-    const b=beside.includes(g);
+    const b=!L.exp&&beside.includes(g);
     return `<div style="border:1px solid ${b?"#C9CF5E":"#E3E7EA"};border-radius:12px;padding:12px 14px;margin:0 0 10px;background:${b?"#FAFBEA":"#fff"}">`+
       (b?`<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6B7114;font-weight:bold">Beside you</div>`:"")+
       `<div style="font-size:17px;font-weight:bold">${h(g.name)}</div>`+(role?`<div style="color:#55636D">${role}</div>`:"")+
@@ -983,11 +1138,11 @@ function seatEmail(L,list,i,test){
       (p.innate?`<div><b>Innate edge:</b> ${h(p.innate)}</div>`:"")+(links?`<div style="margin-top:6px">${links}</div>`:"")+`</div>`; };
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#14212B;max-width:580px">`+
     (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${h(me.name)} will get. Nothing was sent to guests.</p>`:"")+
-    `<p>Hi ${first},</p><p>Here's who you're having lunch with, so you walk in already knowing who you're meeting and what they're working on.</p>`+
+    `<p>Hi ${first},</p><p>Here's who ${L.exp?"is in your pod for "+h(L.name):"you're having lunch with"}, so you walk in already knowing who you're meeting and what they're working on.</p>`+
     `<p style="background:#F2F5F7;padding:10px 14px;border-radius:10px"><b>${h(L.d)} · ${h(L.t)}</b><br>${h(L.restaurant)}, ${h(L.address)}<br><a href="${map}" ${A}>Directions</a></p>`+
-    (beside.length?`<p>You're sitting beside <b>${beside.map(g=>h(seatFirst(g.name))).join("</b> and <b>")}</b>.</p>`:"")+
-    (others.length?others.map(card).join(""):"<p>You're the first one at the table. More people may join before lunch.</p>")+
-    `<p><b>How it goes:</b> we eat well, then everyone shares a quick high and low, with room for feedback and introductions from the whole table.</p>`+
+    (beside.length&&!L.exp?`<p>You're sitting beside <b>${beside.map(g=>h(seatFirst(g.name))).join("</b> and <b>")}</b>.</p>`:"")+
+    (others.length?others.map(card).join(""):L.exp?"<p>You're the first one in your pod. More people may join before the day.</p>":"<p>You're the first one at the table. More people may join before lunch.</p>")+
+    (L.exp?`<p><b>How it goes:</b> find your pod when you arrive. A facilitator kicks things off with a few guided questions, then we do the experience together.</p>`:`<p><b>How it goes:</b> we eat well, then everyone shares a quick high and low, with room for feedback and introductions from the whole table.</p>`)+
     `<p>Can't make it? Please <a href="https://www.levelupfest.com/club/#lunch" ${A}>release your seat</a> so someone else can take it. Want to change what your table sees? <a href="https://www.levelupfest.com/club/#profile-edit" ${A}>Edit your profile</a>.</p>`+
     `<p>See you at the table,<br>Paul Davidescu<br>Level Up Club</p></div>`;
 }
@@ -995,11 +1150,11 @@ function seatAv(g,cls){ const p=g.profile||{}, ini=esc((seatFirst(g.name)[0]||"?
   return `<div class="avatar ${cls}">${p.photo?`<img src="${esc(p.photo)}" alt="" draggable="false" onerror="this.parentNode.textContent='${ini}'">`:ini}</div>`; }
 function seatProfileHTML(g){
   const p=g.profile||{}, d=p.dba||{}, row=(k,v)=>v?`<div><b>${k}</b> ${esc(v)}</div>`:"";
-  const links=SOCIALS.filter(n=>(p.socials||{})[n[0]]).map(n=>`<a href="${esc(p.socials[n[0]])}" target="_blank" rel="noopener">${n[1]}</a>`).join(" · ");
+  const links=socialIcons(p.socials);
   return `<div class="seat-pop" role="dialog" aria-modal="true"><div class="seat-pop-in stack" style="gap:8px">
     <button type="button" class="lnm-x" data-seatclose="1" aria-label="Close">×</button>
     <div class="row" style="gap:12px;align-items:center">${seatAv(g,"l")}<div><h2 style="margin:0">${esc(g.name)}</h2><div class="muted">${esc([p.dbaRole,d.name].filter(Boolean).join(" at "))}</div></div></div>
-    ${links?`<div>${links}</div>`:""}${/^https:\/\//.test(d.url||"")?`<div><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.url.replace(/^https:\/\/(www\.)?/,""))}</a></div>`:""}
+    ${links}${/^https:\/\//.test(d.url||"")?`<div><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.url.replace(/^https:\/\/(www\.)?/,""))}</a></div>`:""}
     ${row("Working on:",p.excited)}${row("Would love input on:",g.help)}${row("Innate edge:",p.innate)}${row("How I want to be remembered:",p.remember)}
     ${row("Into:",(p.acts||[]).join(", "))}${row("Squad:",p.squad)}${row("Leveling up in 2027 (private):",p.levelup)}
     <div class="small muted">${esc(g.email||"")}${p.mobile?" · "+esc(p.mobile):""}</div>
@@ -1015,6 +1170,41 @@ function seatPreviewHTML(L,i){
     <button class="btn" type="button" data-seatgo="test" ${SEAT.busy?"disabled":""}>Email me this test</button></div>
   </div></div>`;
 }
+V.seating = () => {
+  if(!SEAT.lunch&&LUNCHES[0]) setTimeout(()=>seatLoad(LUNCHES[0].id),0);
+  const L=seatLunchInfo(), g=SEAT.guests, n=g?g.length:0;
+  const spot=(x,i,a)=>`<div class="seat-spot${SEAT.pick===i?" picked":""}" style="--a:${a}deg" draggable="true" data-seatspot="${i}">
+      <button type="button" class="seat-av" data-seatpick="${i}" aria-label="Pick ${esc(x.name)} to swap">${seatAv(x,"m")}</button>
+      <button type="button" class="seat-name" data-seatprof="${i}">${esc(seatFirst(x.name))}</button>${x.sent?`<span class="seat-sent">✓</span>`:""}</div>`;
+  const table=!n?"":L.exp?`<div class="seat-pods">${seatPods(n).map(([a,b],p)=>`<div class="seat-table pod" style="--n:${b-a}"><div class="seat-top"><b>Pod ${p+1}</b><span class="small">${b-a} people</span></div>${g.slice(a,b).map((x,k)=>spot(x,a+k,(360/(b-a))*k)).join("")}</div>`).join("")}</div><p class="small muted" style="text-align:center">Pods of ${POD}. Drag people between pods to swap them.</p>`
+  :`<div class="seat-table" style="--n:${n}">
+    <div class="seat-top"><b>${esc(L.restaurant)}</b><span>${esc(L.d)}</span><span class="small">Drag people to swap seats</span></div>
+    ${g.map((x,i)=>spot(x,i,(360/n)*i)).join("")}
+  </div>`;
+  return `<div class="stack seat" data-noedit>
+  <div class="stack" style="gap:4px"><span class="eyebrow">Admin</span><h1>Lunch seating</h1>
+  <p class="muted">Drag people around the table (or tap two photos to swap them). Tap a name for their full profile.</p></div>
+  ${LIVE.on?"":`<div class="seat-demo"><b>These are sample guests, not your real attendees.</b> This admin preview can't reach the Sheet. To seat real people and send real emails, open <a href="https://www.levelupfest.com/club/#seating" target="_blank" rel="noopener">levelupfest.com/club/#seating</a> signed in as paul@levelupmortgages.com.</div>`}
+  <div class="row" style="gap:8px;flex-wrap:wrap">${LUNCHES.map(l=>`<button class="btn ${l.id===SEAT.lunch?"":"ghost"}" type="button" data-seatlunch="${esc(l.id)}">${esc(l.d)} · ${esc(isExp(l)?expName(l):(VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</button>`).join("")}</div>
+  ${SEAT.err?`<p class="ln-err">${esc(SEAT.err)}</p>`:""}
+  ${!SEAT.lunch?"":g===null?`<p class="muted">Loading guests…</p>`:!n?`<section class="panel"><p class="muted">Nobody is booked at this lunch yet. Send people the booking link: levelupfest.com/club</p></section>`:`
+  <section class="panel stack" style="gap:14px">
+    <div class="spread"><b>${n} ${n===1?"guest":"guests"} · ${esc(L.d)} · ${esc(L.t)}</b><span class="small muted">${g.filter(x=>x.sent).length} emailed</span></div>
+    ${table}
+    <ol class="seat-list">${g.map((x,i)=>{ const bs=(L.exp?"Pod "+(seatPodOf(n,i)+1)+(seatNear(g,i,true).length?" with ":""):"")+seatNear(g,i,L.exp).map(y=>esc(seatFirst(y.name))).join(L.exp?", ":" and ");
+      return `<li class="seat-row"><span class="seat-n">${i+1}</span><div class="seat-who"><button type="button" class="seat-name" data-seatprof="${i}">${esc(x.name)}</button>${x.sent?` <span class="pill good">Emailed</span>`:""}
+        <div class="small muted">${L.exp?bs:bs?"Beside "+bs:"Alone so far"}${x.help?" · Input on: "+esc(x.help):""}</div></div>
+        <button type="button" class="btn ghost" data-seatprev="${i}">Preview email</button></li>`; }).join("")}</ol>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" type="button" data-seatgo="save" ${SEAT.busy?"disabled":""}>${SEAT.busy==="save"?"Saving…":"Save seating"}</button>
+      <button class="btn ghost" type="button" data-seatprev="0">Preview emails</button>
+      <button class="btn" type="button" data-seatgo="send" ${SEAT.busy?"disabled":""}>${SEAT.busy==="send"?"Sending…":`Email all ${n} guests`}</button>
+    </div>
+    <p class="small muted">Preview shows each guest's email right here. "Email me this test" sends it to ${esc(ME.email||"your sign-in email")}. Sending again re-emails everyone, so only resend if the table changed.</p>
+  </section>`}
+  ${g&&SEAT.view!=null&&g[SEAT.view]?seatProfileHTML(g[SEAT.view]):""}${g&&SEAT.preview!=null&&g[SEAT.preview]?seatPreviewHTML(L,SEAT.preview):""}
+  </div>`;
+};
 function seatSwap(i,j){ const g=SEAT.guests; if(!g||i===j||i<0||j<0||i>=g.length||j>=g.length) return; [g[i],g[j]]=[g[j],g[i]]; SEAT.pick=null; render(); }
 let seatDrag=null;
 document.addEventListener("dragstart",e=>{ const s=e.target.closest&&e.target.closest("[data-seatspot]"); if(!s) return; seatDrag=+s.dataset.seatspot; e.dataTransfer.effectAllowed="move"; try{e.dataTransfer.setData("text/plain",String(seatDrag));}catch(x){} s.classList.add("dragging"); });
@@ -1024,7 +1214,7 @@ document.addEventListener("dragend",()=>{ seatDrag=null; document.querySelectorA
 document.addEventListener("change",e=>{ if(e.target.id==="seat-prevwho"){ SEAT.preview=+e.target.value; render(); } });
 async function seatSaveOrder(){
   const g=SEAT.guests;
-  await clubApi("adminUpdate",{tab:"Bookings",rows:g.map((x,i)=>({id:x.bookingId,values:{"Seat":i+1,"Seated beside":seatBeside(g,i).map(y=>y.name).join(", ")}}))});
+  await clubApi("adminUpdate",{tab:"Bookings",rows:g.map((x,i)=>({id:x.bookingId,values:{"Seat":i+1,"Seated beside":seatNear(g,i,seatLunchInfo().exp).map(y=>y.name).join(", ")}}))});
 }
 document.addEventListener("click",async e=>{
   if(document.body.classList.contains("editing")||!document.querySelector(".seat")) return;
@@ -1075,11 +1265,11 @@ function lunchCal(L){
   let h1=+m[1], h2=+m[4]; if(pm&&h2<12) h2+=12; if((m[3]||"").toLowerCase()==="pm"&&h1<12) h1+=12; else if(!m[3]&&pm&&h1<12&&h1+12<=h2) h1+=12;
   const t=(h,mm)=>String(h).padStart(2,"0")+mm+"00";
   const v=Object.assign({},VENUES[L.id]||{},L), where=[v.restaurant,v.address].filter(Boolean).join(", ");
-  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Level Up Lunch"+(v.restaurant?" · "+v.restaurant:""))+"&dates="+ymd+"T"+t(h1,m[2])+"/"+ymd+"T"+t(h2,m[5])+"&ctz=America/Vancouver&location="+encodeURIComponent(where)+"&details="+encodeURIComponent("Your seat is booked. Edit your profile: https://www.levelupfest.com/club/#profile-edit");
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(isExp(L)?"Level Up Experience · "+expName(L):"Level Up Lunch"+(v.restaurant?" · "+v.restaurant:""))+"&dates="+ymd+"T"+t(h1,m[2])+"/"+ymd+"T"+t(h2,m[5])+"&ctz=America/Vancouver&location="+encodeURIComponent(where)+"&details="+encodeURIComponent("Your seat is booked. Edit your profile: https://www.levelupfest.com/club/#profile-edit");
 }
 function lunchMap(L){ const v=Object.assign({},VENUES[L.id]||{},L); return v.address?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((v.restaurant||"")+", "+v.address):""; }
 function memberHome(){
-  const first=(ME.full||"").split(/\s+/)[0], mine=myBookings(), next=LUNCHES.find(l=>mine.includes(l.id)), more=LUNCHES.filter(l=>!mine.includes(l.id));
+  const first=(ME.full||"").split(/\s+/)[0], mine=myBookings().filter(id=>lunchList().some(l=>l.id===id)), next=lunchList().find(l=>mine.includes(l.id)), more=lunchList().filter(l=>!mine.includes(l.id));
   const pr=profilePct(), slug=(first||"friend").toLowerCase().replace(/[^a-z0-9]/g,"")||"friend", invite="https://www.levelupfest.com/club/?invite="+slug;
   const days=next?(()=>{ const c=lunchCal(next).match(/dates=(\d{4})(\d{2})(\d{2})/); if(!c) return ""; const n=Math.round((new Date(+c[1],+c[2]-1,+c[3])-new Date(new Date().toDateString()))/864e5); return n<=0?"today":n===1?"tomorrow":"in "+n+" days"; })():"";
   return `<section class="mh">
@@ -1134,18 +1324,19 @@ document.addEventListener("click",e=>{
     x.disabled=true; x.textContent="Releasing...";
     clubApi("cancel",{lunchId:L.id}).then(drop).catch(err=>{ x.disabled=false; x.textContent="Can't make it"; toast(err.message||"Couldn't cancel. Try again."); }); }
 });
-function lunchForm(){
-  const ready=lunchReady();
+function lunchForm(kind){
+  const exp=kind==="exp", list=exp?expList():lunchList(), ready=lunchReady(), mine=ME.bookings||[], u=exp?"spots":"seats";
   return `
   <div id="ln-form" class="stack" style="gap:12px">
-    <span class="eyebrow" style="color:var(--olive-ink)">Upcoming lunches</span>
-    <h2>Pick your lunch</h2>
-    ${LUNCHES.map(l=>`<div class="ln-pick">
-      <div class="ln-pick-t"><b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span><span class="ln-place">${lunchPlace(l)}</span></div>
-      <div class="ln-pick-row"><span class="left">${l.left>0?`${l.left} of ${l.of} seats left`:"Full"}</span>
-      <button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Full"}</button></div>
-    </div>`).join("")}
-    <p class="small" style="text-align:center">${ready?"":"Next you'll sign in with Google, LinkedIn or your email and make a quick profile. "}Not a member yet? You can join one lunch as a guest.</p>
+    <span class="eyebrow" style="color:var(--olive-ink)">${exp?"Upcoming experiences":"Upcoming lunches"}</span>
+    <h2>${exp?"Pick your experience":"Pick your lunch"}</h2>
+    ${list.length?list.map(l=>{ const pr=String((l.more||{}).Price||""), got=mine.includes(l.id);
+      return `<div class="ln-pick${got?" got":""}">
+      <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>
+      <div class="ln-pick-row"><span class="left">${got?"You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:"Full"}</span>
+      ${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Full"}</button>`}</div>
+    </div>`; }).join(""):`<div class="ln-pick"><b>${exp?"New experiences drop soon.":"New lunch dates drop soon."}</b><p class="small muted">Make your profile now and you'll be first to hear when booking opens.</p><a class="btn" href="#profile-edit">Make my profile</a></div>`}
+    <p class="small" style="text-align:center">${ready?"":"Next you'll sign in with Google, LinkedIn or your email and make a quick profile. "}Not a member yet? You can join ${exp?"one experience":"one lunch"} as a guest.</p>
   </div>`; }
 
 function lunchVal(id){ const el=document.getElementById(id); return el?el.value.trim():""; }
@@ -1169,7 +1360,8 @@ function lunchBook(){
   const err=document.getElementById("ln-err3"), mobile=lunchVal("ln-phone")||String(ME.mobile||"").replace(/^'/,""), pick=lunchPick()||(document.querySelector('#ln-form input[name="lunch"]:checked')||{}).value;
   const fail=m=>{ if(err){ err.textContent=m; err.hidden=false; } };
   if(mobile.replace(/\D/g,"").length<10) return fail("Add your cell # so we can reach you if plans change.");
-  if(!document.getElementById("ln-ok").checked) return fail("Tick the box so we can share your profile with your table.");
+  const PX=isExp(LUNCHES.find(l=>l.id===pick));
+  if(!document.getElementById("ln-ok").checked) return fail(PX?"Tick the box so we can share your profile with your pod.":"Tick the box so we can share your profile with your table.");
   const first=(ME.full||"").split(/\s+/)[0];
   const done=L=>{ ME.mobile=mobile; ME.textsOk=ME.bioOk=true; lunchPickSet("");
     ME.bookings=(ME.bookings||[]).concat(ME.bookings&&ME.bookings.includes(L.id)?[]:[L.id]); const LL=LUNCHES.find(l=>l.id===L.id); if(LL&&!LIVE.on) LL.left=Math.max(0,LL.left-1); else if(LL&&L.left!=null) LL.left=L.left;
@@ -1177,11 +1369,11 @@ function lunchBook(){
     const top=document.querySelector("#ln-modal .lnm-top"); if(top) top.innerHTML=`<span class="eyebrow">You're booked</span><h2 id="lnm-h">See you ${esc(L.d)}, ${esc(first)}.</h2><p class="ln-place">${esc(L.t)} · ${lunchPlace(L)}</p>`;
     const body=document.getElementById("lnm-body")||document.getElementById("ln-card"); body.innerHTML=`
     <div class="stack small" style="gap:8px">
-      <div class="check"><i class="y">✓</i><span><b>Now:</b> your seat is saved</span></div>
-      <div class="check"><i>2</i><span><b>Two days before:</b> an email with the profiles of everyone at your table</span></div>
-      <div class="check"><i>3</i><span><b>At lunch:</b> eat well and bring one challenge</span></div>
+      <div class="check"><i class="y">✓</i><span><b>Now:</b> your ${PX?"spot":"seat"} is saved</span></div>
+      <div class="check"><i>2</i><span><b>Two days before:</b> an email with the profiles of everyone ${PX?"in your pod":"at your table"}</span></div>
+      <div class="check"><i>3</i><span>${PX?"<b>On the day:</b> bring what we email you, and come as you are":"<b>At lunch:</b> eat well and bring one challenge"}</span></div>
     </div>
-    <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><a class="ln-seeprof" href="#profile">See your profile →</a><span class="small">It's what your seatmates get.</span></div>${LIVE.on?"":`<p class="small">Prototype: nothing was sent or saved.</p>`}`;
+    <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><a class="ln-seeprof" href="#profile">See your profile →</a><span class="small">${PX?"It's what your pod gets.":"It's what your seatmates get."}</span></div>${LIVE.on?"":`<p class="small">Prototype: nothing was sent or saved.</p>`}`;
     const x=document.querySelector("#ln-modal .lnm-x"); if(x){ x.removeAttribute("data-lnnext"); x.onclick=()=>{ lunchModalClose(); render(); }; }
     goingLoad(LUNCHES.find(l=>l.id===L.id)||L); };
   if(LIVE.on){
@@ -1189,14 +1381,15 @@ function lunchBook(){
     const btn=document.querySelector('#ln-form3 button[type="submit"]'); if(btn){ btn.disabled=true; btn.textContent="Booking..."; }
     clubApi("book",{lunchId:pick,name:ME.full,mobile,build:ME.excited,help:lunchVal("ln-help"),give:ME.innate,textsOk:true,bioOk:true,invitedBy:inviteFrom()})
       .then(j=>done(j.lunch))
-      .catch(e=>{ fail(e.message); if(btn){ btn.disabled=false; btn.textContent="Confirm and book my seat"; } });
+      .catch(e=>{ fail(e.message); if(btn){ btn.disabled=false; btn.textContent=btn.dataset.label||"Confirm and book"; } });
     return;
   }
   done(LUNCHES.find(l=>l.id===pick)||LUNCHES[0]);
 }
 function lunchStart(id){
   lunchPickSet(id);
-  if(lunchReady()){ if(location.hash==="#lunch") render(); else location.hash="lunch"; return; }
+  const pg=pickPage();
+  if(lunchReady()){ if(location.hash==="#"+pg) render(); else location.hash=pg; return; }
   if(LIVE.on&&!LIVE.uid){ LIVE.pending="lunch"; liveOpen(); return; }
   location.hash="profile-edit";
 }
@@ -1231,7 +1424,7 @@ V.profile = () => {
       <div class="stack" style="gap:10px;min-width:0;flex:1">
         <div class="spread" style="align-items:center"><span class="eyebrow">Level Up Club · ${esc(ME.squad)}</span><a class="btn" href="#profile-edit" style="background:#fff;color:var(--blue-ink);text-decoration:none;padding:7px 12px">✎ Edit my profile</a></div>
         <h1>${esc(ME.full)}</h1>
-        ${(()=>{ const so=ME.socials||{}, l=SOCIALS.filter(s=>/^https:\/\/\S+$/.test(so[s[0]]||"")); return l.length?`<p class="small pf-links">${l.map(s=>`<a href="${esc(so[s[0]])}" target="_blank" rel="noopener" style="color:#fff">${s[1]}</a>`).join(" · ")}</p>`:""; })()}
+        ${socialIcons(ME.socials,"on-blue")}
         ${ME.excited?`<p><b style="color:#fff">Most excited to be working on right now:</b> ${esc(ME.excited)}</p>`:""}
         <div class="stack" style="gap:6px">
           <b class="small" style="color:#fff">Wellness I'm most into these days</b>
@@ -1249,8 +1442,48 @@ V.profile = () => {
       <div class="stack" style="gap:4px"><h3>Innate edge</h3><p>${esc(ME.innate)||'<span class="muted">Not filled in yet</span>'}</p><p class="small"><a href="https://innateedge.com/" target="_blank" rel="noopener">What's an innate edge?</a></p></div>
       <div class="stack" style="gap:4px"><h3>How I want to be remembered</h3><p>${esc(ME.remember)||'<span class="muted">Not filled in yet</span>'}</p></div>
     </div>
+  </section>
+
+  <section class="panel stack evtl" data-noedit>${profTimeline()}
   </section>`;
 };
+
+/* Community timeline: events you're booked into (upcoming) and events you've been to (attended).
+   Attended = a booked event whose date has passed, plus anything Paul logs in the Profiles column "Events attended"
+   (one per line or separated by ;, like "2026-11-26 Kits Coffee Club"). */
+const EVENT_ARCHIVE = {
+  L1:{id:"L1",d:"Fri Dec 18",iso:"2026-12-18",t:"12:30 to 2:00 pm",restaurant:"Sushi Nova",hood:"Kitsilano",kind:"lunch"},
+  L3:{id:"L3",d:"Fri Jan 29",iso:"2027-01-29",t:"12:30 to 2:00 pm",restaurant:"Tractor",hood:"Kitsilano",kind:"lunch"}};
+const PROTO_ATTENDED = "2026-11-26 Kits Coffee Club; 2026-12-11 Co-working at Kits";
+function evAll(){
+  let c={}; try{ c=JSON.parse(localStorage.getItem("lulz-evs")||"{}")||{}; }catch(e){}
+  LUNCHES.forEach(l=>{ c[l.id]={id:l.id,d:l.d,iso:l.iso||"",t:l.t,restaurant:(VENUES[l.id]||{}).restaurant||l.restaurant||"",hood:l.hood||"",kind:isExp(l)?"exp":"lunch",name:isExp(l)?expName(l):""}; });
+  try{ localStorage.setItem("lulz-evs",JSON.stringify(c)); }catch(e){}
+  return Object.assign({},EVENT_ARCHIVE,c);
+}
+function evToday(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function evDate(e){ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(e.iso||""); if(!m) return {mo:"",day:"",yr:""}; const dt=new Date(+m[1],+m[2]-1,+m[3]); return {mo:dt.toLocaleString("en-CA",{month:"short"}).replace(".",""),day:+m[3],yr:m[1]}; }
+function evTitle(e){ return e.kind==="exp"?(e.name||"Level Up Experience"):e.kind==="lunch"?"Level Up Lunch"+(e.restaurant&&e.restaurant!=="TBC"?" · "+e.restaurant:""):e.name; }
+function evItem(e,state){
+  const dd=evDate(e), tag=e.kind==="exp"?"Experience":e.kind==="lunch"?"Lunch":"Community";
+  return `<li class="ev ${state}"><div class="ev-date">${dd.mo?`<b>${esc(dd.day)}</b><span>${esc(dd.mo)}</span>`:`<span>${esc(e.d||"")}</span>`}</div>
+    <div class="ev-b"><span class="ev-tag ${e.kind||"other"}">${tag}</span><b>${esc(evTitle(e))}</b><span class="small muted">${esc([e.d&&!dd.mo?"":e.d,e.t,e.hood].filter(Boolean).join(" · "))}</span>
+    ${state==="open"?`<button class="btn ghost ev-book" type="button" data-lnbook="${esc(e.id)}">Book now</button>`:""}</div></li>`;
+}
+function profTimeline(){
+  const all=evAll(), today=evToday(), mine=(ME.bookings||[]).map(id=>all[id]).filter(Boolean);
+  const up=mine.filter(e=>!e.iso||e.iso>=today).sort((a,b)=>(a.iso||"9").localeCompare(b.iso||"9"));
+  const raw=String(((ME.extra||{})["Events attended"])||(!LIVE.on?PROTO_ATTENDED:"")||"");
+  const manual=raw.split(/[;\n]+/).map(x=>x.trim()).filter(Boolean).map(x=>{ const m=/^(\d{4}-\d{2}-\d{2})\s*(.*)$/.exec(x); return m?{iso:m[1],name:m[2]||"Community event",kind:"other"}:{iso:"",name:x,kind:"other"}; });
+  const went=mine.filter(e=>e.iso&&e.iso<today).concat(manual).sort((a,b)=>(b.iso||"").localeCompare(a.iso||""));
+  const open=LUNCHES.filter(l=>l.left>0&&!(ME.bookings||[]).includes(l.id)).slice(0,Math.max(0,3-up.length)).map(l=>all[l.id]).filter(Boolean);
+  return `<div class="spread" style="align-items:flex-end;gap:10px;flex-wrap:wrap"><div class="stack" style="gap:4px"><span class="eyebrow">Offline, on the record</span><h2>My community timeline</h2></div>
+    <div class="row" style="gap:6px"><span class="pill olive num">${went.length} attended</span><span class="pill num">${up.length} on my calendar</span></div></div>
+    <div class="evtl-g">
+      <div class="stack" style="gap:8px"><h3>Coming up</h3><ol class="evs">${up.map(e=>evItem(e,"up")).join("")}${open.map(e=>evItem(e,"open")).join("")}${!up.length&&!open.length?`<li class="ev none small muted">Nothing booked yet. <a href="#lunch">Book a lunch</a> or <a href="#experiences">an experience</a>.</li>`:""}</ol></div>
+      <div class="stack" style="gap:8px"><h3>Been there</h3><ol class="evs">${went.map(e=>evItem(e,"done")).join("")||`<li class="ev none small muted">Your first event will show up here.</li>`}</ol></div>
+    </div>`;
+}
 
 /* work-in-progress sections, kept offline under Admin */
 /* start / edit my profile */
@@ -1354,7 +1587,7 @@ function pfSave(){
   if(need.length){ need.forEach(x=>{ const el=document.getElementById(x[0]); if(el) el.classList.add("bad"); });
     const names=need.map(x=>x[2]); return pfErr("Please add "+(names.length>1?names.slice(0,-1).join(", ")+" and "+names.slice(-1):names[0])+"."); }
   if(soBad){ soBad[0].classList.add("bad"); soBad[0].closest("details").open=true; return pfErr("Check your "+soBad[1]+" link."); }
-  const after=()=>{ if(lunchPick()){ location.hash="lunch"; toast("Profile saved. Now confirm your seat."); } else { location.hash="profile"; toast("Profile saved. This is what members see."); } };
+  const after=()=>{ if(lunchPick()){ location.hash=pickPage(); toast("Profile saved. Now confirm your spot."); } else { location.hash="profile"; toast("Profile saved. This is what members see."); } };
   const acts=[...document.querySelectorAll('.pfchips input:checked')].map(i=>i.value);
   const slash=[...document.querySelectorAll('#pf-slash .pfrow')].map(r=>({name:r.querySelector('.pf-sn').value.trim(),url:r.querySelector('.pf-su').value.trim()})).filter(x=>x.name);
   Object.assign(ME,{full,name:full.split(/\s+/)[0],squad:v("pf-squad").trim(),levelup:v("pf-levelup").trim(),acts,dbaRole:v("pf-role").trim(),
@@ -1392,9 +1625,9 @@ document.addEventListener("click",e=>{
 /* life team */
 function render(){
   let v = (location.hash||"").slice(1); if(!V[v]) v = "lunch";
-  if(!V[v]) v = "lunch";
+  if(!V[v]||(v==="seating"&&!LIVE.admin)) v = "lunch";
   if(LIVE.on&&!LIVE.uid&&v==="profile") v = "profile-edit";
-  signedIn = v!=="welcome" && v!=="lunch";
+  signedIn = v!=="welcome" && v!=="lunch" && v!=="experiences";
   const role = roleOf(v);
   document.body.classList.add("guest");
   document.querySelectorAll(".roles button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.role===role)));
