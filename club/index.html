@@ -1198,7 +1198,7 @@ function seatEmail(L,list,i,test){
   const prof=g=>{ const p=g.profile||{}, so=p.socials||{}, d=p.dba||{}; return [so.linkedin,d.url,so.instagram,so.x,so.facebook].find(u=>/^https:\/\//.test(u||""))||""; };
   const named=g=>{ const u=prof(g); return u?`<a href="${h(u)}" ${A}>${h(g.name)}</a>`:h(g.name); };
   const why=g=>((me.intro||{})[g.bookingId]||[]);
-  const club=g=>/^user_\w+$/.test(g.memberId||"")?"https://www.levelupfest.com/club/#m/"+g.memberId:"";
+  const club=g=>/^[a-f0-9]{16,40}$/.test(g.token||"")?"https://www.levelupfest.com/club/#m/"+g.token:"";
   const card=g=>{ const p=g.profile||{}, d=p.dba||{}, url=/^https:\/\//.test(d.url||"")?d.url:"", pu=prof(g);
     const role=[h(p.dbaRole), d.name?(url?`<a href="${h(url)}" ${A}>${h(d.name)}</a>`:h(d.name)):""].filter(Boolean).join(" at ");
     const links=SOCIALS.filter(n=>/^https:\/\//.test((p.socials||{})[n[0]]||"")).map(n=>`<a href="${h(p.socials[n[0]])}" ${A}>${n[1]}</a>`).join(" · ");
@@ -1700,23 +1700,20 @@ document.addEventListener("click",e=>{
 
 /* curated tables */
 /* life team */
-/* ---------- Another member's profile: levelupfest.com/club/#m/<member id> (linked from the seating emails) ---------- */
+/* ---------- Another member's profile: levelupfest.com/club/#m/<token>, an unlisted page linked only from seating emails.
+   Data is a static file club/p/<token>.json (no email, phone, birthday or private answers). No backend needed. ---------- */
 const MEM = {id:"", data:null, err:"", busy:false};
 function memberOpen(id){
   if(MEM.id!==id) Object.assign(MEM,{id, data:null, err:"", busy:false});
   if(MEM.data||MEM.err||MEM.busy) return;
-  if(!LIVE.on){ const r=window.SEAT_REAL, all=r?Object.values(r.lunches||{}).flat():[], g=all.find(x=>x.memberId===id);
+  if(!LIVE.on){ const r=window.SEAT_REAL, all=r?Object.values(r.lunches||{}).flat():[], g=all.find(x=>x.token===id);
     MEM.data=g?Object.assign({full:g.name},g.profile):null; if(!g) MEM.err="This preview only knows the guests in your seating snapshot."; return; }
-  if(!LIVE.uid) return;
   MEM.busy=true;
-  clubApi("member",{memberId:id}).then(j=>{ MEM.data=j.member; }).catch(e=>{ MEM.err=e.message; }).finally(()=>{ MEM.busy=false; if(MEM.id===id) render(); });
+  fetch("p/"+id+".json",{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error("This profile link has expired or is wrong."); return r.json(); })
+    .then(j=>{ MEM.data=j; }).catch(e=>{ MEM.err=e.message; }).finally(()=>{ MEM.busy=false; if(MEM.id===id) render(); });
 }
 V.member = () => {
   const back=`<p class="small"><a href="#lunch">← Back to Level Up Lunches</a></p>`;
-  if(LIVE.on&&!LIVE.uid) return `<section class="panel stack" style="max-width:560px;margin:0 auto;text-align:center;gap:12px">
-    <span class="eyebrow">Level Up Clubhouse</span><h1>Sign in to see this profile</h1>
-    <p class="muted">Member profiles are for people sharing a table. Sign in with the email you booked with.</p>
-    <div><button class="btn" type="button" data-memlogin="1">Sign in</button></div></section>`;
   if(MEM.err) return `<section class="panel stack" style="max-width:560px;margin:0 auto;gap:10px"><h2>Can't show this profile</h2><p class="muted">${esc(MEM.err)}</p>${back}</section>`;
   const p=MEM.data; if(!p) return `<section class="panel"><p class="muted">Loading profile…</p></section>`;
   const d=p.dba||{}, slash=(p.slash||[]).filter(x=>x&&x.name), first=String(p.full||"").split(/\s+/)[0]||"Member";
@@ -1743,12 +1740,10 @@ V.member = () => {
       ${box("How I contribute", esc(p.innate||""))}
       ${box("How I want to be remembered", esc(p.remember||""))}
     </div>
-    ${p.self?`<p class="small"><a href="#profile-edit">✎ Edit my profile</a></p>`:""}
   </section>${back}`;
 };
-document.addEventListener("click",e=>{ if(e.target.closest("[data-memlogin]")) liveOpen(); });
 function render(){
-  const mh=(location.hash||"").slice(1).match(/^m\/(user_\w+)$/); if(mh) memberOpen(mh[1]);
+  const mh=(location.hash||"").slice(1).match(/^m\/([a-f0-9]{16,40})$/); if(mh) memberOpen(mh[1]);
   let v = (location.hash||"").slice(1); if(!V[v]) v = "lunch";
   if(mh) v = "member";
   if(!V[v]||(v==="seating"&&!LIVE.admin)) v = "lunch";
