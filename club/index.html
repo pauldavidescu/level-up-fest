@@ -1133,10 +1133,60 @@ function seatWhyHTML(L,g){
 }
 function seatFirst(n){ return String(n||"").split(/\s+/)[0]; }
 function seatLunchInfo(){ const L=LUNCHES.find(l=>l.id===SEAT.lunch)||{}; const v=Object.assign({},VENUES[L.id]||{},L); return {exp:isExp(L),name:isExp(L)?expName(L):"",d:L.d||"",t:L.t||"",restaurant:v.restaurant||L.hood||"",address:v.address||""}; }
+/* Admin copy on claude.ai: send a test through Paul's connected Gmail (the page can't reach the Club backend) */
+const SEAT_TEST_TO="paul@levelupmortgages.com";
+async function seatGmailTest(L,g){
+  const i=SEAT.preview!=null?SEAT.preview:0;
+  SEAT.busy="test"; render(); toast("Sending test…");
+  try{
+    const mcp=window.claude&&await window.claude.use("mcp");
+    if(!mcp) throw new Error("Gmail isn't available on this page. Open it in claude.ai with your Gmail connector on.");
+    await mcp.callTool("Gmail","send_message",{to:[SEAT_TEST_TO],subject:"[Test] "+seatSubject(L),htmlBody:seatEmail(L,g,i,true)});
+    toast("Test ("+seatFirst(g[i].name)+"'s version) sent to "+SEAT_TEST_TO);
+  }catch(err){ SEAT.err="Test email failed: "+(err&&err.message||err); toast(SEAT.err); }
+  SEAT.busy=""; render();
+}
+/* Admin copy: real send through Gmail, ticking "Seating text sent" in the Members Sheet so nobody gets it twice */
+const CLUB_SHEET="1oF5xPNa6hPo7GCa3PtXODrc7d7Ug9tuhcDbykQ5FLuY";
+function mcpPayload(r){ let p=r&&r.payload; if(typeof p==="string"){ try{ p=JSON.parse(p); }catch(e){} } return p||{}; }
+async function seatBookingRows(mcp){
+  const v=mcpPayload(await mcp.callTool("Google Sheets","get_values",{spreadsheetId:CLUB_SHEET,range:"Bookings!A1:J400"})).values||[];
+  const h=v[0]||[], cid=h.indexOf("Booking ID"), cs=h.indexOf("Seating text sent");
+  const rows={}; v.forEach((r,k)=>{ if(k&&r[cid]) rows[r[cid]]={row:k+1,sent:String(r[cs]).toUpperCase()==="TRUE"}; });
+  return {rows,col:String.fromCharCode(65+cs)};
+}
+async function seatSyncSent(id){
+  try{
+    const mcp=window.claude&&await window.claude.use("mcp"); if(!mcp) return;
+    const {rows}=await seatBookingRows(mcp);
+    if(SEAT.lunch!==id||!SEAT.guests) return;
+    SEAT.guests.forEach(x=>{ const r=rows[x.bookingId]; if(r) x.sent=r.sent; }); render();
+  }catch(e){}
+}
+async function seatGmailSend(L,g){
+  SEAT.busy="send"; SEAT.err=""; render();
+  let sent=0; const skipped=[], already=[];
+  try{
+    const mcp=window.claude&&await window.claude.use("mcp");
+    if(!mcp) throw new Error("Gmail isn't available on this page. Open it in claude.ai with your Gmail and Google Sheets connectors on.");
+    const {rows,col}=await seatBookingRows(mcp);
+    for(let i=0;i<g.length;i++){
+      const to=String(g[i].email||"").trim(), r=rows[g[i].bookingId];
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)||/@example\.com$/i.test(to)){ skipped.push(g[i].name); continue; }
+      if(g[i].sent||(r&&r.sent)){ g[i].sent=true; already.push(seatFirst(g[i].name)); continue; }
+      toast(`Sending ${i+1} of ${g.length}…`);
+      await mcp.callTool("Gmail","send_message",{to:[to],subject:seatSubject(L),htmlBody:seatEmail(L,g,i,false)});
+      g[i].sent=true; sent++; render();
+      if(r) await mcp.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`Bookings!${col}${r.row}`,values:[[true]]});
+    }
+    toast("Sent to "+sent+(already.length?". Already sent: "+already.join(", "):"")+(skipped.length?". Skipped: "+skipped.join(", "):""));
+  }catch(err){ SEAT.err="Stopped after "+sent+" sent: "+(err&&err.message||err); toast(SEAT.err); }
+  SEAT.busy=""; render();
+}
 function seatReal(id){ const r=window.SEAT_REAL; return r&&r.lunches&&r.lunches[id]||null; }
 function seatLoad(id){
   Object.assign(SEAT,{lunch:id,guests:null,err:"",pick:null,view:null,preview:null}); render();
-  if(!LIVE.on){ SEAT.guests=JSON.parse(JSON.stringify(seatReal(id)||SEAT_SAMPLE)); render(); return; }
+  if(!LIVE.on){ SEAT.guests=JSON.parse(JSON.stringify(seatReal(id)||SEAT_SAMPLE)); render(); if(seatReal(id)) seatSyncSent(id); return; }
   clubApi("seating",{lunchId:id}).then(j=>{ if(SEAT.lunch===id){ SEAT.guests=j.guests||[]; render(); } }).catch(e=>{ SEAT.err=e.message; SEAT.guests=[]; render(); });
 }
 /* The email each guest gets. Edit the wording here: it ships with the website, no backend change needed. */
@@ -1159,10 +1209,10 @@ function seatEmail(L,list,i,test){
   const order=L.exp?others:beside.concat(others.filter(g=>!beside.includes(g)));
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#14212B;max-width:580px">`+
     (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${h(me.name)} will get. Nothing was sent to guests.</p>`:"")+
-    `<p>Hi ${first},</p>`+(L.exp?`<p>Here's who is in your pod for ${h(L.name)}, so you walk in already knowing who you're meeting and what they're working on.</p>`:
-    `<p><b>Why we're getting together:</b> a healthy lunch with a small table of people building something in Vancouver, one real challenge on the table, and a seat beside people we think you'll want to see again. Everyone should leave with at least one useful connection and one idea to act on. No pitches, just real conversation.</p>`)+
+    `<p>Hey ${first},</p>`+(L.exp?`<p>Here's who is in your pod for ${h(L.name)}, so you walk in already knowing who you're meeting and what they're working on.</p>`:
+    `<p>Your Level Up Lunch is ready to rock tomorrow and I wanted to make sure you come prepared (and excited of course!).</p>`)+(L.exp?"":`<p><b>Details</b></p>`)+
     `<p style="background:#F2F5F7;padding:10px 14px;border-radius:10px"><b>${h(L.d)} · ${h(L.t)}</b><br>${h(L.restaurant)}, ${h(L.address)}<br><a href="${map}" ${A}>Directions</a></p>`+
-    (beside.length&&!L.exp?`<p>You're sitting beside <b>${beside.map(named).join("</b> and <b>")}</b>. Their profiles are below, along with the rest of the table, so you know who you're meeting and what they're working on.</p>`:"")+
+    (beside.length&&!L.exp?`<p><b>Your curated neighbours</b></p><p>You're sitting beside <b>${beside.map(named).join("</b> and <b>")}</b>. They were at Level Up Fest and know Paul personally, so they are vetted and awesome people that really care about the intersection of business success, wellness, and having a good time.</p><p>We saw some common ground within both your profiles and what we know about you, so I hope the below can be some nice icebreakers and alignment.</p>`:"")+
     (order.length?order.map(card).join(""):L.exp?"<p>You're the first one in your pod. More people may join before the day.</p>":"<p>You're the first one at the table. More people may join before lunch.</p>")+
     (L.exp?`<p><b>How it goes:</b> find your pod when you arrive. A facilitator kicks things off with a few guided questions, then we do the experience together.</p>`:`<p><b>How it goes:</b> we eat well, then everyone shares a quick high and low, with room for feedback and introductions from the whole table.</p>`)+
     `<p>Can't make it? Please <a href="https://www.levelupfest.com/club/#lunch" ${A}>release your seat</a> so someone else can take it. Want to change what your table sees? <a href="https://www.levelupfest.com/club/#profile-edit" ${A}>Edit your profile</a>.</p>`+
@@ -1190,7 +1240,7 @@ function seatPreviewHTML(L,i){
     <span class="eyebrow">Email preview · ${esc(g.name)}</span><p class="small"><b>Subject:</b> ${esc(seatSubject(L))}</p>
     <iframe class="seat-mail" sandbox title="Email preview" srcdoc="${esc('<meta charset="utf-8"><body style="margin:12px">'+seatEmail(L,SEAT.guests,i,false)+'</body>')}"></iframe>
     <div class="row" style="gap:8px;flex-wrap:wrap"><select id="seat-prevwho" aria-label="Preview for">${SEAT.guests.map((x,k)=>`<option value="${k}" ${k===i?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
-    <button class="btn" type="button" data-seatgo="test" ${SEAT.busy?"disabled":""}>Email me this test</button></div>
+    <button class="btn" type="button" data-seatgo="test" ${SEAT.busy?"disabled":""}>${SEAT.busy==="test"?"Sending…":!LIVE.on&&seatReal(SEAT.lunch)?"Email this test to "+SEAT_TEST_TO:"Email me this test"}</button></div>
   </div></div>`;
 }
 V.seating = () => {
@@ -1207,7 +1257,7 @@ V.seating = () => {
   return `<div class="stack seat" data-noedit>
   <div class="stack" style="gap:4px"><span class="eyebrow">Admin</span><h1>Lunch seating</h1>
   <p class="muted">Drag people around the table (or tap two photos to swap them). Tap a name for their full profile.</p></div>
-  ${LIVE.on?"":seatReal(SEAT.lunch)?`<div class="seat-demo"><b>Real RSVPs from your Sheet, copied ${esc(window.SEAT_REAL.asOf||"")}.</b> This admin copy is read-only: to save seats or send the emails, open <a href="https://www.levelupfest.com/club/#seating" target="_blank" rel="noopener">levelupfest.com/club/#seating</a> signed in as paul@levelupmortgages.com.</div>`:`<div class="seat-demo"><b>These are sample guests, not your real attendees.</b> This admin preview can't reach the Sheet. To seat real people and send real emails, open <a href="https://www.levelupfest.com/club/#seating" target="_blank" rel="noopener">levelupfest.com/club/#seating</a> signed in as paul@levelupmortgages.com.</div>`}
+  ${LIVE.on?"":seatReal(SEAT.lunch)?`<div class="seat-demo"><b>Real RSVPs from your Sheet, copied ${esc(window.SEAT_REAL.asOf||"")}.</b> Tap <b>Preview email</b> beside anyone, then <b>Email this test</b> to get their version at paul@levelupmortgages.com (sent from your connected Gmail). When the copy is right, <b>Email all</b> sends each guest their own email from your connected Gmail and ticks "Seating text sent" in the Sheet, so nobody gets it twice. Changing seats still happens on <a href="https://www.levelupfest.com/club/#seating" target="_blank" rel="noopener">levelupfest.com/club/#seating</a>.</div>`:`<div class="seat-demo"><b>These are sample guests, not your real attendees.</b> This admin preview can't reach the Sheet. To seat real people and send real emails, open <a href="https://www.levelupfest.com/club/#seating" target="_blank" rel="noopener">levelupfest.com/club/#seating</a> signed in as paul@levelupmortgages.com.</div>`}
   <div class="row" style="gap:8px;flex-wrap:wrap">${LUNCHES.map(l=>`<button class="btn ${l.id===SEAT.lunch?"":"ghost"}" type="button" data-seatlunch="${esc(l.id)}">${esc(l.d)} · ${esc(isExp(l)?expName(l):(VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</button>`).join("")}</div>
   ${SEAT.err?`<p class="ln-err">${esc(SEAT.err)}</p>`:""}
   ${!SEAT.lunch?"":g===null?`<p class="muted">Loading guests…</p>`:!n?`<section class="panel"><p class="muted">Nobody is booked at this lunch yet. Send people the booking link: levelupfest.com/club</p></section>`:`
@@ -1250,6 +1300,8 @@ document.addEventListener("click",async e=>{
   const go=e.target.closest("[data-seatgo]"); if(!go||!SEAT.guests||SEAT.busy) return;
   const mode=go.dataset.seatgo, L=seatLunchInfo(), g=SEAT.guests;
   if(mode==="send"&&!confirm(`Email all ${g.length} guests their table for ${L.d}?`)) return;
+  if(!LIVE.on&&mode==="test"&&seatReal(SEAT.lunch)){ seatGmailTest(L,g); return; }
+  if(!LIVE.on&&mode==="send"&&seatReal(SEAT.lunch)){ seatGmailSend(L,g); return; }
   if(!LIVE.on){ toast(mode==="save"?"Seating saved (prototype)":"Prototype: nothing was sent"); return; }
   SEAT.busy=mode; SEAT.err=""; render();
   try{
