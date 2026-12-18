@@ -1198,15 +1198,16 @@ function seatEmail(L,list,i,test){
   const prof=g=>{ const p=g.profile||{}, so=p.socials||{}, d=p.dba||{}; return [so.linkedin,d.url,so.instagram,so.x,so.facebook].find(u=>/^https:\/\//.test(u||""))||""; };
   const named=g=>{ const u=prof(g); return u?`<a href="${h(u)}" ${A}>${h(g.name)}</a>`:h(g.name); };
   const why=g=>((me.intro||{})[g.bookingId]||[]);
+  const club=g=>/^user_\w+$/.test(g.memberId||"")?"https://www.levelupfest.com/club/#m/"+g.memberId:"";
   const card=g=>{ const p=g.profile||{}, d=p.dba||{}, url=/^https:\/\//.test(d.url||"")?d.url:"", pu=prof(g);
     const role=[h(p.dbaRole), d.name?(url?`<a href="${h(url)}" ${A}>${h(d.name)}</a>`:h(d.name)):""].filter(Boolean).join(" at ");
     const links=SOCIALS.filter(n=>/^https:\/\//.test((p.socials||{})[n[0]]||"")).map(n=>`<a href="${h(p.socials[n[0]])}" ${A}>${n[1]}</a>`).join(" · ");
     const b=!L.exp&&beside.includes(g);
-    if(!b&&!L.exp) return `<div style="margin:0 0 4px"><b>${named(g)}</b>${role?` <span style="color:#55636D">· ${role}</span>`:""}</div>`;
+    if(!b&&!L.exp) return `<div style="margin:0 0 4px"><b>${named(g)}</b>${role?` <span style="color:#55636D">· ${role}</span>`:""}${club(g)?` · <a href="${h(club(g))}" ${A}>Profile</a>`:""}</div>`;
     return `<div style="border:1px solid ${b?"#C9CF5E":"#E3E7EA"};border-radius:10px;padding:8px 12px;margin:0 0 8px;background:${b?"#FAFBEA":"#fff"}">`+
       (b?`<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6B7114;font-weight:bold">🪑 Beside you</div>`:"")+
       `<div style="font-size:16px;font-weight:bold">${named(g)}</div>`+(role?`<div style="color:#55636D">${role}</div>`:"")+
-      (b&&why(g).length?`<ul style="margin:4px 0 0;padding-left:20px">${why(g).map(t=>`<li style="margin:0 0 2px">${h(t)}</li>`).join("")}</ul>`:"")+(links?`<div style="margin-top:4px">${links}</div>`:"")+`</div>`; };
+      (b&&why(g).length?`<ul style="margin:4px 0 0;padding-left:20px">${why(g).map(t=>`<li style="margin:0 0 2px">${h(t)}</li>`).join("")}</ul>`:"")+(club(g)||links?`<div style="margin-top:4px">${[club(g)?`<a href="${h(club(g))}" ${A}>See ${h(seatFirst(g.name))}'s profile</a>`:"",links].filter(Boolean).join(" · ")}</div>`:"")+`</div>`; };
   const order=L.exp?others:beside.concat(others.filter(g=>!beside.includes(g)));
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#14212B;max-width:580px">`+
     (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${h(me.name)} will get. Nothing was sent to guests.</p>`:"")+
@@ -1699,8 +1700,57 @@ document.addEventListener("click",e=>{
 
 /* curated tables */
 /* life team */
+/* ---------- Another member's profile: levelupfest.com/club/#m/<member id> (linked from the seating emails) ---------- */
+const MEM = {id:"", data:null, err:"", busy:false};
+function memberOpen(id){
+  if(MEM.id!==id) Object.assign(MEM,{id, data:null, err:"", busy:false});
+  if(MEM.data||MEM.err||MEM.busy) return;
+  if(!LIVE.on){ const r=window.SEAT_REAL, all=r?Object.values(r.lunches||{}).flat():[], g=all.find(x=>x.memberId===id);
+    MEM.data=g?Object.assign({full:g.name},g.profile):null; if(!g) MEM.err="This preview only knows the guests in your seating snapshot."; return; }
+  if(!LIVE.uid) return;
+  MEM.busy=true;
+  clubApi("member",{memberId:id}).then(j=>{ MEM.data=j.member; }).catch(e=>{ MEM.err=e.message; }).finally(()=>{ MEM.busy=false; if(MEM.id===id) render(); });
+}
+V.member = () => {
+  const back=`<p class="small"><a href="#lunch">← Back to Level Up Lunches</a></p>`;
+  if(LIVE.on&&!LIVE.uid) return `<section class="panel stack" style="max-width:560px;margin:0 auto;text-align:center;gap:12px">
+    <span class="eyebrow">Level Up Clubhouse</span><h1>Sign in to see this profile</h1>
+    <p class="muted">Member profiles are for people sharing a table. Sign in with the email you booked with.</p>
+    <div><button class="btn" type="button" data-memlogin="1">Sign in</button></div></section>`;
+  if(MEM.err) return `<section class="panel stack" style="max-width:560px;margin:0 auto;gap:10px"><h2>Can't show this profile</h2><p class="muted">${esc(MEM.err)}</p>${back}</section>`;
+  const p=MEM.data; if(!p) return `<section class="panel"><p class="muted">Loading profile…</p></section>`;
+  const d=p.dba||{}, slash=(p.slash||[]).filter(x=>x&&x.name), first=String(p.full||"").split(/\s+/)[0]||"Member";
+  const what=[esc(p.dbaRole||""), d.name?lk(d.url,d.name):""].filter(Boolean).join(" at ");
+  const box=(h,v)=>v?`<div class="stack" style="gap:4px"><h3>${h}</h3><p>${v}</p></div>`:"";
+  return `
+  <section class="hero" style="grid-template-columns:minmax(0,1fr)">
+    <div class="row" style="align-items:flex-start;gap:18px">
+      <div class="avatar xl o">${/^https:\/\//.test(p.photo||"")?`<img src="${esc(p.photo)}" alt="">`:esc(first[0]||"?")}</div>
+      <div class="stack" style="gap:10px;min-width:0;flex:1">
+        <span class="eyebrow">Level Up Clubhouse${p.squad?" · "+esc(p.squad):""}</span>
+        <h1>${esc(p.full||"")}</h1>
+        ${what?`<p style="margin:0">${what}</p>`:""}
+        ${socialIcons(p.socials,"on-blue")}
+        ${p.excited?`<p><b style="color:#fff">Most excited to be working on right now:</b> ${esc(p.excited)}</p>`:""}
+        ${(p.acts||[]).length?`<div class="stack" style="gap:6px"><b class="small" style="color:#fff">Wellness ${esc(first)} is into</b><div class="chips">${p.acts.map(a=>`<span class="chip on">${esc(a)}</span>`).join("")}</div></div>`:""}
+      </div>
+    </div>
+  </section>
+  <section class="panel stack aboutme">
+    <h2>About ${esc(first)}</h2>
+    <div class="grid g2">
+      ${box("What I do", what?what+(slash.length?`. A "slashapreneur" behind ${slash.map(x=>lk(x.url,x.name)).join(" and ")}.`:"."):"")}
+      ${box("How I contribute", esc(p.innate||""))}
+      ${box("How I want to be remembered", esc(p.remember||""))}
+    </div>
+    ${p.self?`<p class="small"><a href="#profile-edit">✎ Edit my profile</a></p>`:""}
+  </section>${back}`;
+};
+document.addEventListener("click",e=>{ if(e.target.closest("[data-memlogin]")) liveOpen(); });
 function render(){
+  const mh=(location.hash||"").slice(1).match(/^m\/(user_\w+)$/); if(mh) memberOpen(mh[1]);
   let v = (location.hash||"").slice(1); if(!V[v]) v = "lunch";
+  if(mh) v = "member";
   if(!V[v]||(v==="seating"&&!LIVE.admin)) v = "lunch";
   if(LIVE.on&&!LIVE.uid&&v==="profile") v = "profile-edit";
   signedIn = v!=="welcome" && v!=="lunch" && v!=="experiences";
