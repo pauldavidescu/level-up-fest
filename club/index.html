@@ -353,6 +353,16 @@ button.chip{cursor:pointer}
 .ev-tag.lunch{background:color-mix(in srgb,var(--olive) 35%,transparent);color:var(--olive-ink)}
 .ev-tag.exp{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue-ink,#1d4e89)}
 .ev-book{align-self:flex-start;margin-top:4px;padding:5px 12px}
+.pf-lab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pf-vis{border:1px solid var(--line);background:#fff;color:#2C6E49;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pf-vis.off{color:#8A939A;background:#F2F4F5;text-decoration:line-through}
+.pf-sug{border:1.5px dashed #2A9D8F;background:#EEF8F6;color:#1F6F66;border-radius:12px;padding:8px 12px;margin-top:6px}
+.pf-sug p{margin:2px 0 6px;color:#1F6F66}
+.pf-sug-tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#2A9D8F}
+.pf-sug button{border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;border:1px solid #2A9D8F}
+.pf-sug button.add{background:#2A9D8F;color:#fff}.pf-sug button.no{background:#fff;color:#1F6F66}
+.pf-sugtop{border:1.5px dashed #2A9D8F;background:#EEF8F6;color:#1F6F66}
+.pf-flash{box-shadow:0 0 0 3px #2A9D8F66;transition:box-shadow .6s}
 .seat-pop{position:fixed;inset:0;background:rgba(10,20,28,.55);z-index:60;display:grid;place-items:center;padding:16px}
 .seat-pop-in{position:relative;background:var(--surface,#fff);color:var(--fg);border-radius:16px;padding:22px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
 .seat-pop-in .lnm-x{position:absolute;top:10px;right:10px}
@@ -1209,11 +1219,11 @@ function seatEmail(L,list,i,test){
   const h=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
   const me=list[i], first=h(seatFirst(me.name))||"there", beside=seatNear(list,i,L.exp), others=L.exp?beside:list.filter((g,k)=>k!==i);
   const map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(L.restaurant+", "+L.address), A='style="color:#1d4e89"';
-  const prof=g=>{ const p=g.profile||{}, so=p.socials||{}, d=p.dba||{}; return [so.linkedin,d.url,so.instagram,so.x,so.facebook].find(u=>/^https:\/\//.test(u||""))||""; };
+  const prof=g=>{ const p=pfPublic(g.profile), so=p.socials||{}, d=p.dba||{}; return [so.linkedin,d.url,so.instagram,so.x,so.facebook].find(u=>/^https:\/\//.test(u||""))||""; };
   const named=g=>{ const u=prof(g); return u?`<a href="${h(u)}" ${A}>${h(g.name)}</a>`:h(g.name); };
   const why=g=>((me.intro||{})[g.bookingId]||[]);
   const club=g=>/^[a-f0-9]{16,40}$/.test(g.token||"")?"https://www.levelupfest.com/club/#m/"+g.token:"";
-  const card=g=>{ const p=g.profile||{}, d=p.dba||{}, url=/^https:\/\//.test(d.url||"")?d.url:"", pu=prof(g);
+  const card=g=>{ const p=pfPublic(g.profile), d=p.dba||{}, url=/^https:\/\//.test(d.url||"")?d.url:"", pu=prof(g);
     const role=[h(p.dbaRole), d.name?(url?`<a href="${h(url)}" ${A}>${h(d.name)}</a>`:h(d.name)):""].filter(Boolean).join(" at ");
     const links=SOCIALS.filter(n=>/^https:\/\//.test((p.socials||{})[n[0]]||"")).map(n=>`<a href="${h(p.socials[n[0]])}" ${A}>${n[1]}</a>`).join(" · ");
     const b=!L.exp&&beside.includes(g);
@@ -1265,6 +1275,101 @@ function seatPreviewHTML(L,i){
     `<button class="btn" type="button" data-seatgo="test" ${SEAT.busy?"disabled":""}>${SEAT.busy==="test"?"Sending…":"Email me this test"}</button>`}</div>
   </div></div>`;
 }
+/* Admin copy only: the after-lunch recap email. Content comes from SEAT_REAL.recaps (admin snapshot), never the public build. */
+function recapReal(id){ const r=window.SEAT_REAL; return r&&r.recaps&&r.recaps[id]||null; }
+function recapKey(){ return "recap:"+(SEAT.lunch||""); }
+function recapCC(R){ return (R.people||[]).map(p=>String(p.email||"").trim()).filter(e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)&&e.toLowerCase()!==String(R.to||"").toLowerCase()); }
+function recapEmail(R){
+  const h=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+  const A='style="color:#1d4e89"', H=t=>`<p style="font-size:16px;margin:16px 0 4px"><b>${t}</b></p>`;
+  const li=a=>`<ul style="margin:0 0 8px;padding-left:20px">${a.map(t=>`<li style="margin:0 0 3px">${t}</li>`).join("")}</ul>`;
+  const person=p=>{ const club=/^[a-f0-9]{16,40}$/.test(p.token||"")?"https://www.levelupfest.com/club/#m/"+p.token:"";
+    const nm=club?`<a href="${h(club)}" ${A}>${h(p.name)}</a>`:h(p.name), ln=/^https:\/\//.test(p.linkedin||"")?` · <a href="${h(p.linkedin)}" ${A}>LinkedIn</a>`:"";
+    return `<p style="margin:10px 0 2px"><b>${nm}</b>${p.role?` <span style="color:#55636D">· ${h(p.role)}</span>`:""}${ln}</p>`+li((p.asks||[]).map(h)); };
+  return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#14212B;max-width:600px">`+
+    `<p style="margin:0 0 8px">Hey everyone,</p><p style="margin:0 0 8px">${h(R.intro)}</p>`+
+    H("What we heard")+li((R.themes||[]).map(h))+
+    H("Highlights from the table")+li((R.highlights||[]).map(([n,t])=>n==="Me"?`<b>Me:</b> ${h(t)}`:`<b>${h(n)}</b> ${h(t)}`))+
+    H("Coming up")+li((R.coming||[]).map(t=>t.replace(/<a href=/g,`<a ${A} href=`)))+
+    H("Who was at the table")+`<p style="margin:0 0 4px;color:#55636D">Three things each person is working on or looking for. Keep them in mind as the year goes.</p>`+(R.people||[]).map(person).join("")+
+    `<p style="margin:14px 0 8px">${h(R.closing)}</p><p style="margin:0">See you at the table,</p><p style="margin:12px 0 0">Paul - Level Up Club</p></div>`;
+}
+function recapBody(R,test){ const e=seatEdits()[recapKey()];
+  return (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> only you got this. The real one goes to you with everyone on Cc.</p>`:"")+(e||recapEmail(R)); }
+function recapPanelHTML(){
+  const R=recapReal(SEAT.lunch); if(LIVE.on||!R) return "";
+  const cc=recapCC(R), ed=!!seatEdits()[recapKey()], miss=(R.people||[]).filter(p=>!/^https:\/\//.test(p.linkedin||"")).map(p=>seatFirst(p.name));
+  return `<section class="panel stack" style="gap:10px">
+    <div class="spread"><b>Event recap email</b>${R.sent?`<span class="pill good">Sent</span>`:""}</div>
+    <p class="small" style="margin:0"><b>To:</b> ${esc(R.to)}<br><b>Cc:</b> ${esc(cc.join(", "))}<br><b>Subject:</b> ${esc(R.subject)}</p>
+    <p class="small muted" style="margin:0">Click into the email to edit it. Changes save as you type. <span id="recap-edited" style="${ed?"":"display:none"}"><b>Edited.</b> <button type="button" data-seatreset="${esc(recapKey())}" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer">Reset to original</button></span>${miss.length?`<br>No LinkedIn yet for ${esc(miss.join(", "))}. Paste a link in, or leave them without one.`:""}</p>
+    <iframe class="seat-mail" sandbox="allow-same-origin" data-seatedit="${esc(recapKey())}" data-seatflag="recap-edited" title="Recap email" srcdoc="${esc('<meta charset="utf-8"><body style="margin:12px;outline:none">'+recapBody(R,false)+'</body>')}"></iframe>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" type="button" data-recapgo="test" ${SEAT.busy?"disabled":""}>${SEAT.busy==="recaptest"?"Sending…":"Send me a test"}</button>
+      <button class="btn" type="button" data-recapgo="send" ${SEAT.arm==="recap"?'style="background:#B5462E;border-color:#B5462E;color:#fff"':""} ${SEAT.busy?"disabled":""}>${SEAT.busy==="recap"?"Sending…":SEAT.arm==="recap"?`Tap again to send to you, Cc ${cc.length} guests`:"Send recap"}</button>
+    </div></section>`;
+}
+async function recapSend(test){
+  const R=recapReal(SEAT.lunch); if(!R) return;
+  SEAT.busy=test?"recaptest":"recap"; render(); toast(test?"Sending test…":"Sending recap…");
+  try{
+    const mcp=window.claude&&await window.claude.use("mcp");
+    if(!mcp) throw new Error("Gmail isn't available on this page. Open it in claude.ai with your Gmail connector on.");
+    const a={to:[R.to],subject:(test?"[Test] ":"")+R.subject,htmlBody:recapBody(R,test)}; if(!test) a.cc=recapCC(R);
+    await mcp.callTool("Gmail","send_message",a);
+    if(!test) R.sent=true;
+    toast(test?"Test sent to "+R.to:"Recap sent to "+R.to+", Cc "+a.cc.length+" guests");
+  }catch(err){ SEAT.err="Recap email failed: "+(err&&err.message||err); toast(SEAT.err); }
+  SEAT.busy=""; render();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-recapgo]"); if(!b||SEAT.busy||document.body.classList.contains("editing")) return;
+  if(b.dataset.recapgo==="test"){ SEAT.arm=""; recapSend(true); return; }
+  if(SEAT.arm!=="recap"){ SEAT.arm="recap"; render(); toast("Tap Send recap again to send it"); return; }
+  SEAT.arm=""; recapSend(false);
+});
+/* Admin copy only: send lunch-based profile suggestions into each member's "Suggested additions" cell. They see them on their profile page to Add or skip. */
+const SUG_OFF=new Set();
+function sugReal(id){ const r=window.SEAT_REAL; return r&&r.suggest&&r.suggest[id]||null; }
+function sugPanelHTML(){
+  const S=sugReal(SEAT.lunch); if(LIVE.on||!S||!SEAT.guests) return "";
+  const rows=SEAT.guests.filter(g=>(S[g.bookingId]||[]).length);
+  if(!rows.length) return "";
+  return `<section class="panel stack" style="gap:10px">
+    <div class="spread"><b>Profile suggestions from this lunch</b>${SEAT.sugSent?`<span class="pill good">Sent</span>`:""}</div>
+    <p class="small muted" style="margin:0">Drafted from what each person shared at the table. Untick anything you don't want to send. Members see these in teal on their own profile page and choose <b>Add</b> or <b>Not now</b>. Nothing shows to anyone else until they add it and save.</p>
+    ${rows.map(g=>`<div class="stack" style="gap:4px"><b>${esc(g.name)}</b>${S[g.bookingId].map((x,k)=>{ const id=g.bookingId+":"+k; return `<label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-sugpick="${esc(id)}" ${SUG_OFF.has(id)?"":"checked"}><span><span class="muted">${esc(PF_LABEL[x.f]||x.f)}:</span> ${esc(x.t)}</span></label>`; }).join("")}</div>`).join("")}
+    <div class="row"><button class="btn" type="button" data-suggo="1" ${SEAT.arm==="sug"?'style="background:#B5462E;border-color:#B5462E;color:#fff"':""} ${SEAT.busy?"disabled":""}>${SEAT.busy==="sug"?"Sending…":SEAT.arm==="sug"?`Tap again to send to ${rows.length} profiles`:"Send to profiles"}</button></div>
+  </section>`;
+}
+function colA1(i){ let s=""; i++; while(i>0){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
+async function sugSend(){
+  const S=sugReal(SEAT.lunch); if(!S) return;
+  SEAT.busy="sug"; SEAT.err=""; render(); let n=0; const miss=[];
+  try{
+    const mcp=window.claude&&await window.claude.use("mcp");
+    if(!mcp) throw new Error("Google Sheets isn't available on this page. Open it in claude.ai with your Sheets connector on.");
+    const v=mcpPayload(await mcp.callTool("Google Sheets","get_values",{spreadsheetId:CLUB_SHEET,range:"Profiles!A1:AZ600"})).values||[];
+    const h=(v[0]||[]).map(String), cId=h.indexOf("Member ID (Clerk)"), cS=h.indexOf(PX_SUG);
+    if(cId<0||cS<0) throw new Error('The Profiles tab needs a "'+PX_SUG+'" column.');
+    for(const g of SEAT.guests){
+      const list=(S[g.bookingId]||[]).filter((x,k)=>!SUG_OFF.has(g.bookingId+":"+k)); if(!list.length) continue;
+      const r=v.findIndex((row,k)=>k&&g.memberId&&row[cId]===g.memberId); if(r<0){ miss.push(seatFirst(g.name)); continue; }
+      let cur=[]; try{ cur=JSON.parse(String(v[r][cS]||"").replace(/^'/,"")||"[]"); if(!Array.isArray(cur)) cur=[]; }catch(e){ cur=[]; }
+      const all=cur.concat(list.filter(x=>!cur.some(c=>c.t===x.t)));
+      toast("Sending to "+seatFirst(g.name)+"…");
+      await mcp.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`Profiles!${colA1(cS)}${r+1}`,values:[[JSON.stringify(all)]]}); n++;
+    }
+    SEAT.sugSent=true; toast("Suggestions sent to "+n+" profile"+(n===1?"":"s")+(miss.length?". No profile found for "+miss.join(", "):""));
+  }catch(err){ SEAT.err="Suggestions stopped after "+n+": "+(err&&err.message||err); toast(SEAT.err); }
+  SEAT.busy=""; render();
+}
+document.addEventListener("change",e=>{ const c=e.target.closest&&e.target.closest("[data-sugpick]"); if(!c) return; c.checked?SUG_OFF.delete(c.dataset.sugpick):SUG_OFF.add(c.dataset.sugpick); if(SEAT.arm==="sug"){ SEAT.arm=""; render(); } });
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-suggo]"); if(!b||SEAT.busy||document.body.classList.contains("editing")) return;
+  if(SEAT.arm!=="sug"){ SEAT.arm="sug"; render(); toast("Tap Send to profiles again to send"); return; }
+  SEAT.arm=""; sugSend();
+});
 V.seating = () => {
   if(!SEAT.lunch&&LUNCHES[0]) setTimeout(()=>seatLoad(LUNCHES[0].id),0);
   const L=seatLunchInfo(), g=SEAT.guests, n=g?g.length:0;
@@ -1298,6 +1403,8 @@ V.seating = () => {
     </div>
     <p class="small muted">Preview shows each guest's email right here. "Email me this test" sends it to ${esc(ME.email||"your sign-in email")}. Sending again re-emails everyone, so only resend if the table changed.</p>
   </section>`}
+  ${g&&n?recapPanelHTML():""}
+  ${g&&n?sugPanelHTML():""}
   ${g&&SEAT.view!=null&&g[SEAT.view]?seatProfileHTML(g[SEAT.view]):""}${g&&SEAT.preview!=null&&g[SEAT.preview]?seatPreviewHTML(L,SEAT.preview):""}
   </div>`;
 };
@@ -1312,9 +1419,9 @@ document.addEventListener("load",e=>{
   const d=f.contentDocument; if(!d||!d.body) return;
   d.body.contentEditable="true"; d.body.spellcheck=true;
   d.addEventListener("click",ev=>{ if(ev.target.closest&&ev.target.closest("a")) ev.preventDefault(); });
-  d.addEventListener("input",()=>{ seatEditSet(f.dataset.seatedit,d.body.innerHTML); const m=document.getElementById("seat-edited"); if(m) m.style.display=""; });
+  d.addEventListener("input",()=>{ seatEditSet(f.dataset.seatedit,d.body.innerHTML); const m=document.getElementById(f.dataset.seatflag||"seat-edited"); if(m) m.style.display=""; });
 },true);
-document.addEventListener("click",e=>{ const r=e.target.closest&&e.target.closest("[data-seatreset]"); if(!r) return; const f=document.querySelector("iframe[data-seatedit]"); if(f){ seatEditSet(f.dataset.seatedit,null); render(); } });
+document.addEventListener("click",e=>{ const r=e.target.closest&&e.target.closest("[data-seatreset]"); if(!r) return; if(r.dataset.seatreset!=="1"){ seatEditSet(r.dataset.seatreset,null); render(); return; } const f=document.querySelector("iframe[data-seatedit]"); if(f){ seatEditSet(f.dataset.seatedit,null); render(); } });
 document.addEventListener("change",e=>{ if(e.target.id==="seat-sendto"){ SEAT.sendto=e.target.value; if(SEAT.arm){ SEAT.arm=""; render(); } return; } if(e.target.id==="seat-prevwho"){ SEAT.arm=""; SEAT.sendto="test"; SEAT.preview=+e.target.value; render(); } });
 async function seatSaveOrder(){
   const g=SEAT.guests;
@@ -1552,7 +1659,10 @@ V.profile = () => {
       <div class="stack" style="gap:4px"><h3>What I do</h3><p>${esc(ME.dbaRole)}${ME.dba&&ME.dba.name?` at ${lk(ME.dba.url,ME.dba.name)}`:""}.${slash.length?` A "slashapreneur" behind ${slash.map(x=>lk(x.url,x.name)).join(" and ")}.`:""}</p></div>
       <div class="stack" style="gap:4px"><h3>How I contribute</h3><p>${esc(ME.innate)||'<span class="muted">Not filled in yet</span>'}</p><p class="small"><a href="https://innateedge.com/" target="_blank" rel="noopener">What's an innate edge?</a></p></div>
       ${ME.remember?`<div class="stack" style="gap:4px"><h3>How I want to be remembered</h3><p>${esc(ME.remember)}</p></div>`:""}
+      ${pfLooking(ME).length?`<div class="stack" style="gap:4px"><h3>What I'm looking for</h3><ul style="margin:0;padding-left:20px">${pfLooking(ME).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
     </div>
+    ${pfHidden(ME).length?`<p class="small muted" style="margin:0">Hidden from other members: ${pfHidden(ME).map(k=>PF_LABEL[k]).join(", ")}. <a href="#profile-edit">Change</a></p>`:""}
+    ${pfSugs(ME).length?`<p class="small" style="margin:0;color:#1F6F66"><b>${pfSugs(ME).length} suggestion${pfSugs(ME).length>1?"s":""} from your last lunch</b> are waiting. <a href="#profile-edit">Review them</a></p>`:""}
   </section>
 
   <section class="panel stack evtl" data-noedit>${profTimeline()}
@@ -1624,15 +1734,44 @@ const PROFILE_EXAMPLE = {
 const EG = (()=>{ const d=PROFILE_EXAMPLE, cut=t=>t.length>150?t.slice(0,147).replace(/\s+\S*$/,"")+"…":t; return {
   full:"First and last name", squad:"e.g. "+d.squad, levelup:"e.g. "+cut(d.levelup), role:"e.g. Realtor, engineer, founder", co:"e.g. your company, or Independent", colink:"e.g. yoursite.com",
   sn:"e.g. "+d.slash[0].name, su:"e.g. "+d.slash[0].url, excited:"e.g. "+d.excited, remember:"e.g. "+d.remember, innate:"e.g. "+cut(d.innate) }; })();
+/* Profiles that build themselves from lunches. Stored in Profiles columns "Looking for", "Hidden on profile" and
+   "Suggested additions" (extra fields, so no backend change). Suggestions only reach a profile when the member taps Add and saves. */
+const PX_LOOK="Looking for", PX_HIDE="Hidden on profile", PX_SUG="Suggested additions";
+const PF_LABEL={work:"What I do",socials:"Social profiles",acts:"Wellness activities",excited:"Most excited to be working on",looking:"What I'm looking for",innate:"How I contribute",remember:"How I want to be remembered"};
+function pxGet(p,h){ const v=((p&&p.extra)||{})[h]; return v==null?"":String(v); }
+function pfLooking(p){ return Array.isArray(p&&p.looking)?p.looking:pxGet(p,PX_LOOK).split(/\n|;\s*/).map(x=>x.trim()).filter(Boolean); }
+function pfHidden(p){ return pxGet(p,PX_HIDE).split(/,\s*/).map(x=>x.trim()).filter(k=>PF_LABEL[k]); }
+function pfSugs(p){ try{ const a=JSON.parse(pxGet(p,PX_SUG)||"[]"); return Array.isArray(a)?a.filter(x=>x&&PF_LABEL[x.f]&&x.t):[]; }catch(e){ return []; } }
+/* What other members see: hidden sections blanked. */
+function pfPublic(p){
+  const h=pfHidden(p), q=JSON.parse(JSON.stringify(p||{}));
+  if(h.includes("work")){ q.dbaRole=""; q.dba={name:"",url:""}; q.slash=[]; }
+  if(h.includes("socials")) q.socials={};
+  if(h.includes("acts")) q.acts=[];
+  ["excited","innate","remember"].forEach(k=>{ if(h.includes(k)) q[k]=""; });
+  q.looking=h.includes("looking")?[]:pfLooking(p);
+  return q;
+}
+const PFX={sugs:[],hide:new Set()};
+function pfVisBtn(k){ const off=PFX.hide.has(k); return `<button type="button" class="pf-vis${off?" off":""}" data-pfvis="${k}" aria-pressed="${off?"false":"true"}" title="Show or hide this on your profile">${off?"Hidden":"Visible to members"}</button>`; }
+function pfSugHTML(k){ return PFX.sugs.map((x,i)=>x.f!==k||x.done?"":`<div class="pf-sug" data-sugi="${i}"><span class="pf-sug-tag">Suggested from your ${esc(x.src||"lunch")}</span><p>${esc(x.t)}</p>
+  <div class="row" style="gap:6px"><button type="button" class="add" data-sugadd="${i}">Add</button><button type="button" class="no" data-sugno="${i}">Not now</button></div></div>`).join(""); }
+function pfSugLeft(){ return PFX.sugs.filter(x=>!x.done).length; }
+function pfProtoSugs(){ // admin preview only: show Paul's own suggestions from the lunch snapshot
+  const r=window.SEAT_REAL; if(LIVE.on||!r||!r.suggest||pxGet(ME,PX_SUG)) return;
+  for(const lid in r.suggest){ const g=((r.lunches||{})[lid]||[]).find(x=>x.name===ME.full); if(g&&r.suggest[lid][g.bookingId]){ ME.extra=Object.assign({},ME.extra,{[PX_SUG]:JSON.stringify(r.suggest[lid][g.bookingId])}); return; } }
+}
 V["profile-edit"] = () => {
-  pendingPhoto = null;
+  pendingPhoto = null; pfProtoSugs(); PFX.sugs=pfSugs(ME); PFX.hide=new Set(pfHidden(ME));
   const usePhotoHint = LIVE.on && !ME.photo && ME.photoHint; if(usePhotoHint) setTimeout(pfPullPhoto,0);
   if(LIVE.on&&!LIVE.uid) return `<section class="panel stack" style="max-width:520px"><span class="eyebrow">Your profile</span><h1>Sign in to make your profile</h1><p class="muted">Use Google, LinkedIn or your email. It takes about a minute.</p><button class="btn" data-signin="1">Sign in or start a profile</button></section>`;
   const slash = (ME.slash||[]).concat([{name:"",url:""}]);
-  const ta = (id,label,val,help,eg) => `<label for="${id}">${label}</label>${help?`<p class="small muted">${help}</p>`:""}<textarea id="${id}" rows="3" placeholder="${esc(eg||"")}">${esc(val)}</textarea>`;
+  const ta = (id,label,val,help,eg,k) => `<div class="pf-lab"><label for="${id}">${label}</label>${k?pfVisBtn(k):""}</div>${help?`<p class="small muted">${help}</p>`:""}<textarea id="${id}" rows="3" placeholder="${esc(eg||"")}">${esc(val)}</textarea>${k?pfSugHTML(k):""}`;
   return `
   <div class="stack" style="gap:4px"><span class="eyebrow">Your profile</span><h1>${ME.saved?"Edit your profile":"Start your profile"}</h1>
   <p class="muted">${ME.saved?"Change anything, then save.":"Only the questions at the top are required. The rest is nice to have, and helps us seat you beside the right people."}</p></div>
+  ${PFX.sugs.length?`<div class="panel pf-sugtop" id="pf-sugtop"><b>${PFX.sugs.length} suggestion${PFX.sugs.length>1?"s":""} from your ${esc(PFX.sugs[0].src||"last lunch")}</b><p class="small" style="margin:4px 0 0;color:inherit">Based on what you shared at the table. They're in teal below. Nothing goes on your profile until you tap <b>Add</b> and save, and you can edit anything you add.</p></div>`:""}
+  <p class="small muted" style="margin:0">Each section has a <b>Visible to members</b> switch. Tap it to hide that section from other members. <button type="button" class="linkish" data-pfpreview="1" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer">Preview what others see</button></p>
   ${(()=>{ const L=LUNCHES.find(l=>l.id===lunchPick()); return L?`<div class="panel ln-hold"><span class="eyebrow" style="color:var(--olive-ink)">Almost there · Your profile</span><p>Save your profile, then confirm your seat at <b>${esc(L.d)} · ${lunchPlace(L)}</b>. Only the questions at the top are required.</p></div>`:""; })()}
   <form id="pf-form" class="stack pf" novalidate>
   <section class="panel stack pfreq">
@@ -1644,11 +1783,11 @@ V["profile-edit"] = () => {
       <div class="stack" style="gap:6px"><label for="pf-mobile">Cell #</label><input id="pf-mobile" type="tel" autocomplete="tel" value="${esc(ME.mobile||"")}" placeholder="604 555 0123"><span class="small muted">Only to reach you if plans change on the day. Never shared.</span></div>
       <div class="stack" style="gap:6px"><label for="pf-dob">Birthday <span class="small muted">(optional)</span></label><input id="pf-dob" type="date" autocomplete="bday" value="${esc(ME.dob||"")}" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"><span class="small muted">Only so we can celebrate you. Never shown or shared.</span></div>
     </div>
-    <fieldset class="stack" id="pf-acts" style="gap:8px;border:0;padding:0;margin:0"><legend><b>What wellness activities are you most into these days?</b> <span class="small muted">Pick at least one.</span></legend>
-      <div class="chips pfchips">${ACTIVITIES.map(a=>`<label class="chip ${ME.acts.includes(a)?"on":""}"><input type="checkbox" value="${esc(a)}" ${ME.acts.includes(a)?"checked":""}>${esc(a)}</label>`).join("")}</div>
+    <fieldset class="stack" id="pf-acts" style="gap:8px;border:0;padding:0;margin:0"><legend class="pf-lab" style="width:100%"><span><b>What wellness activities are you most into these days?</b> <span class="small muted">Pick at least one.</span></span>${pfVisBtn("acts")}</legend>
+      <div class="chips pfchips">${ACTIVITIES.map(a=>`<label class="chip ${ME.acts.includes(a)?"on":""}"><input type="checkbox" value="${esc(a)}" ${ME.acts.includes(a)?"checked":""}>${esc(a)}</label>`).join("")}</div>${pfSugHTML("acts")}
     </fieldset>
     <div class="grid g3">
-      <div class="stack" style="gap:6px"><label for="pf-role">What you do</label><input id="pf-role" type="text" value="${esc(ME.dbaRole)}" placeholder="${esc(EG.role)}"></div>
+      <div class="stack" style="gap:6px"><div class="pf-lab"><label for="pf-role">What you do</label>${pfVisBtn("work")}</div><input id="pf-role" type="text" value="${esc(ME.dbaRole)}" placeholder="${esc(EG.role)}"></div>
       <div class="stack" style="gap:6px"><label for="pf-co">Company or project <span class="small muted">(optional)</span></label><input id="pf-co" type="text" value="${esc(ME.dba&&ME.dba.name)}" placeholder="${esc(EG.co)}"></div>
       <div class="stack" style="gap:6px"><label for="pf-colink">Website <span class="small muted">(optional)</span></label><input id="pf-colink" type="url" value="${esc(ME.dba&&ME.dba.url)}" placeholder="${esc(EG.colink)}"></div>
     </div>
@@ -1661,7 +1800,7 @@ V["profile-edit"] = () => {
     </div>
     ${(()=>{ const so=ME.socials||{}, inp=s=>`<div class="stack" style="gap:6px"><label for="pf-so-${s[0]}">${s[1]}</label><input id="pf-so-${s[0]}" class="pf-so" data-net="${s[0]}" type="url" inputmode="url" value="${esc(so[s[0]]||"")}" placeholder="${esc(s[2].replace(/^https:\/\/(www\.)?/,""))}yourname"></div>`;
       const more=SOCIALS.slice(3), anyMore=more.some(s=>so[s[0]]), anyAt=SOCIALS.some(s=>so[s[0]])||ME.viaLinkedIn;
-      return `<details class="pf-social"${anyAt?" open":""}><summary>Social profiles <span class="small muted">Optional</span></summary>
+      return `<details class="pf-social"${anyAt?" open":""}><summary>Social profiles <span class="small muted">Optional</span> ${pfVisBtn("socials")}</summary>
       <div class="stack" style="gap:10px;margin-top:10px">
         ${ME.viaLinkedIn&&!so.linkedin?`<p class="small muted">You signed in with LinkedIn, but LinkedIn keeps your profile link private. <a href="https://www.linkedin.com/in/me/" target="_blank" rel="noopener">Open your LinkedIn profile</a>, copy the link from the address bar and paste it below.</p>`:""}
         <div class="grid g3">${SOCIALS.slice(0,3).map(inp).join("")}</div>
@@ -1671,15 +1810,16 @@ V["profile-edit"] = () => {
       <div class="stack" id="pf-slash" style="gap:6px">${slash.map(x=>`<div class="grid g2 pfrow" style="gap:6px"><input type="text" class="pf-sn" aria-label="Project or brand" value="${esc(x.name)}" placeholder="${esc(EG.sn)}"><input type="url" class="pf-su" aria-label="Link" value="${esc(x.url)}" placeholder="${esc(EG.su)}"></div>`).join("")}</div>
       <button type="button" class="btn ghost" data-pfadd="1" style="align-self:flex-start">+ Add another</button>
     </div>
-    ${ta("pf-excited","What I am most excited to be working on right now",ME.excited,"",EG.excited)}
+    ${ta("pf-excited","What I am most excited to be working on right now",ME.excited,"",EG.excited,"excited")}
+    ${ta("pf-looking","What I'm looking for <span class=\"small muted\">(one per line)</span>",pfLooking(ME).join("\n"),"Intros, help or opportunities the community can keep in mind for you.","Intros to micro-developers\nA co-working spot in Gastown","looking")}
     ${ta("pf-levelup","Things I want to level up in 2027 <span class=\"small muted\">(private)</span>",ME.levelup,"Only Paul sees this, so he can seat you well. It isn't shared with your table.",EG.levelup)}
-    ${ta("pf-innate","How I think I can uniquely contribute to a community or lunch group",ME.innate,'One way to think about it: <a href="https://innateedge.com/" target="_blank" rel="noopener">find your innate edge</a>.',EG.innate)}
+    ${ta("pf-innate","How I think I can uniquely contribute to a community or lunch group",ME.innate,'One way to think about it: <a href="https://innateedge.com/" target="_blank" rel="noopener">find your innate edge</a>.',EG.innate,"innate")}
   </section>
-  <details class="panel pf-extra"${ME.remember?" open":""}><summary><b>One more, if you like:</b> how I want to be remembered <span class="small muted">(optional)</span></summary>
-    <div class="stack" style="gap:6px;margin-top:10px"><textarea id="pf-remember" rows="3" aria-label="How I want to be remembered" placeholder="${esc(EG.remember||"")}">${esc(ME.remember||"")}</textarea></div>
+  <details class="panel pf-extra"${ME.remember||PFX.sugs.some(x=>x.f==="remember")?" open":""}><summary><b>One more, if you like:</b> how I want to be remembered <span class="small muted">(optional)</span> ${pfVisBtn("remember")}</summary>
+    <div class="stack" style="gap:6px;margin-top:10px"><textarea id="pf-remember" rows="3" aria-label="How I want to be remembered" placeholder="${esc(EG.remember||"")}">${esc(ME.remember||"")}</textarea>${pfSugHTML("remember")}</div>
   </details>
     <p class="ln-err" id="pf-err" hidden></p>
-    <div class="row"><button class="btn" type="submit">Save my profile</button><a class="btn ghost" href="${lunchPick()?"#lunch":"#profile"}" style="text-decoration:none">Cancel</a><button type="button" class="btn ghost pnote" data-pfreset="1">Reset to what I shared</button></div>
+    <div class="row"><button class="btn" type="submit">Save my profile</button><button type="button" class="btn ghost" data-pfpreview="1">Preview what others see</button><a class="btn ghost" href="${lunchPick()?"#lunch":"#profile"}" style="text-decoration:none">Cancel</a><button type="button" class="btn ghost pnote" data-pfreset="1">Reset to what I shared</button></div>
     <p class="small muted pnote">Prototype: your profile is saved in this browser only.</p><p class="small muted lnote">Only people seated beside you at a lunch get your short bio. We never share your email or cell.</p>
   </form>`;
 };
@@ -1702,9 +1842,12 @@ function pfSave(){
   const slash=[...document.querySelectorAll('#pf-slash .pfrow')].map(r=>({name:r.querySelector('.pf-sn').value.trim(),url:r.querySelector('.pf-su').value.trim()})).filter(x=>x.name);
   Object.assign(ME,{full,name:full.split(/\s+/)[0],squad:ME.squad||"",levelup:v("pf-levelup").trim(),acts,dbaRole:v("pf-role").trim(),
     dba:{name:v("pf-co").trim(),url:site},email,mobile,dob,socials,slash,excited:v("pf-excited").trim(),remember:v("pf-remember").trim(),innate:v("pf-innate").trim(),saved:true});
+  const left=PFX.sugs.filter(x=>!x.done).map(x=>({f:x.f,t:x.t,src:x.src||""}));
+  const px={[PX_LOOK]:v("pf-looking").split("\n").map(x=>x.trim()).filter(Boolean).join("\n"),[PX_HIDE]:[...PFX.hide].join(", "),[PX_SUG]:left.length?JSON.stringify(left):""};
+  ME.extra=Object.assign({},ME.extra,px);
   if(LIVE.on){
     const btn=document.querySelector('#pf-form button[type="submit"]'), f=ME; if(btn){ btn.disabled=true; btn.textContent="Saving..."; }
-    clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,dob:f.dob,socials:f.socials,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate},photo:pendingPhoto||""})
+    clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,dob:f.dob,socials:f.socials,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate,extra:px},photo:pendingPhoto||""})
       .then(j=>{ Object.assign(ME,j.profile,{saved:true}); if(!ME.email) ME.email=f.email; if(!ME.mobile) ME.mobile=f.mobile; ME.name=ME.full.split(/\s+/)[0]; after(); })
       .catch(e=>{ ME.saved=false; if(btn){ btn.disabled=false; btn.textContent="Save my profile"; } const er=document.getElementById("pf-err"); if(er){ er.textContent=e.message; er.hidden=false; } });
     return;
@@ -1714,6 +1857,39 @@ function pfSave(){
   after();
 }
 document.addEventListener("submit",e=>{ if(e.target.id==="pf-form"){ e.preventDefault(); pfSave(); } });
+function pfDraft(){ // the profile as it stands in the form, for the preview
+  const v=id=>((document.getElementById(id)||{}).value||"").trim(), so={};
+  SOCIALS.forEach(s=>{ const el=document.getElementById("pf-so-"+s[0]); const u=socialUrl(s[2],el&&el.value); if(u&&/^https:\/\//.test(u)) so[s[0]]=u; });
+  let site=v("pf-colink"); if(site&&!/^https?:\/\//i.test(site)) site="https://"+site;
+  return {full:v("pf-full")||ME.full,photo:ME.photo||ME.photoHint||"",squad:ME.squad||"",dbaRole:v("pf-role"),dba:{name:v("pf-co"),url:site},
+    slash:[...document.querySelectorAll('#pf-slash .pfrow')].map(r=>({name:r.querySelector('.pf-sn').value.trim(),url:r.querySelector('.pf-su').value.trim()})).filter(x=>x.name),
+    socials:so,acts:[...document.querySelectorAll('.pfchips input:checked')].map(i=>i.value),excited:v("pf-excited"),innate:v("pf-innate"),remember:v("pf-remember"),
+    extra:{[PX_LOOK]:v("pf-looking"),[PX_HIDE]:[...PFX.hide].join(", ")}};
+}
+document.addEventListener("click",e=>{
+  if(document.body.classList.contains("editing")||!e.target.closest) return;
+  const vb=e.target.closest("[data-pfvis]");
+  if(vb){ e.preventDefault(); const k=vb.dataset.pfvis; PFX.hide.has(k)?PFX.hide.delete(k):PFX.hide.add(k);
+    const off=PFX.hide.has(k); vb.classList.toggle("off",off); vb.setAttribute("aria-pressed",off?"false":"true"); vb.textContent=off?"Hidden":"Visible to members";
+    toast(off?PF_LABEL[k]+" is now hidden from other members. Save to keep it.":PF_LABEL[k]+" will show on your profile. Save to keep it."); return; }
+  const add=e.target.closest("[data-sugadd]"), no=e.target.closest("[data-sugno]");
+  if(add||no){ const i=+(add||no).dataset[add?"sugadd":"sugno"], x=PFX.sugs[i]; if(!x) return; x.done=true;
+    const box=(add||no).closest(".pf-sug"); if(box) box.remove();
+    if(add){ let el=null;
+      if(x.f==="acts"){ const cb=[...document.querySelectorAll('.pfchips input')].find(c=>c.value===x.t); if(cb){ cb.checked=true; cb.closest("label").classList.add("on"); el=cb.closest("label"); } }
+      else { el=document.getElementById("pf-"+x.f); if(el){ const cur=el.value.trim();
+        el.value=!cur?x.t:x.f==="looking"?cur+"\n"+x.t:cur+(/[.!?]$/.test(cur)?" ":". ")+x.t;
+        const d=el.closest("details"); if(d) d.open=true; el.focus(); } }
+      if(el){ el.classList.add("pf-flash"); setTimeout(()=>el.classList.remove("pf-flash"),1200); }
+      toast("Added. Edit it if you like, then save your profile."); }
+    const top=document.getElementById("pf-sugtop"); if(top&&!pfSugLeft()) top.innerHTML="<b>All suggestions reviewed.</b> <span class=\"small\">Save your profile to keep your changes.</span>";
+    return; }
+  if(e.target.closest("[data-pfpreview]")){ const d=document.createElement("div"); d.className="seat-pop"; d.id="pf-prev";
+    d.innerHTML=`<div class="seat-pop-in stack" style="max-width:760px;gap:10px"><button type="button" class="lnm-x" data-pfprevx="1" aria-label="Close">×</button><span class="eyebrow">Preview · what other members see</span>${PFX.hide.size?`<p class="small muted" style="margin:0">Hidden: ${[...PFX.hide].map(k=>PF_LABEL[k]).join(", ")}</p>`:""}${memberBody(pfPublic(pfDraft()))}<p class="small muted">Unsaved changes are included. Save your profile to make them real.</p></div>`;
+    document.body.appendChild(d); return; }
+  if(e.target.closest("[data-pfprevx]")||e.target.id==="pf-prev"){ const d=document.getElementById("pf-prev"); if(d) d.remove(); }
+});
+
 document.addEventListener("change",e=>{
   if(e.target.closest&&e.target.closest(".pfchips")){ const l=e.target.closest("label"); if(l) l.classList.toggle("on",e.target.checked); }
   if(e.target.id==="pf-photo"&&e.target.files&&e.target.files[0]){
@@ -1749,6 +1925,9 @@ V.member = () => {
   const back=`<p class="small"><a href="#lunch">← Back to Level Up Lunches</a></p>`;
   if(MEM.err) return `<section class="panel stack" style="max-width:560px;margin:0 auto;gap:10px"><h2>Can't show this profile</h2><p class="muted">${esc(MEM.err)}</p>${back}</section>`;
   const p=MEM.data; if(!p) return `<section class="panel"><p class="muted">Loading profile…</p></section>`;
+  return memberBody(pfPublic(p))+back;
+};
+function memberBody(p){
   const d=p.dba||{}, slash=(p.slash||[]).filter(x=>x&&x.name), first=String(p.full||"").split(/\s+/)[0]||"Member";
   const what=[esc(p.dbaRole||""), d.name?lk(d.url,d.name):""].filter(Boolean).join(" at ");
   const box=(h,v)=>v?`<div class="stack" style="gap:4px"><h3>${h}</h3><p>${v}</p></div>`:"";
@@ -1772,9 +1951,10 @@ V.member = () => {
       ${box("What I do", what?what+(slash.length?`. A "slashapreneur" behind ${slash.map(x=>lk(x.url,x.name)).join(" and ")}.`:"."):"")}
       ${box("How I contribute", esc(p.innate||""))}
       ${box("How I want to be remembered", esc(p.remember||""))}
+      ${(p.looking||[]).length?`<div class="stack" style="gap:4px"><h3>What ${esc(first)} is looking for</h3><ul style="margin:0;padding-left:20px">${p.looking.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
     </div>
-  </section>${back}`;
-};
+  </section>`;
+}
 function render(){
   const mh=(location.hash||"").slice(1).match(/^m\/([a-f0-9]{16,40})$/); if(mh) memberOpen(mh[1]);
   let v = (location.hash||"").slice(1); if(!V[v]) v = "lunch";
