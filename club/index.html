@@ -1111,7 +1111,7 @@ document.addEventListener("click",e=>{ if(e.target.id==="ln-modal"){ lunchPickSe
 window.addEventListener("hashchange",()=>{ if(location.hash!=="#lunch"&&location.hash!=="#experiences") lunchModalClose(); });
 /* ---------- Admin: seat a lunch, then email each guest their table ----------
    All the logic lives here; the server only reads rows, updates cells and sends mail. */
-const SEAT = {lunch:"", guests:null, err:"", busy:"", pick:null, view:null, preview:null};
+const SEAT = {arm:"", sendto:"test", lunch:"", guests:null, err:"", busy:"", pick:null, view:null, preview:null};
 const SEAT_SAMPLE = [
   {bookingId:"S1",name:"Maya Chen",beside:"Priya Nair, Dev Patel :: Sample note: Maya needs a technical co-founder, so she sits beside the two people most likely to know one.",email:"maya@example.com",help:"Finding a technical co-founder",sent:false,profile:{dbaRole:"Founder",dba:{name:"Juniper Studio",url:"https://example.com"},excited:"Launching a wellness app",innate:"Turns chaos into checklists",acts:["Run","Breathwork"],levelup:"Sleep 8 hours",socials:{linkedin:"https://www.linkedin.com/in/example"}}},
   {bookingId:"S2",name:"Dev Patel",beside:"Maya Chen, Sarah Lee :: Sample note: Dev is opening a Kits office and Sarah is hiring, so they can trade local leads.",email:"dev@example.com",help:"",sent:false,profile:{dbaRole:"Realtor",dba:{name:"Independent"},excited:"Opening a Kits office",acts:["Hike"],socials:{}}},
@@ -1132,16 +1132,27 @@ function seatWhyHTML(L,g){
     <ul>${w.map(v=>`<li><b>${esc(v.x.name)}</b>${now(v.i)!==v.names?` <span class="pill">Seats changed since this was written</span>`:` <span class="small muted">beside ${esc(seatNear(g,v.i,L.exp).map(y=>seatFirst(y.name)).join(" and "))}</span>`}<div class="small">${esc(v.why)}</div></li>`).join("")}</ul></section>`;
 }
 function seatFirst(n){ return String(n||"").split(/\s+/)[0]; }
-function seatLunchInfo(){ const L=LUNCHES.find(l=>l.id===SEAT.lunch)||{}; const v=Object.assign({},VENUES[L.id]||{},L); return {exp:isExp(L),name:isExp(L)?expName(L):"",d:L.d||"",t:L.t||"",restaurant:v.restaurant||L.hood||"",address:v.address||""}; }
+function seatLunchInfo(){ const L=LUNCHES.find(l=>l.id===SEAT.lunch)||{}; const v=Object.assign({},VENUES[L.id]||{},L); return {exp:isExp(L),name:isExp(L)?expName(L):"",d:L.d||"",iso:L.iso||v.iso||"",t:L.t||"",restaurant:v.restaurant||L.hood||"",address:v.address||""}; }
 /* Admin copy on claude.ai: send a test through Paul's connected Gmail (the page can't reach the Club backend) */
 const SEAT_TEST_TO="paul@levelupmortgages.com";
+const SEAT_BCC="paul@levelupmortgages.com"; /* every real guest email is Bcc'd here */
+/* Hand edits made in the preview, one per guest, kept in this browser until sent or reset */
+const SEAT_EDIT_KEY="lulz-seat-edits-v1";
+let SEAT_EDIT_MEM=null;
+function seatEdits(){ if(!SEAT_EDIT_MEM){ try{ SEAT_EDIT_MEM=JSON.parse(localStorage.getItem(SEAT_EDIT_KEY)||"{}"); }catch(e){ SEAT_EDIT_MEM={}; } } return SEAT_EDIT_MEM; }
+function seatEditSet(id,html){ const all=seatEdits(); if(html==null) delete all[id]; else all[id]=html; try{ localStorage.setItem(SEAT_EDIT_KEY,JSON.stringify(all)); }catch(e){} }
+function seatEditKey(g){ return (SEAT.lunch||"")+":"+(g.bookingId||g.name); }
+function seatBody(L,list,i,test){
+  const e=seatEdits()[seatEditKey(list[i])]; if(!e) return seatEmail(L,list,i,test);
+  return (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${String(list[i].name||"").replace(/[&<>"]/g,"")} will get. Nothing was sent to guests.</p>`:"")+e;
+}
 async function seatGmailTest(L,g){
   const i=SEAT.preview!=null?SEAT.preview:0;
   SEAT.busy="test"; render(); toast("Sending test…");
   try{
     const mcp=window.claude&&await window.claude.use("mcp");
     if(!mcp) throw new Error("Gmail isn't available on this page. Open it in claude.ai with your Gmail connector on.");
-    await mcp.callTool("Gmail","send_message",{to:[SEAT_TEST_TO],subject:"[Test] "+seatSubject(L),htmlBody:seatEmail(L,g,i,true)});
+    await mcp.callTool("Gmail","send_message",{to:[SEAT_TEST_TO],subject:"[Test] "+seatSubject(L),htmlBody:seatBody(L,g,i,true)});
     toast("Test ("+seatFirst(g[i].name)+"'s version) sent to "+SEAT_TEST_TO);
   }catch(err){ SEAT.err="Test email failed: "+(err&&err.message||err); toast(SEAT.err); }
   SEAT.busy=""; render();
@@ -1163,7 +1174,7 @@ async function seatSyncSent(id){
     SEAT.guests.forEach(x=>{ const r=rows[x.bookingId]; if(r) x.sent=r.sent; }); render();
   }catch(e){}
 }
-async function seatGmailSend(L,g){
+async function seatGmailSend(L,g,only){
   SEAT.busy="send"; SEAT.err=""; render();
   let sent=0; const skipped=[], already=[];
   try{
@@ -1171,15 +1182,16 @@ async function seatGmailSend(L,g){
     if(!mcp) throw new Error("Gmail isn't available on this page. Open it in claude.ai with your Gmail and Google Sheets connectors on.");
     const {rows,col}=await seatBookingRows(mcp);
     for(let i=0;i<g.length;i++){
+      if(only!=null&&i!==only) continue;
       const to=String(g[i].email||"").trim(), r=rows[g[i].bookingId];
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)||/@example\.com$/i.test(to)){ skipped.push(g[i].name); continue; }
-      if(g[i].sent||(r&&r.sent)){ g[i].sent=true; already.push(seatFirst(g[i].name)); continue; }
-      toast(`Sending ${i+1} of ${g.length}…`);
-      await mcp.callTool("Gmail","send_message",{to:[to],subject:seatSubject(L),htmlBody:seatEmail(L,g,i,false)});
+      if(only==null&&(g[i].sent||(r&&r.sent))){ g[i].sent=true; already.push(seatFirst(g[i].name)); continue; }
+      toast(only!=null?`Sending to ${seatFirst(g[i].name)}…`:`Sending ${i+1} of ${g.length}…`);
+      await mcp.callTool("Gmail","send_message",{to:[to],bcc:[SEAT_BCC],subject:seatSubject(L),htmlBody:seatBody(L,g,i,false)});
       g[i].sent=true; sent++; render();
       if(r) await mcp.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`Bookings!${col}${r.row}`,values:[[true]]});
     }
-    toast("Sent to "+sent+(already.length?". Already sent: "+already.join(", "):"")+(skipped.length?". Skipped: "+skipped.join(", "):""));
+    toast(only!=null?(sent?"Sent to "+g[only].name+" ("+g[only].email+")":"Not sent: "+(skipped.join(", ")||g[only].name)):"Sent to "+sent+(already.length?". Already sent: "+already.join(", "):"")+(skipped.length?". Skipped: "+skipped.join(", "):""));
   }catch(err){ SEAT.err="Stopped after "+sent+" sent: "+(err&&err.message||err); toast(SEAT.err); }
   SEAT.busy=""; render();
 }
@@ -1190,7 +1202,9 @@ function seatLoad(id){
   clubApi("seating",{lunchId:id}).then(j=>{ if(SEAT.lunch===id){ SEAT.guests=j.guests||[]; render(); } }).catch(e=>{ SEAT.err=e.message; SEAT.guests=[]; render(); });
 }
 /* The email each guest gets. Edit the wording here: it ships with the website, no backend change needed. */
-function seatSubject(L){ return L.exp?"Your Level Up pod: "+L.name+", "+L.d:"Your Level Up lunch table: "+L.d+" at "+L.restaurant; }
+function seatStart(t){ t=String(t||"").trim(); if(!t) return ""; const m=t.match(/\b(am|pm)\b/i), s=t.split(/\s+to\s+|\s*[-–]\s*/)[0].trim(); return /\b(am|pm)\b/i.test(s)||!m?s:s+" "+m[1].toLowerCase(); }
+function seatDayWord(L){ const t=new Date(),k=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); return L.iso===k?"Today's":"Tomorrow's"; }
+function seatSubject(L){ const st=seatStart(L.t).replace(/\s+(am|pm)$/i,"$1"), at=st?" at "+st:""; return L.exp?"Your Level Up pod: "+L.name+", "+L.d+at:seatDayWord(L)+" Level Up Lunch: "+L.d+at+" ("+L.restaurant+")"; }
 function seatEmail(L,list,i,test){
   const h=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
   const me=list[i], first=h(seatFirst(me.name))||"there", beside=seatNear(list,i,L.exp), others=L.exp?beside:list.filter((g,k)=>k!==i);
@@ -1212,14 +1226,17 @@ function seatEmail(L,list,i,test){
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#14212B;max-width:580px">`+
     (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${h(me.name)} will get. Nothing was sent to guests.</p>`:"")+
     `<p style="margin:0 0 8px">Hey ${first},</p>`+(L.exp?`<p>Here's who is in your pod for ${h(L.name)}, so you walk in already knowing who you're meeting and what they're working on.</p>`:
-    `<p style="margin:0 0 8px">Your Level Up Lunch is ready to rock tomorrow and I wanted to make sure you come prepared (and excited of course!) 🙌</p>`)+(L.exp?"":`<p style="font-size:16px;margin:14px 0 4px"><b>📍 Details</b></p>`)+
+    `<p style="margin:0 0 8px">Your Level Up Lunch is ready to rock ${(d=>{const t=new Date(),k=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");return L.iso===k?"today":"tomorrow";})()} and I wanted to make sure you come prepared (and excited of course!) 🙌</p>`)+(L.exp?"":`<p style="font-size:16px;margin:14px 0 4px"><b>📍 Details</b></p>`)+
     `<p style="background:#F2F5F7;padding:8px 12px;border-radius:10px;margin:0 0 8px">🗓️ <b>${h(L.d)} · ${h(L.t)}</b><br>🍣 ${h(L.restaurant)}, ${h(L.address)}<br>🗺️ <a href="${map}" ${A}>Directions</a></p>`+
-    (beside.length&&!L.exp?`<p style="font-size:16px;margin:14px 0 4px"><b>Your curated neighbours</b></p><p style="margin:0 0 8px">You're sitting beside <b>${beside.map(named).join("</b> and <b>")}</b>. They were at Level Up Fest and know Paul personally, so they are vetted and awesome people that really care about the intersection of business success, wellness, and having a good time.</p><p style="margin:0 0 10px">We saw some common ground within both your profiles and what we know about you, so I hope the below can be some nice icebreakers and alignment.</p>`:"")+
+    (beside.length&&!L.exp?`<p style="font-size:16px;margin:14px 0 4px"><b>Your curated neighbours</b></p><p style="margin:0 0 8px">${(()=>{ const host=x=>/^paul davidescu$/i.test(String(x.name||"").trim()), hb=!host(me)&&beside.some(host), rest=beside.filter(x=>!host(x));
+      if(hb&&rest.length===1) return `You're sitting beside <b>me</b> and <b>${named(rest[0])}</b>. ${h(seatFirst(rest[0].name))} was at Level Up Fest and knows me personally, a vetted and awesome person who really cares about the intersection of business success, wellness, and having a good time.`;
+      if(hb&&!rest.length) return `You're sitting beside <b>me</b>.`;
+      return `You're sitting beside <b>${beside.map(named).join("</b> and <b>")}</b>. They were at Level Up Fest and know Paul personally, so they are vetted and awesome people that really care about the intersection of business success, wellness, and having a good time.`; })()}</p><p style="margin:0 0 10px">We saw some common ground within both your profiles and what we know about you, so I hope the below can be some nice icebreakers and alignment.</p>`:"")+
     (order.length?(L.exp?order.map(card).join(""):beside.map(card).join("")+(others.some(g=>!beside.includes(g))?`<p style="font-size:16px;margin:14px 0 4px"><b>Also at the table</b></p>`+others.filter(g=>!beside.includes(g)).map(card).join(""):"")):L.exp?"<p>You're the first one in your pod. More people may join before the day.</p>":"<p>You're the first one at the table. More people may join before lunch.</p>")+
     (L.exp?`<p><b>How it goes:</b> find your pod when you arrive. A facilitator kicks things off with a few guided questions, then we do the experience together.</p>`:`<p style="font-size:16px;margin:14px 0 4px"><b>How it works</b></p><p style="margin:0 0 8px">Simply show up. We'll do some fun introductions and talk about how community can elevate your 2027. Then you're free to talk to the curated people next to you and see where things flow.</p>`)+
     `<p style="margin:0 0 8px">Can't make it? Please <a href="https://www.levelupfest.com/club/#lunch" ${A}>release your seat</a> so someone else can take it. Want to change what your table sees? <a href="https://www.levelupfest.com/club/#profile-edit" ${A}>Edit your profile</a>.</p>`+
     `<p style="margin:0 0 8px"><b>Any questions before ${L.exp?"the day":"lunch"}?</b> Just reply to this email and I'll get back to you.</p>`+
-    `<p style="margin:0">See you at the table,<br>Paul Davidescu<br>Level Up Club</p></div>`;
+    `<p style="margin:0">See you at the table,</p><p style="margin:12px 0 0">Paul - Level Up Club</p></div>`;
 }
 function seatAv(g,cls){ const p=g.profile||{}, ini=esc((seatFirst(g.name)[0]||"?").toUpperCase());
   return `<div class="avatar ${cls}">${p.photo?`<img src="${esc(p.photo)}" alt="" draggable="false" onerror="this.parentNode.textContent='${ini}'">`:ini}</div>`; }
@@ -1240,9 +1257,12 @@ function seatPreviewHTML(L,i){
   return `<div class="seat-pop" role="dialog" aria-modal="true"><div class="seat-pop-in stack" style="gap:10px;max-width:680px">
     <button type="button" class="lnm-x" data-seatclose="1" aria-label="Close">×</button>
     <span class="eyebrow">Email preview · ${esc(g.name)}</span><p class="small"><b>Subject:</b> ${esc(seatSubject(L))}</p>
-    <iframe class="seat-mail" sandbox title="Email preview" srcdoc="${esc('<meta charset="utf-8"><body style="margin:12px">'+seatEmail(L,SEAT.guests,i,false)+'</body>')}"></iframe>
+    ${(()=>{ const ed=!!seatEdits()[seatEditKey(g)]; return `<p class="small muted" style="margin:0">✏️ Click into the email to edit it. Changes save as you type and apply to ${esc(seatFirst(g.name))}'s email only. <span id="seat-edited" style="${ed?"":"display:none"}"><b>Edited.</b> <button type="button" class="linkish" data-seatreset="1" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer">Reset to original</button></span></p>`; })()}
+    <iframe class="seat-mail" sandbox="allow-same-origin" data-seatedit="${esc(seatEditKey(g))}" title="Email preview" srcdoc="${esc('<meta charset="utf-8"><body style="margin:12px;outline:none">'+seatBody(L,SEAT.guests,i,false)+'</body>')}"></iframe>
     <div class="row" style="gap:8px;flex-wrap:wrap"><select id="seat-prevwho" aria-label="Preview for">${SEAT.guests.map((x,k)=>`<option value="${k}" ${k===i?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
-    <button class="btn" type="button" data-seatgo="test" ${SEAT.busy?"disabled":""}>${SEAT.busy==="test"?"Sending…":!LIVE.on&&seatReal(SEAT.lunch)?"Email this test to "+SEAT_TEST_TO:"Email me this test"}</button></div>
+    ${!LIVE.on&&seatReal(SEAT.lunch)?`<select id="seat-sendto" aria-label="Send to"><option value="test">Send to me (test) · ${esc(SEAT_TEST_TO)}</option><option value="guest" ${SEAT.sendto==="guest"?"selected":""}>Send to ${esc(seatFirst(g.name))} · ${esc(g.email||"no email")}${g.sent?" (already sent)":""}</option></select>
+    <button class="btn" type="button" data-seatgo="pick" ${SEAT.arm==="guest:"+i?'style="background:#B5462E;border-color:#B5462E;color:#fff"':""} ${SEAT.busy?"disabled":""}>${SEAT.busy?"Sending…":SEAT.arm==="guest:"+i?`${g.sent?"Already sent. ":""}Tap again to email ${esc(seatFirst(g.name))}`:"Send"}</button>`:
+    `<button class="btn" type="button" data-seatgo="test" ${SEAT.busy?"disabled":""}>${SEAT.busy==="test"?"Sending…":"Email me this test"}</button>`}</div>
   </div></div>`;
 }
 V.seating = () => {
@@ -1259,7 +1279,7 @@ V.seating = () => {
   return `<div class="stack seat" data-noedit>
   <div class="stack" style="gap:4px"><span class="eyebrow">Admin</span><h1>Lunch seating</h1>
   <p class="muted">Drag people around the table (or tap two photos to swap them). Tap a name for their full profile.</p></div>
-  ${LIVE.on?"":seatReal(SEAT.lunch)?`<div class="seat-demo"><b>Real RSVPs from your Sheet, copied ${esc(window.SEAT_REAL.asOf||"")}.</b> Tap <b>Preview email</b> beside anyone, then <b>Email this test</b> to get their version at paul@levelupmortgages.com (sent from your connected Gmail). When the copy is right, <b>Email all</b> sends each guest their own email from your connected Gmail and ticks "Seating text sent" in the Sheet, so nobody gets it twice. Changing seats still happens on <a href="https://www.levelupfest.com/club/#seating" target="_blank" rel="noopener">levelupfest.com/club/#seating</a>.</div>`:`<div class="seat-demo"><b>These are sample guests, not your real attendees.</b> This admin preview can't reach the Sheet. To seat real people and send real emails, open <a href="https://www.levelupfest.com/club/#seating" target="_blank" rel="noopener">levelupfest.com/club/#seating</a> signed in as paul@levelupmortgages.com.</div>`}
+  ${LIVE.on?"":seatReal(SEAT.lunch)?`<div class="seat-demo"><b>Real RSVPs from your Sheet, copied ${esc(window.SEAT_REAL.asOf||"")}.</b> Tap <b>Preview email</b> beside anyone, pick <b>Send to me (test)</b> or <b>Send to that guest</b>, then tap <b>Send</b> (sent from your connected Gmail). You can edit any email right in the preview first. Every guest email is Bcc'd to paul@levelupmortgages.com. When the copy is right, <b>Email all</b> sends each guest their own email from your connected Gmail and ticks "Seating text sent" in the Sheet, so nobody gets it twice. Changing seats still happens on <a href="https://www.levelupfest.com/club/#seating" target="_blank" rel="noopener">levelupfest.com/club/#seating</a>.</div>`:`<div class="seat-demo"><b>These are sample guests, not your real attendees.</b> This admin preview can't reach the Sheet. To seat real people and send real emails, open <a href="https://www.levelupfest.com/club/#seating" target="_blank" rel="noopener">levelupfest.com/club/#seating</a> signed in as paul@levelupmortgages.com.</div>`}
   <div class="row" style="gap:8px;flex-wrap:wrap">${LUNCHES.map(l=>`<button class="btn ${l.id===SEAT.lunch?"":"ghost"}" type="button" data-seatlunch="${esc(l.id)}">${esc(l.d)} · ${esc(isExp(l)?expName(l):(VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</button>`).join("")}</div>
   ${SEAT.err?`<p class="ln-err">${esc(SEAT.err)}</p>`:""}
   ${!SEAT.lunch?"":g===null?`<p class="muted">Loading guests…</p>`:!n?`<section class="panel"><p class="muted">Nobody is booked at this lunch yet. Send people the booking link: levelupfest.com/club</p></section>`:`
@@ -1274,7 +1294,7 @@ V.seating = () => {
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn ghost" type="button" data-seatgo="save" ${SEAT.busy?"disabled":""}>${SEAT.busy==="save"?"Saving…":"Save seating"}</button>
       <button class="btn ghost" type="button" data-seatprev="0">Preview emails</button>
-      <button class="btn" type="button" data-seatgo="send" ${SEAT.busy?"disabled":""}>${SEAT.busy==="send"?"Sending…":`Email all ${n} guests`}</button>
+      <button class="btn" type="button" data-seatgo="send" ${SEAT.arm==="all"?'style="background:#B5462E;border-color:#B5462E;color:#fff"':""} ${SEAT.busy?"disabled":""}>${SEAT.busy==="send"?"Sending…":SEAT.arm==="all"?`Tap again to email all ${n} guests`:`Email all ${n} guests`}</button>
     </div>
     <p class="small muted">Preview shows each guest's email right here. "Email me this test" sends it to ${esc(ME.email||"your sign-in email")}. Sending again re-emails everyone, so only resend if the table changed.</p>
   </section>`}
@@ -1287,7 +1307,15 @@ document.addEventListener("dragstart",e=>{ const s=e.target.closest&&e.target.cl
 document.addEventListener("dragover",e=>{ const s=e.target.closest&&e.target.closest("[data-seatspot]"); if(s&&seatDrag!=null){ e.preventDefault(); document.querySelectorAll(".seat-spot.over").forEach(x=>x!==s&&x.classList.remove("over")); s.classList.add("over"); } });
 document.addEventListener("drop",e=>{ const s=e.target.closest&&e.target.closest("[data-seatspot]"); if(s&&seatDrag!=null){ e.preventDefault(); const from=seatDrag; seatDrag=null; seatSwap(from,+s.dataset.seatspot); } });
 document.addEventListener("dragend",()=>{ seatDrag=null; document.querySelectorAll(".seat-spot.over,.seat-spot.dragging").forEach(x=>x.classList.remove("over","dragging")); });
-document.addEventListener("change",e=>{ if(e.target.id==="seat-prevwho"){ SEAT.preview=+e.target.value; render(); } });
+document.addEventListener("load",e=>{
+  const f=e.target; if(!f||f.tagName!=="IFRAME"||!f.dataset||!f.dataset.seatedit) return;
+  const d=f.contentDocument; if(!d||!d.body) return;
+  d.body.contentEditable="true"; d.body.spellcheck=true;
+  d.addEventListener("click",ev=>{ if(ev.target.closest&&ev.target.closest("a")) ev.preventDefault(); });
+  d.addEventListener("input",()=>{ seatEditSet(f.dataset.seatedit,d.body.innerHTML); const m=document.getElementById("seat-edited"); if(m) m.style.display=""; });
+},true);
+document.addEventListener("click",e=>{ const r=e.target.closest&&e.target.closest("[data-seatreset]"); if(!r) return; const f=document.querySelector("iframe[data-seatedit]"); if(f){ seatEditSet(f.dataset.seatedit,null); render(); } });
+document.addEventListener("change",e=>{ if(e.target.id==="seat-sendto"){ SEAT.sendto=e.target.value; if(SEAT.arm){ SEAT.arm=""; render(); } return; } if(e.target.id==="seat-prevwho"){ SEAT.arm=""; SEAT.sendto="test"; SEAT.preview=+e.target.value; render(); } });
 async function seatSaveOrder(){
   const g=SEAT.guests;
   await clubApi("adminUpdate",{tab:"Bookings",rows:g.map((x,i)=>({id:x.bookingId,values:{"Seat":i+1,"Seated beside":(w=>{ const n=seatNear(g,i,seatLunchInfo().exp).map(y=>y.name).join(", "); x.beside=w?n+" :: "+w:n; return x.beside; })(seatWhyOf(x).why)}}))});
@@ -1295,13 +1323,18 @@ async function seatSaveOrder(){
 document.addEventListener("click",async e=>{
   if(document.body.classList.contains("editing")||!document.querySelector(".seat")) return;
   const l=e.target.closest("[data-seatlunch]"); if(l){ seatLoad(l.dataset.seatlunch); return; }
-  if(e.target.closest("[data-seatclose]")||e.target.classList.contains("seat-pop")){ SEAT.view=SEAT.preview=null; render(); return; }
+  if(e.target.closest("[data-seatclose]")||e.target.classList.contains("seat-pop")){ SEAT.view=SEAT.preview=null; SEAT.arm=""; SEAT.sendto="test"; render(); return; }
   const pf=e.target.closest("[data-seatprof]"); if(pf){ SEAT.view=+pf.dataset.seatprof; render(); return; }
   const pv=e.target.closest("[data-seatprev]"); if(pv){ SEAT.preview=+pv.dataset.seatprev; render(); return; }
   const pk=e.target.closest("[data-seatpick]"); if(pk){ const i=+pk.dataset.seatpick; if(SEAT.pick==null){ SEAT.pick=i; render(); } else if(SEAT.pick===i){ SEAT.pick=null; render(); } else seatSwap(SEAT.pick,i); return; }
   const go=e.target.closest("[data-seatgo]"); if(!go||!SEAT.guests||SEAT.busy) return;
   const mode=go.dataset.seatgo, L=seatLunchInfo(), g=SEAT.guests;
-  if(mode==="send"&&!confirm(`Email all ${g.length} guests their table for ${L.d}?`)) return;
+  if(mode==="send"&&!LIVE.on){ if(SEAT.arm!=="all"){ SEAT.arm="all"; render(); toast(`Tap "Email all" again to send to all ${g.length} guests`); return; } SEAT.arm=""; }
+  else if(mode==="send"&&!confirm(`Email all ${g.length} guests their table for ${L.d}?`)) return;
+  if(!LIVE.on&&mode==="pick"&&seatReal(SEAT.lunch)){ const i=SEAT.preview!=null?SEAT.preview:0, who=(document.getElementById("seat-sendto")||{}).value;
+    if(who==="guest"){ if(SEAT.arm!=="guest:"+i){ SEAT.arm="guest:"+i; render(); toast(`Tap again to email ${g[i].name} (${g[i].email})`); return; } SEAT.arm=""; seatGmailSend(L,g,i); }
+    else seatGmailTest(L,g);
+    return; }
   if(!LIVE.on&&mode==="test"&&seatReal(SEAT.lunch)){ seatGmailTest(L,g); return; }
   if(!LIVE.on&&mode==="send"&&seatReal(SEAT.lunch)){ seatGmailSend(L,g); return; }
   if(!LIVE.on){ toast(mode==="save"?"Seating saved (prototype)":"Prototype: nothing was sent"); return; }
@@ -1366,7 +1399,7 @@ function memberHome(){
       <div class="mh-acts">${lunchCal(next)?`<a class="btn ghost" href="${esc(lunchCal(next))}" target="_blank" rel="noopener">Add to calendar</a>`:""}${lunchMap(next)?`<a class="btn ghost" href="${esc(lunchMap(next))}" target="_blank" rel="noopener">Directions</a>`:""}<button class="btn ghost mh-cancel" type="button" data-mhcancel="${esc(next.id)}">Can't make it</button></div>
     </div>`:""}
     ${more.length?`<div class="stack" style="gap:8px"><b class="mh-k">${next?"Book your next one":"Upcoming lunches"}</b>
-      ${more.map(l=>`<div class="mh-lunch"><div><b>${esc(l.d)} · ${esc((VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</b><div class="small muted">${esc(l.t)} · ${l.left} of ${l.of} seats left</div></div><button class="btn mh-hold" type="button" data-mhhold="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Full"}</button></div>`).join("")}
+      ${more.map(l=>`<div class="mh-lunch"><div><b>${esc(l.d)} · ${esc((VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</b><div class="small muted">${esc(l.t)} · ${l.left>0?`${l.left} of ${l.of} seats left`:`Sold out · ${l.of} of ${l.of} seats taken`}</div></div><button class="btn mh-hold" type="button" data-mhhold="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button></div>`).join("")}
     </div>`:""}
     <div class="mh-two">
       <div class="mh-card">
@@ -1411,8 +1444,8 @@ function lunchForm(kind){
     ${list.length?list.map(l=>{ const pr=String((l.more||{}).Price||""), got=mine.includes(l.id);
       return `<div class="ln-pick${got?" got":""}">
       <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>
-      <div class="ln-pick-row"><span class="left">${got?"You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:"Full"}</span>
-      ${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Full"}</button>`}</div>
+      <div class="ln-pick-row"><span class="left">${got?"You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out · ${l.of}/${l.of} ${u}`}</span>
+      ${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button>`}</div>
     </div>`; }).join(""):`<div class="ln-pick"><b>${exp?"New experiences drop soon.":"New lunch dates drop soon."}</b><p class="small muted">Make your profile now and you'll be first to hear when booking opens.</p><a class="btn" href="#profile-edit">Make my profile</a></div>`}
     <p class="small" style="text-align:center">${ready?"":"Next you'll sign in with Google, LinkedIn or your email and make a quick profile. "}Not a member yet? You can join ${exp?"one experience":"one lunch"} as a guest.</p>
   </div>`; }
