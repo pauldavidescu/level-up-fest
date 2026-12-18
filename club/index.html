@@ -1197,27 +1197,27 @@ function seatEmail(L,list,i,test){
   const map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(L.restaurant+", "+L.address), A='style="color:#1d4e89"';
   const prof=g=>{ const p=g.profile||{}, so=p.socials||{}, d=p.dba||{}; return [so.linkedin,d.url,so.instagram,so.x,so.facebook].find(u=>/^https:\/\//.test(u||""))||""; };
   const named=g=>{ const u=prof(g); return u?`<a href="${h(u)}" ${A}>${h(g.name)}</a>`:h(g.name); };
+  const why=g=>((me.intro||{})[g.bookingId]||[]);
   const card=g=>{ const p=g.profile||{}, d=p.dba||{}, url=/^https:\/\//.test(d.url||"")?d.url:"", pu=prof(g);
     const role=[h(p.dbaRole), d.name?(url?`<a href="${h(url)}" ${A}>${h(d.name)}</a>`:h(d.name)):""].filter(Boolean).join(" at ");
     const links=SOCIALS.filter(n=>/^https:\/\//.test((p.socials||{})[n[0]]||"")).map(n=>`<a href="${h(p.socials[n[0]])}" ${A}>${n[1]}</a>`).join(" · ");
     const b=!L.exp&&beside.includes(g);
     return `<div style="border:1px solid ${b?"#C9CF5E":"#E3E7EA"};border-radius:12px;padding:12px 14px;margin:0 0 10px;background:${b?"#FAFBEA":"#fff"}">`+
-      (b?`<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6B7114;font-weight:bold">Beside you</div>`:"")+
+      (b?`<div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6B7114;font-weight:bold">🪑 Beside you</div>`:"")+
       `<div style="font-size:17px;font-weight:bold">${named(g)}</div>`+(role?`<div style="color:#55636D">${role}</div>`:"")+
-      (p.excited?`<div style="margin-top:6px"><b>Working on:</b> ${h(p.excited)}</div>`:"")+(g.help?`<div><b>Would love input on:</b> ${h(g.help)}</div>`:"")+
-      (p.innate?`<div><b>How I contribute:</b> ${h(p.innate)}</div>`:"")+(links?`<div style="margin-top:6px">${links}</div>`:pu?`<div style="margin-top:6px"><a href="${h(pu)}" ${A}>See ${h(seatFirst(g.name))}'s profile</a></div>`:"")+`</div>`; };
+      (b&&why(g).length?`<ul style="margin:8px 0 0;padding-left:20px">${why(g).map(t=>`<li style="margin:0 0 4px">${h(t)}</li>`).join("")}</ul>`:"")+(links?`<div style="margin-top:6px">${links}</div>`:pu?`<div style="margin-top:6px"><a href="${h(pu)}" ${A}>See ${h(seatFirst(g.name))}'s profile</a></div>`:"")+`</div>`; };
   const order=L.exp?others:beside.concat(others.filter(g=>!beside.includes(g)));
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#14212B;max-width:580px">`+
     (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${h(me.name)} will get. Nothing was sent to guests.</p>`:"")+
-    `<p>Hey ${first},</p>`+(L.exp?`<p>Here's who is in your pod for ${h(L.name)}, so you walk in already knowing who you're meeting and what they're working on.</p>`:
-    `<p>Your Level Up Lunch is ready to rock tomorrow and I wanted to make sure you come prepared (and excited of course!).</p>`)+(L.exp?"":`<p><b>Details</b></p>`)+
-    `<p style="background:#F2F5F7;padding:10px 14px;border-radius:10px"><b>${h(L.d)} · ${h(L.t)}</b><br>${h(L.restaurant)}, ${h(L.address)}<br><a href="${map}" ${A}>Directions</a></p>`+
-    (beside.length&&!L.exp?`<p><b>Your curated neighbours</b></p><p>You're sitting beside <b>${beside.map(named).join("</b> and <b>")}</b>. They were at Level Up Fest and know Paul personally, so they are vetted and awesome people that really care about the intersection of business success, wellness, and having a good time.</p><p>We saw some common ground within both your profiles and what we know about you, so I hope the below can be some nice icebreakers and alignment.</p>`:"")+
-    (order.length?order.map(card).join(""):L.exp?"<p>You're the first one in your pod. More people may join before the day.</p>":"<p>You're the first one at the table. More people may join before lunch.</p>")+
-    (L.exp?`<p><b>How it goes:</b> find your pod when you arrive. A facilitator kicks things off with a few guided questions, then we do the experience together.</p>`:`<p><b>How it goes:</b> we eat well, then everyone shares a quick high and low, with room for feedback and introductions from the whole table.</p>`)+
-    `<p>Can't make it? Please <a href="https://www.levelupfest.com/club/#lunch" ${A}>release your seat</a> so someone else can take it. Want to change what your table sees? <a href="https://www.levelupfest.com/club/#profile-edit" ${A}>Edit your profile</a>.</p>`+
-    `<p><b>Any questions before ${L.exp?"the day":"lunch"}?</b> Just reply to this email and I'll get back to you.</p>`+
-    `<p>See you at the table,<br>Paul Davidescu<br>Level Up Club</p></div>`;
+    `<p>Hey ${first} 👋</p>`+(L.exp?`<p>Here's who is in your pod for ${h(L.name)}, so you walk in already knowing who you're meeting and what they're working on.</p>`:
+    `<p>Your Level Up Lunch is ready to rock tomorrow 🔥 and I wanted to make sure you come prepared (and excited of course!) 🙌</p>`)+(L.exp?"":`<p style="font-size:17px;margin:18px 0 6px"><b>📍 Details</b></p>`)+
+    `<p style="background:#F2F5F7;padding:12px 16px;border-radius:12px">🗓️ <b>${h(L.d)} · ${h(L.t)}</b><br>🍣 ${h(L.restaurant)}, ${h(L.address)}<br>🗺️ <a href="${map}" ${A}>Directions</a></p>`+
+    (beside.length&&!L.exp?`<p style="font-size:17px;margin:18px 0 6px"><b>✨ Your curated neighbours</b></p><p>You're sitting beside <b>${beside.map(named).join("</b> and <b>")}</b>. They were at Level Up Fest and know Paul personally, so they are vetted and awesome people that really care about the intersection of business success, wellness, and having a good time.</p><p>We saw some common ground within both your profiles and what we know about you, so I hope the below can be some nice icebreakers and alignment 🧊🔨</p>`:"")+
+    (order.length?(L.exp?order.map(card).join(""):beside.map(card).join("")+(others.some(g=>!beside.includes(g))?`<p style="font-size:17px;margin:18px 0 6px"><b>👥 Also at the table</b></p>`+others.filter(g=>!beside.includes(g)).map(card).join(""):"")):L.exp?"<p>You're the first one in your pod. More people may join before the day.</p>":"<p>You're the first one at the table. More people may join before lunch.</p>")+
+    (L.exp?`<p><b>How it goes:</b> find your pod when you arrive. A facilitator kicks things off with a few guided questions, then we do the experience together.</p>`:`<p style="font-size:17px;margin:18px 0 6px"><b>🥢 How it goes</b></p><p>We eat well 🥗, then everyone shares a quick high and low, with room for feedback and introductions from the whole table.</p>`)+
+    `<p>🙏 Can't make it? Please <a href="https://www.levelupfest.com/club/#lunch" ${A}>release your seat</a> so someone else can take it. Want to change what your table sees? <a href="https://www.levelupfest.com/club/#profile-edit" ${A}>Edit your profile</a>.</p>`+
+    `<p>💬 <b>Any questions before ${L.exp?"the day":"lunch"}?</b> Just reply to this email and I'll get back to you.</p>`+
+    `<p>See you at the table 🍣<br>Paul Davidescu<br>Level Up Club</p></div>`;
 }
 function seatAv(g,cls){ const p=g.profile||{}, ini=esc((seatFirst(g.name)[0]||"?").toUpperCase());
   return `<div class="avatar ${cls}">${p.photo?`<img src="${esc(p.photo)}" alt="" draggable="false" onerror="this.parentNode.textContent='${ini}'">`:ini}</div>`; }
