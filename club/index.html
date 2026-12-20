@@ -284,12 +284,19 @@ button.chip{cursor:pointer}
 .ln-pick{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
 .ev-photo{margin:-14px -14px 0;border-radius:14px 14px 0 0;overflow:hidden;aspect-ratio:16/7;background:var(--sunk)}
 .ev-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ev-more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--blue-ink,#1d4e89)}
+.ev-more>summary::-webkit-details-marker{display:none}
+.ev-more>summary::after{content:"→";transition:transform .15s}
+.ev-more[open]>summary::after{transform:rotate(90deg)}
+.ev-more[open]>summary{margin-bottom:10px}
+.ln-pick-row .left.booked{color:#1f8a43;font-size:17px;font-weight:800}
 .ev-info{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45;color:var(--fg)}
 .ev-info a{color:var(--blue-ink,#1d4e89)}
 .ev-info p,.ln-hero .ev-info p,.ln-hero .ln-card .ev-info p{margin:0;color:var(--fg);opacity:1;text-shadow:none}
 .ev-fmt{display:inline-block;align-self:flex-start;background:var(--sunk);color:var(--fg);border-radius:10px;padding:4px 10px;font-size:12.5px;font-weight:600}
 .ev-sched{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}
 .ev-sched li{display:contents}
+@media (max-width:520px){.ev-sched{grid-template-columns:1fr;gap:0}.ev-sched b{margin-top:6px}}
 .ev-sched b{white-space:nowrap}
 .eva-list{display:flex;flex-direction:column;gap:8px}
 .eva-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface)}
@@ -1473,7 +1480,7 @@ function evPhoto(l){ const m=l.more||{}, src=String(m.Photo||""); return src?`<d
 function evInfo(l){
   const m=l.more||{}, f=String(m.Format||"").trim(), d=String(m.Description||"").trim(), sc=String(m.Schedule||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
   if(!f&&!d&&!sc.length) return "";
-  return `<div class="ev-info">${f?`<span class="ev-fmt">${evLinks(f)}</span>`:""}${d?`<p>${evLinks(d)}</p>`:""}${sc.length?`<ul class="ev-sched">${sc.map(x=>{ const k=x.indexOf("|"); return k>0?`<li><b>${esc(x.slice(0,k).trim())}</b><span>${evLinks(x.slice(k+1).trim())}</span></li>`:`<li><span style="grid-column:1/-1">${evLinks(x)}</span></li>`; }).join("")}</ul>`:""}</div>`;
+  return `<details class="ev-more"><summary>See experience details</summary><div class="ev-info">${f?`<span class="ev-fmt">${evLinks(f)}</span>`:""}${d?`<p>${evLinks(d)}</p>`:""}${sc.length?`<ul class="ev-sched">${sc.map(x=>{ const k=x.indexOf("|"); return k>0?`<li><b>${esc(x.slice(0,k).trim())}</b><span>${evLinks(x.slice(k+1).trim())}</span></li>`:`<li><span style="grid-column:1/-1">${evLinks(x)}</span></li>`; }).join("")}</ul>`:""}</div></details>`;
 }
 
 /* Admin: add, edit and approve events. Reads and writes the Lunches tab straight from the admin page (Google Sheets connector). */
@@ -1786,7 +1793,7 @@ function lunchForm(kind){
     ${list.length?list.map(l=>{ const pr=String((l.more||{}).Price||""), got=mine.includes(l.id);
       return `<div class="ln-pick${got?" got":""}">${exp?evPhoto(l):""}
       <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>${exp?evInfo(l):""}
-      <div class="ln-pick-row"><span class="left">${got?"You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out · ${l.of}/${l.of} ${u}`}</span>
+      <div class="ln-pick-row"><span class="left${got?" booked":""}">${got?"✓ You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out · ${l.of}/${l.of} ${u}`}</span>
       ${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button>`}</div>
     </div>`; }).join(""):`<div class="ln-pick"><b>${exp?"New experiences drop soon.":"New lunch dates drop soon."}</b><p class="small muted">Make your profile now and you'll be first to hear when booking opens.</p><a class="btn" href="#profile-edit">Make my profile</a></div>`}
     <p class="small" style="text-align:center">${ready?"":"Next you'll sign in with Google, LinkedIn or your email and make a quick profile. "}Not a member yet? You can join ${exp?"one experience":"one lunch"} as a guest.</p>
