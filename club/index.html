@@ -878,9 +878,15 @@ const V = {};
 /* building */
 /* splash and sign-in */
 V.welcome = () => `
+  <section class="stack ways" style="gap:18px">
+    <div class="stack" style="gap:4px;text-align:center"><span class="eyebrow">Start here</span><h2>Drop into the community</h2><p class="muted">Two easy ways to meet the people worth seeing again.</p></div>
+    <div class="grid g2">
+      <section class="way">
+        <figure data-photo="way-lunch"><img src="${LN_HERO}" alt="Members around a lunch table"></figure>
+        <div class="stack" style="gap:8px"><span class="eyebrow">Lunches · Last Friday of the month</span><h3>Lunch with people worth seeing again</h3><p class="small">A healthy lunch, one real challenge on the table, and a seat beside the right people. Eight seats, one table.</p><a class="btn" href="#lunch" style="text-decoration:none">Book a lunch</a></div>
+      </section>
   <section class="splash">
     <div class="stack" style="gap:18px;align-self:center">
-      <span class="eyebrow">Level Up Clubhouse · Vancouver</span>
       <h1>Level Up your relationships, wellness, and career in the same room.</h1>
       <p class="lede">Make networking and all levels of personal growth actually compound, with the same vetted people, offline, all year.</p>
       <div class="row"><a class="btn" href="#welcome" data-top="1" style="text-decoration:none;background:var(--olive);color:#1b1d08">Start a profile</a><a class="btn ghostw" href="#lunch" style="text-decoration:none">Book a lunch</a><a class="btn ghostw" href="#experiences" style="text-decoration:none">Book an experience</a></div>
@@ -900,13 +906,6 @@ V.welcome = () => `
     </form>
     </div>
   </section>
-  <section class="stack ways" style="gap:18px">
-    <div class="stack" style="gap:4px;text-align:center"><span class="eyebrow">Start here</span><h2>Drop into the community</h2><p class="muted">Two easy ways to meet the people worth seeing again.</p></div>
-    <div class="grid g2">
-      <section class="way">
-        <figure data-photo="way-lunch"><img src="${LN_HERO}" alt="Members around a lunch table"></figure>
-        <div class="stack" style="gap:8px"><span class="eyebrow">Lunches · Last Friday of the month</span><h3>Lunch with people worth seeing again</h3><p class="small">A healthy lunch, one real challenge on the table, and a seat beside the right people. Eight seats, one table.</p><a class="btn" href="#lunch" style="text-decoration:none">Book a lunch</a></div>
-      </section>
       <section class="way">
         <figure data-photo="way-exp"><img src="${EXP_IMG.hero}" alt="Members together at a Level Up experience"></figure>
         <div class="stack" style="gap:8px"><span class="eyebrow">Experiences · Once a month</span><h3>Healthy experiences with your pod</h3><p class="small">A plunge, a sauna, a run or a breathwork session, in a small pod of people you'll want to see again.</p><a class="btn" href="#experiences" style="text-decoration:none">Book an experience</a></div>
