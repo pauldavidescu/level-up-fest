@@ -549,6 +549,9 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent}
 .jn-col.no li::before{content:"✕";color:#B5462E}
 .jn-col.yes li::before{content:"✓";color:#E3F25C}
 .jn-end{margin:0;font-size:17px;font-weight:700;color:var(--fg)}
+.ways-why{max-width:860px;margin:14px auto 6px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.ways-big{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(22px,2.6vw,32px);line-height:1.25;letter-spacing:-.01em;color:var(--blue)}
+.ways-why .small{margin:0}
 @media (max-width:620px){.jn-cols{grid-template-columns:1fr}}
 .jn-home{max-width:none}
 .jn-btns{gap:10px;flex-wrap:wrap}.jn-btns .btn{width:auto;text-decoration:none;border-radius:99px;padding:13px 22px}
@@ -893,7 +896,10 @@ V.welcome = () => `
         <div class="stack" style="gap:8px"><span class="eyebrow">Experiences · Once a month</span><h3>Healthy experiences with your pod</h3><p class="small">A plunge, a sauna, a run or a breathwork session, in a small pod of people you'll want to see again.</p><a class="btn" href="#experiences" style="text-decoration:none">Book an experience</a></div>
       </section>
     </div>
-    <p class="small muted" style="text-align:center">Zoom out of your business, live healthier, and share a laugh with people who get you.</p>
+    <div class="ways-why">
+      <p class="ways-big">Curated meals and events at Level Up Club let you habitualize zooming out of your business and life amongst likeminds that take action and embrace candour.</p>
+      <p class="small muted">We don't need a stuffy boardroom or all-day workshop for this. We get it done while we eat a meal or have a social experience we were going to have anyways.</p>
+    </div>
   </section>
   <section class="splash">
     <div class="stack" style="gap:18px;align-self:center">
