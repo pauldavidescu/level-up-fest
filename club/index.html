@@ -290,6 +290,9 @@ button.chip{cursor:pointer}
 .ev-more[open]>summary::after{transform:rotate(90deg)}
 .ev-more[open]>summary{margin-bottom:10px}
 .ln-invite{flex:0 0 auto;padding:12px 16px;border-radius:12px;font-weight:700}
+.ev-skel{height:14px;border-radius:8px;background:linear-gradient(90deg,rgba(150,170,185,.18),rgba(150,170,185,.38),rgba(150,170,185,.18));background-size:200% 100%;animation:evsk 1.2s linear infinite}
+.ev-intro .ev-skel{background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.28),rgba(255,255,255,.12));background-size:200% 100%}
+@keyframes evsk{to{background-position:-200% 0}}
 .ev-page{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
 .ev-intro{background:linear-gradient(135deg,#1b3a52,#2f6f97);color:#fff;border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;gap:10px}
 .ev-intro .eyebrow{color:#e5f27a}
@@ -855,7 +858,7 @@ async function clubApi(action, body){
   const r = await fetch(LIVE.api, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({action, token}, body||{}))});
   const j = await r.json(); if(!j.ok) throw new Error(j.error||"Something went wrong. Please try again."); return j;
 }
-function liveLunches(list){ if(Array.isArray(list)) LUNCHES.splice(0, LUNCHES.length, ...list); }
+function liveLunches(list){ if(Array.isArray(list)){ LUNCHES.splice(0, LUNCHES.length, ...list); LIVE.gotLunches=true; } }
 function liveOpen(email){
   if(!LIVE.ready){ toast("One moment, sign-in is still loading."); return; }
   const back=location.href, o={withSignUp:true, forceRedirectUrl:back, signUpForceRedirectUrl:back, fallbackRedirectUrl:back, signUpFallbackRedirectUrl:back};
@@ -875,7 +878,7 @@ function liveLoad(){
   sc.onload=async()=>{ try{ await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}); LIVE.ready=true; Clerk.addListener(()=>liveUser()); liveUser(); }catch(e){ console.warn("Clerk",e); toast("Sign-in couldn't load. Please refresh."); } };
   sc.onerror=()=>toast("Sign-in couldn't load. Check your connection and refresh.");
   document.head.appendChild(sc);
-  if(LIVE.api) fetch(LIVE.api).then(r=>r.json()).then(j=>{ if(j.ok){ liveLunches(j.lunches); if(/^#event\//.test(location.hash)) render(); else if(document.getElementById("ln-form")&&!document.querySelector('#ln-form fieldset[data-step="1"][hidden]')) render(); } }).catch(()=>{});
+  if(LIVE.api) fetch(LIVE.api).then(r=>r.json()).then(j=>{ if(j.ok){ liveLunches(j.lunches); if(/^#event\//.test(location.hash)) render(); else if(document.getElementById("ln-form")&&!document.querySelector('#ln-form fieldset[data-step="1"][hidden]')) render(); } }).catch(()=>{ LIVE.gotLunches=true; if(/^#event\//.test(location.hash)) render(); });
 }
 async function liveUser(){
   const u = window.Clerk && Clerk.user;
@@ -1809,7 +1812,8 @@ V.event = () => {
   const links=`<section class="ev-more-links"><span class="eyebrow">More than one event</span><h2 style="margin:0">Level Up Club is an offline social network for humans to level up.</h2>
     <p class="muted" style="margin:0;max-width:520px">Monthly lunches and healthy experiences with the same good people, all year.</p>
     <div class="row"><a class="btn" href="#welcome">${hmSignedIn()?"Home":"Join now"}</a><a class="btn ghost" href="#experiences">All experiences</a><a class="btn ghost" href="#lunch">Lunches</a></div></section>`;
-  if(!l) return `<div class="ev-page"><section class="ev-intro"><span class="eyebrow">Level Up Club</span><h1>${LIVE.on&&!LUNCHES.length?"Loading the event...":"This event isn't open right now."}</h1><p>${LIVE.on&&!LUNCHES.length?"One moment.":"It may have already happened. See what's coming up next below."}</p></section>${links}</div>`;
+  if(!l&&LIVE.on&&!LIVE.gotLunches) return `<div class="ev-page" aria-busy="true"><section class="ev-intro"><span class="eyebrow">You're invited · Level Up Club</span><div class="ev-skel" style="width:70%;height:34px"></div><div class="ev-skel" style="width:95%"></div><div class="ev-skel" style="width:85%"></div></section><div class="ln-pick"><div class="ev-skel" style="height:180px;margin:-14px -14px 0;border-radius:14px 14px 0 0"></div><div class="ev-skel" style="width:60%;height:22px"></div><div class="ev-skel" style="width:45%"></div><p class="small muted" style="margin:0">Loading the event...</p></div></div>`;
+  if(!l) return `<div class="ev-page"><section class="ev-intro"><span class="eyebrow">Level Up Club</span><h1>This event isn't open right now.</h1><p>It may have already happened. See what's coming up next below.</p></section>${links}</div>`;
   return `<div class="ev-page">
     <section class="ev-intro"><span class="eyebrow">You're invited · Level Up Club</span><h1>${esc(nm)}</h1>
       <p>Level Up Club brings healthy business owners together offline. Book a spot to join this ${exp?"experience":"lunch"} with people building their business and their health. You'll see who's coming before, and stay connected after, so there's no awkward swapping of socials.</p></section>
