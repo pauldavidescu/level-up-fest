@@ -353,9 +353,12 @@ button.chip{cursor:pointer}
 .ev-tag.lunch{background:color-mix(in srgb,var(--olive) 35%,transparent);color:var(--olive-ink)}
 .ev-tag.exp{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--blue-ink,#1d4e89)}
 .ev-book{align-self:flex-start;margin-top:4px;padding:5px 12px}
-.pf-lab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.pf-vis{border:1px solid var(--line);background:#fff;color:#2C6E49;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
-.pf-vis.off{color:#8A939A;background:#F2F4F5;text-decoration:line-through}
+.pf-lab{display:flex;justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap}
+.pf-vis{display:inline-flex;border:1.5px solid #C5CCD1;border-radius:999px;overflow:hidden;background:#F2F4F5;vertical-align:middle;flex:none}
+.pf-vis button{border:0;background:transparent;color:#55636D;font-size:12px;font-weight:600;padding:4px 11px;cursor:pointer;white-space:nowrap;line-height:1.3}
+.pf-vis button.on.show{background:#2C6E49;color:#fff}
+.pf-vis button.on.hide{background:#B5462E;color:#fff}
+.pf-vis button:not(.on):hover{background:#E3E7EA;color:#14212B}
 .pf-sug{border:1.5px dashed #2A9D8F;background:#EEF8F6;color:#1F6F66;border-radius:12px;padding:8px 12px;margin-top:6px}
 .pf-sug p{margin:2px 0 6px;color:#1F6F66}
 .pf-sug-tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:#2A9D8F}
@@ -1655,7 +1658,7 @@ V.profile = () => {
   <section class="panel stack aboutme">
     <h2>About me</h2>
     <div class="grid g2">
-      <div class="stack" style="gap:4px"><h3>Leveling up in 2027 <span class="small muted" style="font-weight:400">(private: only you and Paul see this)</span></h3><p>${esc(ME.levelup)||'<span class="muted">Not filled in yet</span>'}</p></div>
+      <div class="stack" style="gap:4px"><h3>Leveling up in 2027 <span class="small muted" style="font-weight:400">${pfHidden(ME).includes("levelup")?"(hidden: only you and Paul see this)":"(visible to members)"}</span></h3><p>${esc(ME.levelup)||'<span class="muted">Not filled in yet</span>'}</p></div>
       <div class="stack" style="gap:4px"><h3>What I do</h3><p>${esc(ME.dbaRole)}${ME.dba&&ME.dba.name?` at ${lk(ME.dba.url,ME.dba.name)}`:""}.${slash.length?` A "slashapreneur" behind ${slash.map(x=>lk(x.url,x.name)).join(" and ")}.`:""}</p></div>
       <div class="stack" style="gap:4px"><h3>How I contribute</h3><p>${esc(ME.innate)||'<span class="muted">Not filled in yet</span>'}</p><p class="small"><a href="https://innateedge.com/" target="_blank" rel="noopener">What's an innate edge?</a></p></div>
       ${ME.remember?`<div class="stack" style="gap:4px"><h3>How I want to be remembered</h3><p>${esc(ME.remember)}</p></div>`:""}
@@ -1737,10 +1740,12 @@ const EG = (()=>{ const d=PROFILE_EXAMPLE, cut=t=>t.length>150?t.slice(0,147).re
 /* Profiles that build themselves from lunches. Stored in Profiles columns "Looking for", "Hidden on profile" and
    "Suggested additions" (extra fields, so no backend change). Suggestions only reach a profile when the member taps Add and saves. */
 const PX_LOOK="Looking for", PX_HIDE="Hidden on profile", PX_SUG="Suggested additions";
-const PF_LABEL={work:"What I do",socials:"Social profiles",acts:"Wellness activities",excited:"Most excited to be working on",looking:"What I'm looking for",innate:"How I contribute",remember:"How I want to be remembered"};
+const PF_LABEL={levelup:"Leveling up in 2027",work:"What I do",socials:"Social profiles",acts:"Wellness activities",excited:"Most excited to be working on",looking:"What I'm looking for",innate:"How I contribute",remember:"How I want to be remembered"};
 function pxGet(p,h){ const v=((p&&p.extra)||{})[h]; return v==null?"":String(v); }
 function pfLooking(p){ return Array.isArray(p&&p.looking)?p.looking:pxGet(p,PX_LOOK).split(/\n|;\s*/).map(x=>x.trim()).filter(Boolean); }
-function pfHidden(p){ return pxGet(p,PX_HIDE).split(/,\s*/).map(x=>x.trim()).filter(k=>PF_LABEL[k]); }
+function pfHidden(p){ const t=pxGet(p,PX_HIDE).split(/,\s*/).map(x=>x.trim()), h=t.filter(k=>PF_LABEL[k]&&k!=="levelup");
+  if(!t.includes("levelup-visible")) h.unshift("levelup"); return h; } // levelup starts hidden: it used to be private
+function pfHideVal(set){ return [...set].filter(k=>k!=="levelup").concat(set.has("levelup")?[]:["levelup-visible"]).join(", "); }
 function pfSugs(p){ try{ const a=JSON.parse(pxGet(p,PX_SUG)||"[]"); return Array.isArray(a)?a.filter(x=>x&&PF_LABEL[x.f]&&x.t):[]; }catch(e){ return []; } }
 /* What other members see: hidden sections blanked. */
 function pfPublic(p){
@@ -1748,12 +1753,14 @@ function pfPublic(p){
   if(h.includes("work")){ q.dbaRole=""; q.dba={name:"",url:""}; q.slash=[]; }
   if(h.includes("socials")) q.socials={};
   if(h.includes("acts")) q.acts=[];
+  if(h.includes("levelup")) q.levelup="";
   ["excited","innate","remember"].forEach(k=>{ if(h.includes(k)) q[k]=""; });
   q.looking=h.includes("looking")?[]:pfLooking(p);
   return q;
 }
 const PFX={sugs:[],hide:new Set()};
-function pfVisBtn(k){ const off=PFX.hide.has(k); return `<button type="button" class="pf-vis${off?" off":""}" data-pfvis="${k}" aria-pressed="${off?"false":"true"}" title="Show or hide this on your profile">${off?"Hidden":"Visible to members"}</button>`; }
+function pfVisBtn(k){ const off=PFX.hide.has(k);
+  return `<span class="pf-vis" role="group" aria-label="Show or hide ${esc(PF_LABEL[k])} on your profile"><button type="button" class="show${off?"":" on"}" data-pfvis="${k}" data-pfset="show" aria-pressed="${off?"false":"true"}">👁 Visible to members</button><button type="button" class="hide${off?" on":""}" data-pfvis="${k}" data-pfset="hide" aria-pressed="${off?"true":"false"}">Hide this</button></span>`; }
 function pfSugHTML(k){ return PFX.sugs.map((x,i)=>x.f!==k||x.done?"":`<div class="pf-sug" data-sugi="${i}"><span class="pf-sug-tag">Suggested from your ${esc(x.src||"lunch")}</span><p>${esc(x.t)}</p>
   <div class="row" style="gap:6px"><button type="button" class="add" data-sugadd="${i}">Add</button><button type="button" class="no" data-sugno="${i}">Not now</button></div></div>`).join(""); }
 function pfSugLeft(){ return PFX.sugs.filter(x=>!x.done).length; }
@@ -1771,7 +1778,7 @@ V["profile-edit"] = () => {
   <div class="stack" style="gap:4px"><span class="eyebrow">Your profile</span><h1>${ME.saved?"Edit your profile":"Start your profile"}</h1>
   <p class="muted">${ME.saved?"Change anything, then save.":"Only the questions at the top are required. The rest is nice to have, and helps us seat you beside the right people."}</p></div>
   ${PFX.sugs.length?`<div class="panel pf-sugtop" id="pf-sugtop"><b>${PFX.sugs.length} suggestion${PFX.sugs.length>1?"s":""} from your ${esc(PFX.sugs[0].src||"last lunch")}</b><p class="small" style="margin:4px 0 0;color:inherit">Based on what you shared at the table. They're in teal below. Nothing goes on your profile until you tap <b>Add</b> and save, and you can edit anything you add.</p></div>`:""}
-  <p class="small muted" style="margin:0">Each section has a <b>Visible to members</b> switch. Tap it to hide that section from other members. <button type="button" class="linkish" data-pfpreview="1" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer">Preview what others see</button></p>
+  <p class="small muted" style="margin:0">Each section has a <b>Visible to members / Hide this</b> switch beside its title. Tap <b>Hide this</b> to keep that section off your profile. <button type="button" class="linkish" data-pfpreview="1" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer">Preview what others see</button></p>
   ${(()=>{ const L=LUNCHES.find(l=>l.id===lunchPick()); return L?`<div class="panel ln-hold"><span class="eyebrow" style="color:var(--olive-ink)">Almost there · Your profile</span><p>Save your profile, then confirm your seat at <b>${esc(L.d)} · ${lunchPlace(L)}</b>. Only the questions at the top are required.</p></div>`:""; })()}
   <form id="pf-form" class="stack pf" novalidate>
   <section class="panel stack pfreq">
@@ -1812,7 +1819,7 @@ V["profile-edit"] = () => {
     </div>
     ${ta("pf-excited","What I am most excited to be working on right now",ME.excited,"",EG.excited,"excited")}
     ${ta("pf-looking","What I'm looking for <span class=\"small muted\">(one per line)</span>",pfLooking(ME).join("\n"),"Intros, help or opportunities the community can keep in mind for you.","Intros to micro-developers\nA co-working spot in Gastown","looking")}
-    ${ta("pf-levelup","Things I want to level up in 2027 <span class=\"small muted\">(private)</span>",ME.levelup,"Only Paul sees this, so he can seat you well. It isn't shared with your table.",EG.levelup)}
+    ${ta("pf-levelup","Things I want to level up in 2027",ME.levelup,"Hidden unless you switch it to visible. Paul always sees it, so he can seat you well.",EG.levelup,"levelup")}
     ${ta("pf-innate","How I think I can uniquely contribute to a community or lunch group",ME.innate,'One way to think about it: <a href="https://innateedge.com/" target="_blank" rel="noopener">find your innate edge</a>.',EG.innate,"innate")}
   </section>
   <details class="panel pf-extra"${ME.remember||PFX.sugs.some(x=>x.f==="remember")?" open":""}><summary><b>One more, if you like:</b> how I want to be remembered <span class="small muted">(optional)</span> ${pfVisBtn("remember")}</summary>
@@ -1843,7 +1850,7 @@ function pfSave(){
   Object.assign(ME,{full,name:full.split(/\s+/)[0],squad:ME.squad||"",levelup:v("pf-levelup").trim(),acts,dbaRole:v("pf-role").trim(),
     dba:{name:v("pf-co").trim(),url:site},email,mobile,dob,socials,slash,excited:v("pf-excited").trim(),remember:v("pf-remember").trim(),innate:v("pf-innate").trim(),saved:true});
   const left=PFX.sugs.filter(x=>!x.done).map(x=>({f:x.f,t:x.t,src:x.src||""}));
-  const px={[PX_LOOK]:v("pf-looking").split("\n").map(x=>x.trim()).filter(Boolean).join("\n"),[PX_HIDE]:[...PFX.hide].join(", "),[PX_SUG]:left.length?JSON.stringify(left):""};
+  const px={[PX_LOOK]:v("pf-looking").split("\n").map(x=>x.trim()).filter(Boolean).join("\n"),[PX_HIDE]:pfHideVal(PFX.hide),[PX_SUG]:left.length?JSON.stringify(left):""};
   ME.extra=Object.assign({},ME.extra,px);
   if(LIVE.on){
     const btn=document.querySelector('#pf-form button[type="submit"]'), f=ME; if(btn){ btn.disabled=true; btn.textContent="Saving..."; }
@@ -1864,13 +1871,14 @@ function pfDraft(){ // the profile as it stands in the form, for the preview
   return {full:v("pf-full")||ME.full,photo:ME.photo||ME.photoHint||"",squad:ME.squad||"",dbaRole:v("pf-role"),dba:{name:v("pf-co"),url:site},
     slash:[...document.querySelectorAll('#pf-slash .pfrow')].map(r=>({name:r.querySelector('.pf-sn').value.trim(),url:r.querySelector('.pf-su').value.trim()})).filter(x=>x.name),
     socials:so,acts:[...document.querySelectorAll('.pfchips input:checked')].map(i=>i.value),excited:v("pf-excited"),innate:v("pf-innate"),remember:v("pf-remember"),
-    extra:{[PX_LOOK]:v("pf-looking"),[PX_HIDE]:[...PFX.hide].join(", ")}};
+    levelup:v("pf-levelup"),extra:{[PX_LOOK]:v("pf-looking"),[PX_HIDE]:pfHideVal(PFX.hide)}};
 }
 document.addEventListener("click",e=>{
   if(document.body.classList.contains("editing")||!e.target.closest) return;
   const vb=e.target.closest("[data-pfvis]");
-  if(vb){ e.preventDefault(); const k=vb.dataset.pfvis; PFX.hide.has(k)?PFX.hide.delete(k):PFX.hide.add(k);
-    const off=PFX.hide.has(k); vb.classList.toggle("off",off); vb.setAttribute("aria-pressed",off?"false":"true"); vb.textContent=off?"Hidden":"Visible to members";
+  if(vb){ e.preventDefault(); const k=vb.dataset.pfvis, want=vb.dataset.pfset==="hide"; if(want===PFX.hide.has(k)) return;
+    want?PFX.hide.add(k):PFX.hide.delete(k); const off=want, grp=vb.closest(".pf-vis");
+    grp.querySelectorAll("button").forEach(b=>{ const on=(b.dataset.pfset==="hide")===off; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false"); });
     toast(off?PF_LABEL[k]+" is now hidden from other members. Save to keep it.":PF_LABEL[k]+" will show on your profile. Save to keep it."); return; }
   const add=e.target.closest("[data-sugadd]"), no=e.target.closest("[data-sugno]");
   if(add||no){ const i=+(add||no).dataset[add?"sugadd":"sugno"], x=PFX.sugs[i]; if(!x) return; x.done=true;
@@ -1949,6 +1957,7 @@ function memberBody(p){
     <h2>About ${esc(first)}</h2>
     <div class="grid g2">
       ${box("What I do", what?what+(slash.length?`. A "slashapreneur" behind ${slash.map(x=>lk(x.url,x.name)).join(" and ")}.`:"."):"")}
+      ${box("Leveling up in 2027", esc(p.levelup||""))}
       ${box("How I contribute", esc(p.innate||""))}
       ${box("How I want to be remembered", esc(p.remember||""))}
       ${(p.looking||[]).length?`<div class="stack" style="gap:4px"><h3>What ${esc(first)} is looking for</h3><ul style="margin:0;padding-left:20px">${p.looking.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
