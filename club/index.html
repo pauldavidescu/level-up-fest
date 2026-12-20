@@ -282,6 +282,25 @@ button.chip{cursor:pointer}
 .ln-card textarea{min-height:64px;resize:vertical}
 .ln-card .btn{width:100%;padding:11px 14px}
 .ln-pick{display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.ev-photo{margin:-14px -14px 0;border-radius:14px 14px 0 0;overflow:hidden;aspect-ratio:16/7;background:var(--sunk)}
+.ev-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ev-info{display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45;color:var(--fg)}
+.ev-info a{color:var(--blue-ink,#1d4e89)}
+.ev-info p,.ln-hero .ev-info p,.ln-hero .ln-card .ev-info p{margin:0;color:var(--fg);opacity:1;text-shadow:none}
+.ev-fmt{display:inline-block;align-self:flex-start;background:var(--sunk);color:var(--fg);border-radius:10px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.ev-sched{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto 1fr;gap:5px 12px}
+.ev-sched li{display:contents}
+.ev-sched b{white-space:nowrap}
+.eva-list{display:flex;flex-direction:column;gap:8px}
+.eva-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface)}
+.eva-row .st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--sunk)}
+.eva-row .st.Open{background:#dff3e4;color:#1d5b2f} .eva-row .st.Submitted{background:#fff1c9;color:#6b4e00}
+.eva-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.eva-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.eva-form .full{grid-column:1/-1}
+.eva-form input,.eva-form select,.eva-form textarea{font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg)}
+.eva-form textarea{min-height:84px}
+@media (max-width:640px){.eva-form{grid-template-columns:1fr}}
 .ln-pick-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ln-pick-d{font-size:19px;line-height:1.2}
 .ln-pick-time{font-size:14px;font-weight:600}
@@ -941,7 +960,7 @@ const VENUES = Object.fromEntries(LUNCHES.map(l=>[l.id,{restaurant:l.restaurant,
 /* Experiences live in the same Lunches tab: a row with Type "Experience". Optional columns Name and Price.
    Prototype only: sample experiences so the page has something to show. */
 const EXP_SAMPLE = [
-  {id:"E1",kind:"exp",d:"Fri Jan 1",iso:"2027-01-01",t:"Meet at 1:11 pm",hood:"Kitsilano",restaurant:"Kitsilano Beach",address:"1499 Arbutus St, Vancouver, BC",url:"",left:15,of:20,more:{Name:"New Year's Day Polar Plunge",Price:"Free"}},
+  {id:"E1",kind:"exp",d:"Fri Jan 1",iso:"2027-01-01",t:"1:30 to 5:00 pm",hood:"West End",restaurant:"1133 Beach Avenue",address:"1133 Beach Ave, Vancouver, BC",url:"",left:19,of:20,more:{Name:"Polar Bear Swim",Price:"Free (optional sauna after is extra)"}},
   {id:"E2",kind:"exp",d:"Mon Jan 18",iso:"2027-01-18",t:"Evening, time TBC",hood:"Kitsilano",restaurant:"Venue TBC",address:"",url:"",left:20,of:20,more:{Name:"F*ck Blue Monday: dinner and DJ",Price:"TBC"}},
   {id:"E3",kind:"exp",d:"March, date TBC",iso:"2027-03-15",t:"Time TBC",hood:"Kitsilano",restaurant:"Venue TBC",address:"",url:"",left:20,of:20,more:{Name:"March into the Cold",Price:"TBC"}}];
 if(!LIVE.on) LUNCHES.push(...((window.SEAT_REAL&&SEAT_REAL.home&&SEAT_REAL.home.exps)||EXP_SAMPLE));
@@ -1448,6 +1467,64 @@ document.addEventListener("click",e=>{
   if(SEAT.arm!=="sug"){ SEAT.arm="sug"; render(); toast("Tap Send to profiles again to send"); return; }
   SEAT.arm=""; sugSend();
 });
+/* Event details from the Lunches tab's extra columns (Format, Description, Schedule, Photo). */
+function evLinks(t){ return esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,"")}</a>`); }
+function evPhoto(l){ const m=l.more||{}, src=String(m.Photo||""); return src?`<div class="ev-photo"><img src="${esc(src)}" alt="${esc(expName(l))}" loading="lazy"></div>`:""; }
+function evInfo(l){
+  const m=l.more||{}, f=String(m.Format||"").trim(), d=String(m.Description||"").trim(), sc=String(m.Schedule||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  if(!f&&!d&&!sc.length) return "";
+  return `<div class="ev-info">${f?`<span class="ev-fmt">${evLinks(f)}</span>`:""}${d?`<p>${evLinks(d)}</p>`:""}${sc.length?`<ul class="ev-sched">${sc.map(x=>{ const k=x.indexOf("|"); return k>0?`<li><b>${esc(x.slice(0,k).trim())}</b><span>${evLinks(x.slice(k+1).trim())}</span></li>`:`<li><span style="grid-column:1/-1">${evLinks(x)}</span></li>`; }).join("")}</ul>`:""}</div>`;
+}
+
+/* Admin: add, edit and approve events. Reads and writes the Lunches tab straight from the admin page (Google Sheets connector). */
+const EVA={rows:null,head:[],err:"",edit:null,busy:false};
+const EVA_F=[["Type","Type","select:Experience,Lunch"],["Name","Name (experiences)"],["Date","Date","date"],["Time","Time"],["Neighbourhood","Neighbourhood"],["Restaurant","Venue"],["Address","Address","full"],["Website","Venue website","full"],["Seats","Seats","number"],["Price","Price"],["Format","Format (e.g. Drop in: ...)","full"],["Description","Overview","area"],["Schedule","Schedule: one line each, time | what (links allowed)","area"],["Photo","Photo URL","full"],["Status","Status","select:Open,Submitted,Closed"]];
+const EVA_ST={Open:"Live",Submitted:"Waiting for approval",Closed:"Hidden"};
+async function evaMcp(){ const m=window.claude&&typeof window.claude.use==="function"&&await window.claude.use("mcp"); if(!m) throw new Error("Open this page in your claude.ai admin artifact to edit events."); return m; }
+async function evaLoad(){
+  EVA.err=""; try{ const m=await evaMcp(); const v=mcpPayload(await m.callTool("Google Sheets","get_values",{spreadsheetId:CLUB_SHEET,range:"Lunches!A1:Z300"})).values||[];
+    EVA.head=(v[0]||[]).map(String); EVA.rows=v.slice(1).map((r,i)=>({row:i+2,r})).filter(x=>x.r[0]);
+  }catch(e){ EVA.err=e.message||String(e); EVA.rows=EVA.rows||[]; }
+  if(location.hash==="#events-admin") render();
+}
+function evaGet(x,h){ const i=EVA.head.indexOf(h); return i<0?"":String(x.r[i]==null?"":x.r[i]); }
+function evaIso(t){ if(/^\d{4}-\d{2}-\d{2}$/.test(t)) return t; const d=new Date(String(t).replace(/^[A-Za-z]{3},?\s+/,"")); return isNaN(d)?"":`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+async function evaWrite(row,vals){
+  const m=await evaMcp();
+  const head=EVA.head.slice(); const need=EVA_F.map(f=>f[0]).filter(h=>!head.includes(h));
+  if(need.length){ await m.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`Lunches!${colA1(head.length)}1:${colA1(head.length+need.length-1)}1`,values:[need]}); head.push(...need); EVA.head=head; }
+  /* write each field to its own column, skipping Booked and Seats left (formulas) */
+  const cells=Object.entries(vals).filter(([h])=>head.includes(h)).map(([h,v])=>({i:head.indexOf(h),v}));
+  cells.sort((a,b)=>a.i-b.i);
+  const runs=[]; cells.forEach(c=>{ const r=runs[runs.length-1]; if(r&&c.i===r.end+1){ r.vals.push(c.v); r.end=c.i; } else runs.push({start:c.i,end:c.i,vals:[c.v]}); });
+  for(const r of runs) await m.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`Lunches!${colA1(r.start)}${row}:${colA1(r.end)}${row}`,values:[r.vals]});
+}
+document.addEventListener("click",async e=>{
+  const t=e.target.closest&&e.target.closest("[data-evaedit],[data-evanew],[data-evaback],[data-evareload],[data-evaok]"); if(!t) return;
+  if(t.dataset.evareload){ EVA.rows=null; render(); return; }
+  if(t.dataset.evaback){ EVA.edit=null; EVA.err=""; render(); return; }
+  if(t.dataset.evanew){ EVA.edit={init:{Type:"Experience",Status:"Open",Seats:"20"}}; EVA.err=""; render(); return; }
+  if(t.dataset.evaedit){ EVA.edit=EVA.rows.find(y=>y.row===+t.dataset.evaedit)||null; EVA.err=""; render(); return; }
+  if(t.dataset.evaok){ const y=EVA.rows.find(z=>z.row===+t.dataset.evaok); if(!y) return; t.disabled=true;
+    try{ await evaWrite(y.row,{Status:"Open"}); toast("Approved. It's live on the site within a minute."); }catch(err){ EVA.err=err.message||String(err); }
+    EVA.rows=null; render(); }
+});
+document.addEventListener("submit",async e=>{
+  if(!e.target||e.target.id!=="eva-form") return; e.preventDefault();
+  const fd=new FormData(e.target), vals={}; EVA_F.forEach(([h])=>{ vals[h]=String(fd.get(h)||"").trim(); });
+  if(!vals.Date) { EVA.err="Add a date."; render(); return; }
+  if(vals.Type==="Experience"&&!vals.Name){ EVA.err="Give the experience a name."; render(); return; }
+  EVA.busy=true; EVA.err=""; render();
+  try{
+    let row=EVA.edit.row;
+    if(!row){ const pre=vals.Type==="Lunch"?"L":"E", n=Math.max(0,...EVA.rows.map(y=>String(y.r[0])).filter(id=>id.startsWith(pre)).map(id=>+id.slice(1)||0))+1;
+      row=Math.max(1,...EVA.rows.map(y=>y.row))+1; vals["Lunch ID"]=pre+n; }
+    await evaWrite(row,vals); toast(vals.Status==="Open"?"Saved. Live on the site within a minute.":"Saved.");
+    EVA.edit=null; EVA.rows=null;
+  }catch(err){ EVA.err=err.message||String(err); }
+  EVA.busy=false; render();
+});
+
 V.seating = () => {
   if(!SEAT.lunch&&LUNCHES[0]) setTimeout(()=>seatLoad(LUNCHES[0].id),0);
   const L=seatLunchInfo(), g=SEAT.guests, n=g?g.length:0;
@@ -1707,8 +1784,8 @@ function lunchForm(kind){
     <span class="eyebrow" style="color:var(--olive-ink)">${exp?"Upcoming experiences":"Upcoming lunches"}</span>
     <h2>${exp?"Pick your experience":"Pick your lunch"}</h2>
     ${list.length?list.map(l=>{ const pr=String((l.more||{}).Price||""), got=mine.includes(l.id);
-      return `<div class="ln-pick${got?" got":""}">
-      <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>
+      return `<div class="ln-pick${got?" got":""}">${exp?evPhoto(l):""}
+      <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>${exp?evInfo(l):""}
       <div class="ln-pick-row"><span class="left">${got?"You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out · ${l.of}/${l.of} ${u}`}</span>
       ${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button>`}</div>
     </div>`; }).join(""):`<div class="ln-pick"><b>${exp?"New experiences drop soon.":"New lunch dates drop soon."}</b><p class="small muted">Make your profile now and you'll be first to hear when booking opens.</p><a class="btn" href="#profile-edit">Make my profile</a></div>`}
