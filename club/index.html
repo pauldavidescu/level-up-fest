@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Level Up Clubhouse</title>
+<title>Level Up Club</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap">
@@ -599,7 +599,7 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
 </style>
 </head><body>
 <header class="top"><div class="top-in">
-  <div class="brand"><span class="brand-row"><b>LEVEL UP</b><i>CLUBHOUSE</i></span><span class="brand-tag">An offline social network for humans to level up</span></div>
+  <div class="brand"><span class="brand-row"><b>LEVEL UP</b><i>CLUB</i></span><span class="brand-tag">An offline social network for humans to level up</span></div>
   <div class="roles" role="group" aria-label="View as">
     <button id="role-guest" data-role="guest" aria-pressed="false">Main page</button>
     <button id="role-lunch" data-role="lunch" aria-pressed="false">Lunches</button>
@@ -1668,9 +1668,10 @@ const TAB_VIEWS=["welcome","splash","lunch","experiences","profile","profile-edi
 function tabbarSync(v){
   const bar=document.getElementById("tabbar"); if(!bar) return;
   const on=LIVE.on||TAB_VIEWS.includes(v); document.body.classList.toggle("has-tabs",on); if(!on){ bar.innerHTML=""; return; }
-  const inn=hmSignedIn(), cur=v==="welcome"||v==="splash"?"home":v==="lunch"?"lunch":v==="experiences"?"exp":v==="profile"||v==="profile-edit"?"profile":"";
-  const tabs=[["home","#welcome","Home"],["lunch","#lunch","Lunches"],["exp","#experiences","Experiences"]].concat(inn?[["people","#welcome","People"]]:[]).concat([["profile",inn&&ME.saved?"#profile":"#profile-edit",inn?"Profile":"Join"]]);
-  bar.innerHTML=tabs.map(([k,h,l])=>`<a href="${h}" data-tab="${k}"${k===cur?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k]}</svg><span>${l}</span></a>`).join("");
+  const inn=hmSignedIn(), cur=v==="welcome"||v==="splash"||(!inn&&v==="profile-edit")?"home":v==="lunch"?"lunch":v==="experiences"?"exp":v==="profile"||v==="profile-edit"?"profile":"";
+  /* one front door: "Home" when signed in, "Join" when not (same page) */
+  const tabs=[inn?["home","#welcome","Home"]:["home","#welcome","Join","profile"],["lunch","#lunch","Lunches"],["exp","#experiences","Experiences"]].concat(inn?[["people","#welcome","People"],["profile",ME.saved?"#profile":"#profile-edit","Profile"]]:[]);
+  bar.innerHTML=tabs.map(([k,h,l,ic])=>`<a href="${h}" data-tab="${k}"${k===cur?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[ic||k]}</svg><span>${l}</span></a>`).join("");
 }
 document.addEventListener("click",e=>{
   const a=e.target.closest&&e.target.closest('#tabbar a[data-tab="people"]'); if(!a) return; e.preventDefault();
@@ -1944,7 +1945,7 @@ function joinPitch(btns){
 V["profile-edit"] = () => {
   pendingPhoto = null; pfProtoSugs(); PFX.sugs=pfSugs(ME); PFX.hide=new Set(pfHidden(ME));
   const usePhotoHint = LIVE.on && !ME.photo && ME.photoHint; if(usePhotoHint) setTimeout(pfPullPhoto,0);
-  if(LIVE.on&&!LIVE.uid) return joinPage(`<section class="panel stack" style="max-width:520px"><span class="eyebrow">Your profile</span><h1>Sign in to make your profile</h1><p class="muted">Use Google, LinkedIn or your email. It takes about a minute.</p><button class="btn" data-signin="1">Sign in or start a profile</button></section>`);
+  if(LIVE.on&&!LIVE.uid) return V.splash(); /* signed out: Join and Home are one page */
   const slash = (ME.slash||[]).concat([{name:"",url:""}]);
   const ta = (id,label,val,help,eg,k) => `<div class="pf-lab"><label for="${id}">${label}</label>${k?pfVisBtn(k):""}</div>${help?`<p class="small muted">${help}</p>`:""}<textarea id="${id}" rows="3" placeholder="${esc(eg||"")}">${esc(val)}</textarea>${k?pfSugHTML(k):""}`;
   return `
