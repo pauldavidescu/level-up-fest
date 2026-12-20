@@ -516,6 +516,16 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent}
 @media (max-width:520px){.ln-host{grid-template-columns:minmax(0,1fr)}.ln-photo img{aspect-ratio:4/3}}
 
 /* ---------- in-page edit mode (Level Up web standard, adapted for tabs) ---------- */
+#tabbar{display:none}
+@media (max-width:820px){
+  body.has-tabs #tabbar{display:flex;position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;justify-content:space-around;gap:2px;padding:6px;border-radius:30px;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 8px 28px rgba(20,33,43,.16)}
+  #tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:22px;text-decoration:none;color:#4A5560;font-size:11px;font-weight:600;line-height:1}
+  #tabbar a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #tabbar a[aria-current="page"]{background:#E8EDD0;color:#14212B}
+  body.has-tabs main{padding-bottom:96px}
+  body.has-tabs .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  body.has-tabs #lu-launch,body.has-tabs #lu-editbar{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
 #lu-editbar{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:2000;display:none;align-items:center;gap:10px;background:#14232E;color:#fff;padding:9px 12px;border-radius:14px;box-shadow:0 20px 44px -14px rgba(0,0,0,.6);font-family:var(--display);border:1px solid rgba(217,222,138,.25);max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center}
 body.editing #lu-editbar{display:flex}
 #lu-editbar .st{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.82rem;padding:0 4px}
@@ -563,6 +573,7 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
   <nav class="rail" id="rail" aria-label="Sections"></nav>
   <main id="view" tabindex="-1"></main>
 </div>
+<nav id="tabbar" aria-label="Main"></nav>
 <div class="toast" id="toast" hidden></div>
 
 <script type="application/json" id="lu-edits">{"v":1,"at":1797046000000,"views":{"welcome":{"text":{},"order":{}},"home":{"text":{"E1":"Good morning, Tao. Your year is on track."},"order":{"P1":["B2","B3","B4"],"P2":["B7","B8"]}},"lunch":{"text":{},"order":{},"img":{}}}}</script>
@@ -1606,6 +1617,26 @@ function hmSections(mine){
   <section class="hm-sec"><h2>Recent experiences</h2><p class="hm-sub">A quick look back. No names, just what came up.</p>${rc}</section>`;
 }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-hmbook]"); if(!b) return; const l=LUNCHES.find(x=>x.id===b.dataset.hmbook); if(!l) return; lunchPickSet(l.id); location.hash=bookPage(l); render(); });
+/* Phone tab bar: the member app's main places, one thumb-tap away. */
+const TAB_ICON={
+  home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+  lunch:'<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+  exp:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+  people:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.4-.3 4.1 1.3 4.6 4.3"/>',
+  profile:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2c1.2-2.2 3.1-3.2 5.5-3.2s4.3 1 5.5 3.2"/>'};
+const TAB_VIEWS=["welcome","splash","lunch","experiences","profile","profile-edit","member"];
+function tabbarSync(v){
+  const bar=document.getElementById("tabbar"); if(!bar) return;
+  const on=LIVE.on||TAB_VIEWS.includes(v); document.body.classList.toggle("has-tabs",on); if(!on){ bar.innerHTML=""; return; }
+  const inn=hmSignedIn(), cur=v==="welcome"||v==="splash"?"home":v==="lunch"?"lunch":v==="experiences"?"exp":v==="profile"||v==="profile-edit"?"profile":"";
+  const tabs=[["home","#welcome","Home"],["lunch","#lunch","Lunches"],["exp","#experiences","Experiences"]].concat(inn?[["people","#welcome","People"]]:[]).concat([["profile",inn&&ME.saved?"#profile":"#profile-edit",inn?"Profile":"Join"]]);
+  bar.innerHTML=tabs.map(([k,h,l])=>`<a href="${h}" data-tab="${k}"${k===cur?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[k]}</svg><span>${l}</span></a>`).join("");
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest('#tabbar a[data-tab="people"]'); if(!a) return; e.preventDefault();
+  const go=()=>{ const el=document.getElementById("hm-recs"); if(el){ (el.closest("section")||el).scrollIntoView({behavior:"smooth",block:"start"}); return true; } };
+  if(location.hash!=="#welcome"){ location.hash="welcome"; let n=0; const t=setInterval(()=>{ if(go()||++n>20) clearInterval(t); },60); } else go();
+});
 function memberHomeLoad(){
   const box=document.getElementById("mh-going"); if(!box) return;
   const L=LUNCHES.find(l=>l.id===box.dataset.lunch); if(!L) return;
@@ -2055,7 +2086,7 @@ function render(){
   $("#view").innerHTML = V[v]();
   if(window.luAfterRender) luAfterRender(v);
   lunchModalSync(v);
-  memberHomeLoad(); hmRecsLoad();
+  memberHomeLoad(); hmRecsLoad(); tabbarSync(v);
   try{localStorage.setItem("lulz-last",v);localStorage.setItem("lulz-in",signedIn?"1":"")}catch(e){}
 }
 document.addEventListener("click",e=>{
