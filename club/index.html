@@ -1529,7 +1529,7 @@ document.addEventListener("click",async e=>{
   const t=e.target.closest&&e.target.closest("[data-evaedit],[data-evanew],[data-evaback],[data-evareload],[data-evaok]"); if(!t) return;
   if(t.dataset.evareload){ EVA.rows=null; render(); return; }
   if(t.dataset.evaback){ EVA.edit=null; EVA.err=""; render(); return; }
-  if(t.dataset.evanew){ EVA.edit={init:{Type:"Experience",Status:"Open",Seats:"20"}}; EVA.err=""; render(); return; }
+  if(t.dataset.evanew){ EVA.edit={init:{Type:"Experience",Status:"Open",Seats:"8"}}; EVA.err=""; render(); return; }
   if(t.dataset.evaedit){ EVA.edit=EVA.rows.find(y=>y.row===+t.dataset.evaedit)||null; EVA.err=""; render(); return; }
   if(t.dataset.evaok){ const y=EVA.rows.find(z=>z.row===+t.dataset.evaok); if(!y) return; t.disabled=true;
     try{ await evaWrite(y.row,{Status:"Open"}); toast("Approved. It's live on the site within a minute."); }catch(err){ EVA.err=err.message||String(err); }
