@@ -11,7 +11,7 @@ Fails loudly if the page's code has changed shape, rather than publishing someth
 import re
 import sys
 
-KEEP_VIEWS = {"welcome", "lunch", "profile", "profile-edit"}
+KEEP_VIEWS = {"welcome", "splash", "lunch", "experiences", "profile", "profile-edit", "seating", "member"}  # seating: admin only, guarded below
 DROP_CONSTS = ["EVENTS", "TODAY", "daysTo", "LEVELS", "EARN", "LOG", "IRL", "MET", "lvlIdx", "LV",
                "MONTHS", "ROUTINES", "didRoutine", "streakMonths", "BADGES", "TABLES", "TEAM",
                "ADVISORS", "MATCHES", "PERKS", "SQUADS", "PEOPLE", "CRAVE", "CARDS", "adv", "NAV"]
@@ -28,6 +28,10 @@ def fail(msg):
 
 def main(src, out):
     s = open(src, encoding="utf-8").read()
+    # The admin artifact carries real member data (window.SEAT_REAL). Never let it reach the public page.
+    s, n_real = re.subn(r'<script>window\.SEAT_REAL=.*?;</script>\n?', '', s, flags=re.S)
+    if "SEAT_REAL=" in s:
+        fail("admin member data (SEAT_REAL=) is still in the page; refusing to build")
     start = s.index("const HERO = ")
     end = s.index("</script>", start)
     lines = s[start:end].split("\n")
@@ -82,12 +86,12 @@ def main(src, out):
     # Always live; no ?prototype switch.
     body = re.sub(r'LIVE\.on = [^\n]*\n', 'LIVE.on = /^https?:$/.test(location.protocol);\n', body, count=1)
     # Only the member pages exist.
-    rep('const HOME = {', 'const NAV = {guest:[],member:[],advisor:[],building:[],admin:[],lunch:[]};\nconst HOME = {')
-    rep('  if(LIVE.on&&!LIVE.admin&&!["welcome","lunch","profile","profile-edit"].includes(v)) v = "lunch";',
-        '  if(!V[v]) v = "lunch";')
+    rep('const HOME = {', 'const NAV = {guest:[],member:[],advisor:[],building:[],admin:[],lunch:[],exp:[]};\nconst HOME = {')
+    rep('  if(LIVE.on&&!LIVE.admin&&!["welcome","splash","lunch","experiences","profile","profile-edit","member"].includes(v)) v = "lunch";',
+        '  if(!V[v]||(v==="seating"&&!LIVE.admin)) v = "lunch";')
     rep('let v = (location.hash||"").slice(1); if(!V[v]) v = LIVE.on ? "lunch" : (signedIn ? "home" : "welcome");',
         'let v = (location.hash||"").slice(1); if(!V[v]) v = "lunch";')
-    rep('document.body.classList.toggle("guest",role==="guest"||role==="lunch"||(LIVE.on&&!LIVE.admin));',
+    rep('document.body.classList.toggle("guest",role==="guest"||role==="lunch"||role==="exp"||(LIVE.on&&!LIVE.admin));',
         'document.body.classList.add("guest");')
     # Profile: keep the member card and About me; drop the example Road to Fest, meetup log and Life Team.
     body = re.sub(r'(\n  </section>)\n\n  <section class="panel stack">\n      <div class="spread"><h2>Road to Level Up Fest.*?\n  </section>`;\n\};',
@@ -107,7 +111,11 @@ def main(src, out):
         fail("header markup changed")
     s = s.replace("body.live:not(.admin) .roles,body.live:not(.admin) .adminlink{display:none}",
                   "body.live:not(.admin) .adminlink{display:none}")
-    s = re.sub(r'<p class="small muted adminlink"[^\n]*</p>', '', s)
+    s, n3 = re.subn(r'<p class="small muted adminlink"[^\n]*</p>', '<p class="small muted adminlink" style="text-align:center"><a href="#seating">Admin: lunch seating</a></p>', s)
+    if n3 != 1:
+        fail("admin link markup changed")
+    if "SEAT_REAL=" in s or '"bookingId"' in s:
+        fail("admin member data would reach the public page; refusing to build")
     open(out, "w", encoding="utf-8").write(s)
     print("built %s (%d KB)" % (out, len(s.encode()) // 1024))
 
