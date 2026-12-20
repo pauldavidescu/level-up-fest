@@ -5,7 +5,7 @@
 <title>Level Up Clubhouse</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap">
 <style>
 /* Layout: app shell. Left rail of rooms (stacks to a scrolling tab strip on phones), one working canvas, a role switch for Member / Advisor / Building. */
 :root{
@@ -48,7 +48,10 @@ button{font:inherit;cursor:pointer}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 .top-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.brand{display:flex;align-items:baseline;gap:8px;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02em}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.02em}
+.brand-row{display:flex;align-items:baseline;gap:8px}
+.brand-tag{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:400;font-size:15px;letter-spacing:.01em;color:var(--muted);line-height:1.15;white-space:nowrap}
+@media (max-width:520px){.brand-tag{font-size:13px}}
 .brand b{color:var(--blue)} .brand i{font-style:normal;color:var(--olive-ink)}
 .proto{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--lime);color:var(--fg);font-weight:600}
 .roles{margin-left:auto;display:flex;background:var(--sunk);border-radius:99px;padding:3px;gap:2px}
@@ -596,7 +599,7 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
 </style>
 </head><body>
 <header class="top"><div class="top-in">
-  <div class="brand"><b>LEVEL UP</b><i>CLUBHOUSE</i></div>
+  <div class="brand"><span class="brand-row"><b>LEVEL UP</b><i>CLUBHOUSE</i></span><span class="brand-tag">An offline social network for humans to level up</span></div>
   <div class="roles" role="group" aria-label="View as">
     <button id="role-guest" data-role="guest" aria-pressed="false">Main page</button>
     <button id="role-lunch" data-role="lunch" aria-pressed="false">Lunches</button>
@@ -1564,7 +1567,7 @@ function memberHome(main){
   const days=next?(()=>{ const c=lunchCal(next).match(/dates=(\d{4})(\d{2})(\d{2})/); if(!c) return ""; const n=Math.round((new Date(+c[1],+c[2]-1,+c[3])-new Date(new Date().toDateString()))/864e5); return n<=0?"today":n===1?"tomorrow":"in "+n+" days"; })():"";
   return `<section class="mh">
   <div class="mh-top">
-    <span class="eyebrow">${main?"Level Up Club · An offline social network for humans to level up":"Level Up Lunch · Last Friday of the month"}</span>
+    ${main?"":`<span class="eyebrow">Level Up Lunch · Last Friday of the month</span>`}
     <h1>Welcome back${first?", "+esc(first):""}.</h1>
     <p>${main?(mine.length?"Your upcoming Level Up experiences are below.":"Pick your next Level Up experience below."):mine.length?"Your upcoming Level Up lunches are below.":"Pick your next Level Up lunch below."}</p>
     <div class="mh-chips"><span class="mh-chip lime">${mine.length} ${mine.length===1?"spot":"spots"} booked</span><span class="mh-chip">Profile ${pr.pct}%</span></div>
@@ -1919,7 +1922,6 @@ function joinPage(card){ return `<div class="jn">${joinPitch(`<button class="btn
 function joinPitch(btns){
   const r=RECENT[0];
   return `<section class="jn-hero"${r?` style="background-image:url('${r.photo}')" role="img" aria-label="${esc(r.alt)}"`:""}>
-    <span class="eyebrow">Level Up Club · An offline social network for humans to level up</span>
     <h1>Drop into thoughtful everyday experiences with healthy professionals building sustainable lives</h1>
     ${btns}
     <small>Free profile. Google, LinkedIn or your email, about a minute.</small>
