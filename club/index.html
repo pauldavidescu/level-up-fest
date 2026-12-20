@@ -859,7 +859,10 @@ async function clubApi(action, body){
   const r = await fetch(LIVE.api, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({action, token}, body||{}))});
   const j = await r.json(); if(!j.ok) throw new Error(j.error||"Something went wrong. Please try again."); return j;
 }
-function liveLunches(list){ if(Array.isArray(list)){ LUNCHES.splice(0, LUNCHES.length, ...list); LIVE.gotLunches=true; } }
+/* A lunch or experience whose date has passed shows as Sold out and can't be booked. */
+function lunchPast(l){ const d=new Date(), t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); return !!(l&&l.iso&&String(l.iso)<t); }
+function markPast(){ LUNCHES.forEach(l=>{ if(lunchPast(l)){ l.past=true; l.left=0; } }); }
+function liveLunches(list){ if(Array.isArray(list)){ LUNCHES.splice(0, LUNCHES.length, ...list); markPast(); LIVE.gotLunches=true; } }
 function liveOpen(email){
   if(!LIVE.ready){ toast("One moment, sign-in is still loading."); return; }
   const back=location.href, o={withSignUp:true, forceRedirectUrl:back, signUpForceRedirectUrl:back, fallbackRedirectUrl:back, signUpFallbackRedirectUrl:back};
@@ -986,6 +989,7 @@ const EXP_SAMPLE = [
   {id:"E2",kind:"exp",d:"Mon Jan 18",iso:"2027-01-18",t:"Evening, time TBC",hood:"Kitsilano",restaurant:"Venue TBC",address:"",url:"",left:20,of:20,more:{Name:"F*ck Blue Monday: dinner and DJ",Price:"TBC"}},
   {id:"E3",kind:"exp",d:"March, date TBC",iso:"2027-03-15",t:"Time TBC",hood:"Kitsilano",restaurant:"Venue TBC",address:"",url:"",left:20,of:20,more:{Name:"March into the Cold",Price:"TBC"}}];
 if(!LIVE.on) LUNCHES.push(...((window.SEAT_REAL&&SEAT_REAL.home&&SEAT_REAL.home.exps)||EXP_SAMPLE));
+markPast();
 function isExp(l){ return !!l&&(l.kind==="exp"||/experience/i.test(String((l.more||{}).Type||""))); }
 function expName(l){ return String((l.more||{}).Name||l.restaurant||"Level Up Experience"); }
 function lunchList(){ return LUNCHES.filter(l=>!isExp(l)); }
@@ -1687,7 +1691,7 @@ function memberHome(main){
       ${alsoBooked.length?`<p class="small muted" style="margin:4px 0 0">Also booked: ${alsoBooked.map(l=>esc(l.d)+" · "+esc(isExp(l)?expName(l):(VENUES[l.id]||{}).restaurant||l.restaurant)).join(", ")}</p>`:""}
     </div>`:""}
     ${more.length?`<div class="stack" style="gap:8px"><b class="mh-k">${next?"Book your next one":"Upcoming lunches"}</b>
-      ${more.map(l=>`<div class="mh-lunch"><div><b>${esc(l.d)} · ${esc((VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</b><div class="small muted">${esc(l.t)} · ${l.left>0?`${l.left} of ${l.of} seats left`:`Sold out · ${l.of} of ${l.of} seats taken`}</div></div><button class="btn mh-hold" type="button" data-mhhold="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button></div>`).join("")}
+      ${more.map(l=>`<div class="mh-lunch"><div><b>${esc(l.d)} · ${esc((VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</b><div class="small muted">${esc(l.t)} · ${l.left>0?`${l.left} of ${l.of} seats left`:`Sold out${l.past?"":` · ${l.of} of ${l.of} seats taken`}`}</div></div><button class="btn mh-hold" type="button" data-mhhold="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button></div>`).join("")}
     </div>`:""}
     <div class="mh-two">
       <div class="mh-card">
@@ -1802,7 +1806,7 @@ document.addEventListener("click",e=>{
 function pickCard(l,exp,mine,u,openInfo){ const pr=String((l.more||{}).Price||""), got=mine.includes(l.id);
       return `<div class="ln-pick${got?" got":""}">${exp?evPhoto(l):""}
       <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>${exp?evInfo(l,openInfo):""}
-      <div class="ln-pick-row"><span class="left${got?" booked":""}">${got?"✓ You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out · ${l.of}/${l.of} ${u}`}</span>
+      <div class="ln-pick-row"><span class="left${got?" booked":""}">${got?"✓ You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out${l.past?"":` · ${l.of}/${l.of} ${u}`}`}</span>
       ${exp?`<button class="btn ghost ln-invite" type="button" data-evinvite="${esc(l.id)}">Invite a friend</button>`:""}${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button>`}</div>
     </div>`; }
 /* Shareable event page: levelupfest.com/club/#event/E1 */
