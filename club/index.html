@@ -312,6 +312,24 @@ button.chip{cursor:pointer}
 @media (max-width:520px){.ev-sched{grid-template-columns:1fr;gap:0}.ev-sched b{margin-top:6px}}
 .ev-sched b{white-space:nowrap}
 .eva-list{display:flex;flex-direction:column;gap:8px}
+.mba-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.mba-stats>div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface);display:flex;flex-direction:column}
+.mba-stats b{font-size:26px;line-height:1.1}.mba-stats span{font-size:13px;color:var(--muted,#667)}
+.mba-q{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:999px;min-width:240px;background:var(--bg);color:var(--fg)}
+.mba-f{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface);cursor:pointer;color:inherit}
+.mba-f.on{background:var(--blue,#1f4bd8);border-color:var(--blue,#1f4bd8);color:#fff}
+.mba-av{width:44px;height:44px;flex:none;font-weight:700}
+.mba-ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.mba-pct{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--sunk)}
+.mba-pct.ok{background:#dff3e4;color:#1d5b2f}.mba-pct.mid{background:#fff1c9;color:#6b4e00}.mba-pct.low{background:#fde4e1;color:#8a1c12}
+.mba-tag{font-size:12px;border-radius:999px;padding:3px 10px;background:var(--sunk)}
+.eva-form textarea[readonly],.eva-form input[readonly]{opacity:.6}
+#viewas-bar{position:fixed;left:0;right:0;top:0;z-index:9999;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 16px;background:#14213d;color:#fff;font-size:14px}
+#viewas-bar a{color:#fff;font-weight:600}
+#viewas-bar .btn{padding:6px 14px;min-height:0}
+body.viewas{padding-top:52px}
+@media (max-width:760px){.mba-row{flex-direction:column;align-items:stretch}.mba-row>.row:last-child{flex-wrap:wrap!important}.mba-ell{max-width:240px}body.viewas{padding-top:96px}}
+
 .eva-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--surface)}
 .eva-row .st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--sunk)}
 .eva-row .st.Open{background:#dff3e4;color:#1d5b2f} .eva-row .st.Submitted{background:#fff1c9;color:#6b4e00}
@@ -820,7 +838,7 @@ if(window.SEAT_REAL&&SEAT_REAL.home) PROFILE_DEFAULT.bookings=SEAT_REAL.home.boo
 const ME = Object.assign({tier:"Insider", since:"Founding 100", hood:"Kitsilano", photo:"", saved:false}, JSON.parse(JSON.stringify(PROFILE_DEFAULT)));
 try{ const sv=JSON.parse(localStorage.getItem("lulz-profile")||"null"); if(sv) Object.assign(ME,sv); }catch(e){}
 ME.name = ME.full.split(/\s+/)[0];
-function profileStore(){ try{ const {tier,since,hood,name,...keep}=ME; localStorage.setItem("lulz-profile",JSON.stringify(keep)); }catch(e){} }
+function profileStore(){ if(typeof VIEWAS!=="undefined"&&VIEWAS.on) return; try{ const {tier,since,hood,name,...keep}=ME; localStorage.setItem("lulz-profile",JSON.stringify(keep)); }catch(e){} }
 
 /* ---------- live mode: Clerk sign-in, saved to the "Level Up Club Members" Google Sheet ----------
    Off inside claude.ai (prototype stays as is). On for a real web address. Add ?prototype to force it off. */
@@ -859,10 +877,7 @@ async function clubApi(action, body){
   const r = await fetch(LIVE.api, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({action, token}, body||{}))});
   const j = await r.json(); if(!j.ok) throw new Error(j.error||"Something went wrong. Please try again."); return j;
 }
-/* A lunch or experience whose date has passed shows as Sold out and can't be booked. */
-function lunchPast(l){ const d=new Date(), t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); return !!(l&&l.iso&&String(l.iso)<t); }
-function markPast(){ LUNCHES.forEach(l=>{ if(lunchPast(l)){ l.past=true; l.left=0; } }); }
-function liveLunches(list){ if(Array.isArray(list)){ LUNCHES.splice(0, LUNCHES.length, ...list); markPast(); LIVE.gotLunches=true; } }
+function liveLunches(list){ if(Array.isArray(list)){ LUNCHES.splice(0, LUNCHES.length, ...list); LIVE.gotLunches=true; } }
 function liveOpen(email){
   if(!LIVE.ready){ toast("One moment, sign-in is still loading."); return; }
   const back=location.href, o={withSignUp:true, forceRedirectUrl:back, signUpForceRedirectUrl:back, fallbackRedirectUrl:back, signUpFallbackRedirectUrl:back};
@@ -989,7 +1004,6 @@ const EXP_SAMPLE = [
   {id:"E2",kind:"exp",d:"Mon Jan 18",iso:"2027-01-18",t:"Evening, time TBC",hood:"Kitsilano",restaurant:"Venue TBC",address:"",url:"",left:20,of:20,more:{Name:"F*ck Blue Monday: dinner and DJ",Price:"TBC"}},
   {id:"E3",kind:"exp",d:"March, date TBC",iso:"2027-03-15",t:"Time TBC",hood:"Kitsilano",restaurant:"Venue TBC",address:"",url:"",left:20,of:20,more:{Name:"March into the Cold",Price:"TBC"}}];
 if(!LIVE.on) LUNCHES.push(...((window.SEAT_REAL&&SEAT_REAL.home&&SEAT_REAL.home.exps)||EXP_SAMPLE));
-markPast();
 function isExp(l){ return !!l&&(l.kind==="exp"||/experience/i.test(String((l.more||{}).Type||""))); }
 function expName(l){ return String((l.more||{}).Name||l.restaurant||"Level Up Experience"); }
 function lunchList(){ return LUNCHES.filter(l=>!isExp(l)); }
@@ -1529,7 +1543,7 @@ document.addEventListener("click",async e=>{
   const t=e.target.closest&&e.target.closest("[data-evaedit],[data-evanew],[data-evaback],[data-evareload],[data-evaok]"); if(!t) return;
   if(t.dataset.evareload){ EVA.rows=null; render(); return; }
   if(t.dataset.evaback){ EVA.edit=null; EVA.err=""; render(); return; }
-  if(t.dataset.evanew){ EVA.edit={init:{Type:"Experience",Status:"Open",Seats:"8"}}; EVA.err=""; render(); return; }
+  if(t.dataset.evanew){ EVA.edit={init:{Type:"Experience",Status:"Open",Seats:"20"}}; EVA.err=""; render(); return; }
   if(t.dataset.evaedit){ EVA.edit=EVA.rows.find(y=>y.row===+t.dataset.evaedit)||null; EVA.err=""; render(); return; }
   if(t.dataset.evaok){ const y=EVA.rows.find(z=>z.row===+t.dataset.evaok); if(!y) return; t.disabled=true;
     try{ await evaWrite(y.row,{Status:"Open"}); toast("Approved. It's live on the site within a minute."); }catch(err){ EVA.err=err.message||String(err); }
@@ -1551,6 +1565,136 @@ document.addEventListener("submit",async e=>{
   EVA.busy=false; render();
 });
 
+/* Admin: Members inventory + "See what they see". Reads Profiles, Bookings and Lunches with the artifact's Google Sheets connector (admin artifact only). */
+const MBA={rows:null,head:[],book:[],bhead:[],ev:[],evhead:[],err:"",open:null,q:"",f:"all",busy:false,msg:""};
+const MB_SOCH={linkedin:"LinkedIn",instagram:"Instagram",x:"X",facebook:"Facebook",youtube:"YouTube",tiktok:"TikTok",github:"GitHub"};
+const MB_P={id:"Member ID (Clerk)",email:"Email",full:"Full name",squad:"Squad",levelup:"Leveling up in 2027 (wellness and life)",acts:"Wellness activities",dbaRole:"Doing business as",dbaName:"Business name",dbaUrl:"Business website",slash:"Slashapreneur projects",excited:"Most excited to be working on",remember:"How I want to be remembered",innate:"Innate edge",photo:"Photo link",mobile:"Mobile",textsOk:"Texts OK",bioOk:"Share bio OK",status:"Member status",created:"Profile created",edited:"Last edited",dob:"Date of birth"};
+const MB_LOCK=["Member ID (Clerk)","Profile created","Lunches booked"];
+async function mbaLoad(){
+  MBA.err=""; try{ const m=await evaMcp();
+    const get=async r=>mcpPayload(await m.callTool("Google Sheets","get_values",{spreadsheetId:CLUB_SHEET,range:r})).values||[];
+    const p=await get("Profiles!A1:AZ800"), b=await get("Bookings!A1:L2000"), l=await get("Lunches!A1:Z300");
+    MBA.head=(p[0]||[]).map(String); MBA.rows=p.slice(1).map((r,i)=>({row:i+2,r})).filter(x=>x.r.some(c=>String(c).trim()));
+    MBA.bhead=(b[0]||[]).map(String); MBA.book=b.slice(1).filter(r=>r[0]);
+    MBA.evhead=(l[0]||[]).map(String); MBA.ev=l.slice(1).filter(r=>r[0]);
+  }catch(e){ MBA.err=e.message||String(e); MBA.rows=MBA.rows||[]; }
+  if(/^#members-admin/.test(location.hash)) render();
+}
+function mbGet(x,h){ const i=MBA.head.indexOf(h); return i<0?"":String(x.r[i]==null?"":x.r[i]).replace(/^'/,""); }
+function mbB(r,h){ const i=MBA.bhead.indexOf(h); return i<0?"":String(r[i]==null?"":r[i]); }
+function mbE(r,h){ const i=MBA.evhead.indexOf(h); return i<0||!r?"":String(r[i]==null?"":r[i]); }
+function mbEvRow(id){ return MBA.ev.find(z=>String(z[0])===id); }
+function mbEvName(id){ const L=LUNCHES.find(l=>l.id===id); if(L) return isExp(L)?expName(L):"Lunch at "+((VENUES[L.id]||{}).restaurant||L.restaurant||L.hood);
+  const r=mbEvRow(id); if(!r) return id; return mbE(r,"Name")||(mbE(r,"Type")==="Experience"?"":"Lunch at ")+mbE(r,"Restaurant")||id; }
+function mbEvIso(id){ const L=LUNCHES.find(l=>l.id===id); return (L&&L.iso)||evaIso(mbE(mbEvRow(id),"Date")); }
+function mbBookings(x){ const id=mbGet(x,MB_P.id), em=mbGet(x,MB_P.email).toLowerCase();
+  return MBA.book.filter(r=>(id&&mbB(r,"Member ID (Clerk)")===id)||(!id&&em&&mbB(r,"Email").toLowerCase()===em))
+    .map(r=>({id:mbB(r,"Lunch ID"),status:mbB(r,"Status")||"Booked",at:mbB(r,"Booked at"),beside:mbB(r,"Seated beside"),note:mbB(r,"Notes")}))
+    .sort((a,b)=>mbEvIso(b.id).localeCompare(mbEvIso(a.id))); }
+/* the same shape the live site builds from a Profiles row (Code.gs rowToProfile_) */
+function mbProfile(x){
+  const g=k=>mbGet(x,MB_P[k]), known=new Set(Object.values(MB_P).concat(Object.values(MB_SOCH),["Lunches booked"])), extra={};
+  MBA.head.forEach((h,i)=>{ if(h&&!known.has(h)) extra[h]=String(x.r[i]==null?"":x.r[i]).replace(/^'/,""); });
+  return {full:g("full"),email:g("email"),squad:g("squad"),levelup:g("levelup"),acts:g("acts").split(/,\s*/).filter(Boolean),
+    dbaRole:g("dbaRole"),dba:{name:g("dbaName"),url:g("dbaUrl")},
+    slash:g("slash").split(/;\s*/).filter(Boolean).map(s=>{ const m=s.match(/^(.*?)\s+(https:\/\/\S+)$/); return m?{name:m[1],url:m[2]}:{name:s,url:""}; }),
+    excited:g("excited"),remember:g("remember"),innate:g("innate"),photo:/^https:\/\//.test(g("photo"))?g("photo"):"",mobile:g("mobile"),
+    textsOk:/^true$/i.test(g("textsOk")),bioOk:/^true$/i.test(g("bioOk")),status:g("status")||"Free profile",dob:g("dob"),
+    socials:Object.keys(MB_SOCH).reduce((o,k)=>{ const v=mbGet(x,MB_SOCH[k]); if(v) o[k]=v; return o; },{}),extra};
+}
+function mbRecs(x){ const r=(window.SEAT_REAL||{}).recsBy||{}; return r[mbGet(x,MB_P.id)]||null; }
+function mbStage(p){ return p>=90?["Complete","ok"]:p>=50?["Halfway","mid"]:["Just started","low"]; }
+function mbInfo(x){ const p=mbProfile(x), pr=profilePct(p), bk=mbBookings(x), t=evToday();
+  const up=bk.filter(b=>/^booked$/i.test(b.status)&&mbEvIso(b.id)>=t), past=bk.filter(b=>/^booked$/i.test(b.status)&&mbEvIso(b.id)<t);
+  return {p,pr,bk,up,past,name:p.full||p.email||"(no name)",id:mbGet(x,MB_P.id)}; }
+function mbAv(name,photo){ const ini=esc(((name||"?").trim()[0]||"?").toUpperCase());
+  return `<div class="avatar mba-av">${photo?`<img src="${esc(photo)}" alt="" onerror="this.parentNode.textContent='${ini}'">`:ini}</div>`; }
+function mbDetail(o){
+  const x=o.x, recs=mbRecs(x), st=mbStage(o.pr.pct);
+  const long=h=>/Leveling|Most excited|remembered|Innate|Slashapreneur|Looking for|Suggested|Hidden/.test(h);
+  const fields=MBA.head.map((h,i)=>({h,i})).filter(f=>f.h);
+  return `<div class="stack" style="gap:16px;max-width:980px">
+    <p class="small"><a href="#members-admin" data-mbaback="1">← All members</a></p>
+    <section class="panel row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">${mbAv(o.name,o.p.photo)}
+      <div class="stack" style="gap:6px;flex:1;min-width:240px"><span class="eyebrow">Sheet row ${x.row}${o.id?"":" · no sign-in ID yet"}</span><h1 style="margin:0">${esc(o.name)}</h1>
+        <p class="muted" style="margin:0">${esc([[o.p.dbaRole,o.p.dba.name].filter(Boolean).join(" at "),o.p.email,o.p.mobile].filter(Boolean).join(" · "))}</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap"><span class="mba-pct ${st[1]}">${o.pr.pct}% · ${st[0]}</span><span class="mba-tag">${o.p.bioOk?"Shares bio with their table":"Bio hidden from tables"}</span><span class="mba-tag">${o.p.textsOk?"Texts OK":"No texts"}</span><span class="mba-tag">${esc(o.p.status)}</span></div>
+        ${o.pr.missing.length?`<p class="small" style="margin:0"><b>Still missing:</b> ${esc(o.pr.missing.join(", "))}</p>`:""}</div>
+      <button class="btn" type="button" data-mbaas="${x.row}">See what they see</button></section>
+    <div class="grid g2" style="gap:16px">
+      <section class="panel stack" style="gap:8px"><h2 style="margin:0">Bookings</h2>
+        ${o.bk.length?o.bk.map(b=>`<div class="stack" style="gap:2px;border-top:1px solid var(--line);padding-top:8px"><b>${esc(mbEvName(b.id))}</b><span class="small muted">${esc(b.id)} · ${esc(mbEvIso(b.id)||"")} · ${esc(b.status)}${mbEvIso(b.id)&&mbEvIso(b.id)<evToday()?" (past)":""}</span>${b.beside?`<span class="small"><b>Seated beside:</b> ${esc(b.beside)}</span>`:""}${b.note?`<span class="small"><b>Note:</b> ${esc(b.note)}</span>`:""}</div>`).join(""):`<p class="small muted">No bookings yet.</p>`}</section>
+      <section class="panel stack" style="gap:8px"><h2 style="margin:0">Members to meet on their Home</h2>
+        ${recs&&recs.people&&recs.people.length?recs.people.slice(0,3).map(p=>`<div class="stack" style="gap:2px;border-top:1px solid var(--line);padding-top:8px"><b>${esc(p.name)}</b><span class="small muted">${esc(p.role||"")}</span><ul class="small" style="margin:2px 0;padding-left:18px">${(p.why||[]).map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>`).join(""):`<p class="small muted">No picks yet, so their Home says we'll suggest three members after their first lunch or experience.</p>`}</section>
+    </div>
+    <form class="panel eva-form" id="mba-form" data-row="${x.row}"><h2 class="full" style="margin:0">Everything they filled out</h2><p class="full small muted" style="margin:0">Edit any answer and tap Save. It writes straight to their row in the Profiles tab, and they see it next time they load the Club.</p>
+      ${fields.map(({h,i})=>{ const v=String(x.r[i]==null?"":x.r[i]).replace(/^'/,""), lock=MB_LOCK.includes(h);
+        return long(h)||v.length>70?`<label class="full">${esc(h)}<textarea name="c${i}"${lock?" readonly":""}>${esc(v)}</textarea></label>`:`<label>${esc(h)}<input name="c${i}" type="text" value="${esc(v)}"${lock?" readonly":""}></label>`; }).join("")}
+      <div class="full row" style="gap:10px"><button class="btn" type="submit"${MBA.busy?" disabled":""}>${MBA.busy?"Saving...":"Save changes"}</button>${MBA.msg?`<span class="small">${esc(MBA.msg)}</span>`:""}</div>
+      ${MBA.err?`<p class="full small" style="color:#b42318">${esc(MBA.err)}</p>`:""}
+    </form></div>`;
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("[data-mbaf],[data-mbaopen],[data-mbaback],[data-mbareload],[data-mbaas],[data-vaexit]"); if(!t) return;
+  if(t.dataset.mbaf){ MBA.f=t.dataset.mbaf; render(); return; }
+  if(t.dataset.mbareload){ MBA.rows=null; render(); return; }
+  if(t.dataset.mbaback){ e.preventDefault(); MBA.open=null; MBA.err=MBA.msg=""; render(); window.scrollTo(0,0); return; }
+  if(t.dataset.mbaopen){ MBA.open=+t.dataset.mbaopen; MBA.err=MBA.msg=""; render(); window.scrollTo(0,0); return; }
+  if(t.dataset.mbaas){ const x=MBA.rows.find(y=>y.row===+t.dataset.mbaas); if(x) viewAsStart(x); return; }
+  if(t.dataset.vaexit){ viewAsEnd(); return; }
+});
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="mba-q"){ MBA.q=e.target.value; const p=e.target.selectionStart; render(); const q=document.getElementById("mba-q"); if(q){ q.focus(); q.setSelectionRange(p,p); } } });
+document.addEventListener("submit",async e=>{
+  if(!e.target||e.target.id!=="mba-form") return; e.preventDefault();
+  const x=MBA.rows.find(y=>y.row===+e.target.dataset.row); if(!x) return;
+  const fd=new FormData(e.target), ch=[];
+  MBA.head.forEach((h,i)=>{ if(!h||MB_LOCK.includes(h)||!fd.has("c"+i)) return; const nv=String(fd.get("c"+i)), ov=String(x.r[i]==null?"":x.r[i]).replace(/^'/,""); if(nv!==ov) ch.push({i,v:nv}); });
+  if(!ch.length){ MBA.msg="No changes to save."; render(); return; }
+  MBA.busy=true; MBA.err=MBA.msg=""; render();
+  try{ const m=await evaMcp();
+    for(const c of ch){ const v=/^[=+@-]/.test(c.v)?"'"+c.v:c.v; await m.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`Profiles!${colA1(c.i)}${x.row}`,values:[[v]]}); x.r[c.i]=c.v; }
+    MBA.msg=`Saved ${ch.length} ${ch.length===1?"change":"changes"} to the Sheet.`;
+  }catch(err){ MBA.err=err.message||String(err); }
+  MBA.busy=false; render();
+});
+/* "See what they see": swap the page's member (ME) for theirs, with their real bookings, who's going and their member picks. Nothing is saved as them. */
+const VIEWAS={on:false,name:"",uid:"",keep:null,lunches:null};
+function mbLunchFromRow(r){ const iso=evaIso(mbE(r,"Date")); if(!iso) return null; const d=new Date(iso+"T12:00:00"), of=+mbE(r,"Seats")||0;
+  const core=["Lunch ID","Date","Time","Neighbourhood","Restaurant","Address","Seats","Status","Website"], more={};
+  MBA.evhead.forEach((h,i)=>{ if(h&&!core.includes(h)) more[h]=r[i]==null?"":r[i]; });
+  return {id:String(r[0]),d:d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}).replace(",",""),iso,t:mbE(r,"Time"),hood:mbE(r,"Neighbourhood"),restaurant:mbE(r,"Restaurant"),address:mbE(r,"Address"),url:mbE(r,"Website"),of,left:of,more}; }
+function mbGoing(id){ const seen={};
+  return MBA.book.filter(r=>mbB(r,"Lunch ID")===id&&/^booked$/i.test(mbB(r,"Status"))).map(r=>{ const mid=mbB(r,"Member ID (Clerk)"); if(seen[mid||r[0]]) return null; seen[mid||r[0]]=1;
+    const x=mid&&MBA.rows.find(y=>mbGet(y,MB_P.id)===mid); if(x&&/^false$/i.test(mbGet(x,MB_P.bioOk))&&mid!==VIEWAS.uid) return null;
+    const full=(x&&mbGet(x,MB_P.full))||mbB(r,"Name"); return {first:full.split(/\s+/)[0],photo:x&&/^https:\/\//.test(mbGet(x,MB_P.photo))?mbGet(x,MB_P.photo):"",me:!!mid&&mid===VIEWAS.uid}; }).filter(Boolean).slice(0,12); }
+function viewAsStart(x){
+  if(!VIEWAS.on){ VIEWAS.keep=JSON.parse(JSON.stringify(ME)); VIEWAS.lunches=JSON.parse(JSON.stringify(LUNCHES)); }
+  /* bring the artifact's event list up to date with the Lunches tab: real seat counts, plus any live event it doesn't have yet */
+  const t=evToday();
+  MBA.ev.filter(r=>mbE(r,"Status")==="Open"&&evaIso(mbE(r,"Date"))>=t&&!LUNCHES.some(l=>l.id===String(r[0]))).forEach(r=>{ const L=mbLunchFromRow(r); if(L) LUNCHES.push(L); });
+  LUNCHES.forEach(L=>{ const r=mbEvRow(L.id); if(r&&+mbE(r,"Seats")) L.of=+mbE(r,"Seats"); L.left=Math.max(0,(+L.of||0)-MBA.book.filter(b=>mbB(b,"Lunch ID")===L.id&&/^booked$/i.test(mbB(b,"Status"))).length); });
+  const p=mbProfile(x), bk=mbBookings(x).filter(b=>/^booked$/i.test(b.status)).map(b=>b.id);
+  Object.keys(ME).forEach(k=>delete ME[k]);
+  Object.assign(ME,{tier:"Insider",since:"Founding 100",hood:""},JSON.parse(JSON.stringify(BLANK_PROFILE)),p,{saved:true,bookings:bk});
+  if(!ME.full) ME.full=ME.email||"Member";
+  ME.name=ME.full.split(/[\s@]/)[0]||"there";
+  Object.assign(VIEWAS,{on:true,name:ME.full,uid:mbGet(x,MB_P.id),row:x.row});
+  if(location.hash==="#welcome") render(); else location.hash="welcome";
+  window.scrollTo(0,0);
+}
+function viewAsEnd(){
+  Object.keys(ME).forEach(k=>delete ME[k]); Object.assign(ME,VIEWAS.keep);
+  if(VIEWAS.lunches) LUNCHES.splice(0,LUNCHES.length,...VIEWAS.lunches);
+  const row=VIEWAS.row; Object.assign(VIEWAS,{on:false,name:"",uid:"",keep:null,lunches:null}); MBA.open=row||null;
+  if(location.hash==="#members-admin") render(); else location.hash="members-admin";
+}
+function viewAsBar(){
+  let b=document.getElementById("viewas-bar");
+  if(!VIEWAS.on){ if(b) b.remove(); document.body.classList.remove("viewas"); return; }
+  if(!b){ b=document.createElement("div"); b.id="viewas-bar"; document.body.appendChild(b); }
+  document.body.classList.add("viewas");
+  b.innerHTML=`<span>👁 Viewing as <b>${esc(VIEWAS.name)}</b>. This is their Home, Lunches, Experiences and Profile. Nothing you tap is saved as them.</span><span class="row" style="gap:8px;flex-wrap:nowrap"><a href="#welcome">Home</a><a href="#lunch">Lunches</a><a href="#experiences">Experiences</a><a href="#profile">Profile</a><button type="button" class="btn" data-vaexit="1">Exit</button></span>`;
+}
 V.seating = () => {
   if(!SEAT.lunch&&LUNCHES[0]) setTimeout(()=>seatLoad(LUNCHES[0].id),0);
   const L=seatLunchInfo(), g=SEAT.guests, n=g?g.length:0;
@@ -1650,9 +1794,9 @@ document.addEventListener("click",async e=>{
 try{ const inv=new URLSearchParams(location.search).get("invite"); if(inv&&/^[a-z0-9-]{1,30}$/i.test(inv)) sessionStorage.setItem("lulz-invite",inv.toLowerCase()); }catch(e){}
 function inviteFrom(){ try{ return sessionStorage.getItem("lulz-invite")||""; }catch(e){ return ""; } }
 function myBookings(){ return (ME.bookings||[]).filter(id=>LUNCHES.some(l=>l.id===id)); }
-function profilePct(){
-  const f=[ME.full,ME.email,ME.mobile,(ME.acts||[]).length,ME.dbaRole];
-  const nice=[["a photo",ME.photo||ME.photoHint],["your LinkedIn",(ME.socials||{}).linkedin],["what you're leveling up in 2027",ME.levelup],["another project or brand",(ME.slash||[]).length],["what you're working on",ME.excited],["how you contribute",ME.innate]];
+function profilePct(P){ const M=P||ME;
+  const f=[M.full,M.email,M.mobile,(M.acts||[]).length,M.dbaRole];
+  const nice=[["a photo",M.photo||M.photoHint],["your LinkedIn",(M.socials||{}).linkedin],["what you're leveling up in 2027",M.levelup],["another project or brand",(M.slash||[]).length],["what you're working on",M.excited],["how you contribute",M.innate]];
   const all=f.concat(nice.map(x=>x[1])), done=all.filter(Boolean).length;
   return {pct:Math.round(done/all.length*100), missing:nice.filter(x=>!x[1]).map(x=>x[0])};
 }
@@ -1691,7 +1835,7 @@ function memberHome(main){
       ${alsoBooked.length?`<p class="small muted" style="margin:4px 0 0">Also booked: ${alsoBooked.map(l=>esc(l.d)+" · "+esc(isExp(l)?expName(l):(VENUES[l.id]||{}).restaurant||l.restaurant)).join(", ")}</p>`:""}
     </div>`:""}
     ${more.length?`<div class="stack" style="gap:8px"><b class="mh-k">${next?"Book your next one":"Upcoming lunches"}</b>
-      ${more.map(l=>`<div class="mh-lunch"><div><b>${esc(l.d)} · ${esc((VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</b><div class="small muted">${esc(l.t)} · ${l.left>0?`${l.left} of ${l.of} seats left`:`Sold out${l.past?"":` · ${l.of} of ${l.of} seats taken`}`}</div></div><button class="btn mh-hold" type="button" data-mhhold="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button></div>`).join("")}
+      ${more.map(l=>`<div class="mh-lunch"><div><b>${esc(l.d)} · ${esc((VENUES[l.id]||{}).restaurant||l.restaurant||l.hood)}</b><div class="small muted">${esc(l.t)} · ${l.left>0?`${l.left} of ${l.of} seats left`:`Sold out · ${l.of} of ${l.of} seats taken`}</div></div><button class="btn mh-hold" type="button" data-mhhold="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button></div>`).join("")}
     </div>`:""}
     <div class="mh-two">
       <div class="mh-card">
@@ -1721,7 +1865,7 @@ const RECENT=[{d:"Fri Dec 18",title:"Level Up Lunch · Sushi Nova",hood:"Kitsila
   next:"Next up from this table: the Jan 1 Polar Plunge and the Jan 29 lunch at Tractor."}];
 const HMR={key:"",data:null,state:""};
 function hmRecs(){
-  if(!LIVE.on){ const h=window.SEAT_REAL&&SEAT_REAL.home; return h&&h.recs||null; }
+  if(!LIVE.on){ if(VIEWAS.on) return ((window.SEAT_REAL||{}).recsBy||{})[VIEWAS.uid]||null; const h=window.SEAT_REAL&&SEAT_REAL.home; return h&&h.recs||null; }
   return HMR.data;
 }
 async function hmRecsLoad(){
@@ -1790,6 +1934,7 @@ document.addEventListener("click",e=>{
 function memberHomeLoad(){
   const box=document.getElementById("mh-going"); if(!box) return;
   const L=LUNCHES.find(l=>l.id===box.dataset.lunch); if(!L) return;
+  if(!LIVE.on&&VIEWAS.on){ box.innerHTML=goingHTML(goingWithMe(mbGoing(L.id)),L); return; }
   if(!LIVE.on){ const hg=window.SEAT_REAL&&SEAT_REAL.home&&SEAT_REAL.home.going; box.innerHTML=goingHTML(goingWithMe(hg?(hg[L.id]||[]):GOING_SAMPLE),L); return; }
   clubApi("going",{lunchId:L.id}).then(j=>{ if(document.getElementById("mh-going")===box) box.innerHTML=goingHTML(goingWithMe(j.people),L); })
     .catch(()=>{ box.innerHTML=goingHTML(goingWithMe([]),L); });
@@ -1806,7 +1951,7 @@ document.addEventListener("click",e=>{
 function pickCard(l,exp,mine,u,openInfo){ const pr=String((l.more||{}).Price||""), got=mine.includes(l.id);
       return `<div class="ln-pick${got?" got":""}">${exp?evPhoto(l):""}
       <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>${exp?evInfo(l,openInfo):""}
-      <div class="ln-pick-row"><span class="left${got?" booked":""}">${got?"✓ You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out${l.past?"":` · ${l.of}/${l.of} ${u}`}`}</span>
+      <div class="ln-pick-row"><span class="left${got?" booked":""}">${got?"✓ You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out · ${l.of}/${l.of} ${u}`}</span>
       ${exp?`<button class="btn ghost ln-invite" type="button" data-evinvite="${esc(l.id)}">Invite a friend</button>`:""}${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button>`}</div>
     </div>`; }
 /* Shareable event page: levelupfest.com/club/#event/E1 */
@@ -2287,7 +2432,7 @@ function render(){
   $("#view").innerHTML = V[v]();
   if(window.luAfterRender) luAfterRender(v);
   lunchModalSync(v);
-  memberHomeLoad(); hmRecsLoad(); tabbarSync(v);
+  memberHomeLoad(); hmRecsLoad(); tabbarSync(v); viewAsBar();
   try{localStorage.setItem("lulz-last",v);localStorage.setItem("lulz-in",signedIn?"1":"")}catch(e){}
 }
 document.addEventListener("click",e=>{
