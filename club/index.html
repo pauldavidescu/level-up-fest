@@ -892,6 +892,10 @@ function socialUrl(base,v){ v=String(v||"").trim(); if(!v) return "";
   return base+v.replace(/^@/,"").replace(/^\/+/,""); }
 const BLANK_PROFILE = {dob:"",socials:{},full:"",squad:"",levelup:"",acts:[],dbaRole:"",dba:{name:"",url:""},slash:[],excited:"",remember:"",innate:"",photo:""};
 if(LIVE.on){ Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {saved:false, email:""}); }
+/* ?fresh (from the admin's Brand New Test): sign out and forget everything this browser remembers about the Club */
+if(LIVE.on&&/[?&]fresh\b/.test(location.search)){ LIVE.fresh=true;
+  try{ Object.keys(localStorage).filter(k=>/^lulz-/.test(k)).forEach(k=>localStorage.removeItem(k)); Object.keys(sessionStorage).filter(k=>/^lulz-/.test(k)).forEach(k=>sessionStorage.removeItem(k)); }catch(e){}
+  try{ history.replaceState(null,"",location.pathname); }catch(e){} }
 async function clubApi(action, body){
   if(!LIVE.api) throw new Error("Saving opens soon. The club server isn't connected yet.");
   const token = window.Clerk && Clerk.session ? await Clerk.session.getToken() : "";
@@ -915,7 +919,7 @@ function liveLoad(){
   const sc=document.createElement("script"); sc.async=false; sc.crossOrigin="anonymous";
   sc.setAttribute("data-clerk-publishable-key", LIVE.pk);
   sc.src=LIVE.fapi+"/npm/@clerk/clerk-js@6/dist/clerk.browser.js";
-  sc.onload=async()=>{ try{ await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}); LIVE.ready=true; Clerk.addListener(()=>liveUser()); liveUser(); }catch(e){ console.warn("Clerk",e); toast("Sign-in couldn't load. Please refresh."); } };
+  sc.onload=async()=>{ try{ await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}); if(LIVE.fresh&&Clerk.user){ await Clerk.signOut({redirectUrl:location.pathname}); return; } LIVE.ready=true; Clerk.addListener(()=>liveUser()); liveUser(); }catch(e){ console.warn("Clerk",e); toast("Sign-in couldn't load. Please refresh."); } };
   sc.onerror=()=>toast("Sign-in couldn't load. Check your connection and refresh.");
   document.head.appendChild(sc);
   if(LIVE.api) fetch(LIVE.api).then(r=>r.json()).then(j=>{ if(j.ok){ liveLunches(j.lunches); if(/^#event\//.test(location.hash)) render(); else if(document.getElementById("ln-form")&&!document.querySelector('#ln-form fieldset[data-step="1"][hidden]')) render(); } }).catch(()=>{ LIVE.gotLunches=true; if(/^#event\//.test(location.hash)) render(); });
@@ -1595,7 +1599,7 @@ async function mbaLoad(){
   MBA.err=""; try{ const m=await evaMcp();
     const get=async r=>mcpPayload(await m.callTool("Google Sheets","get_values",{spreadsheetId:CLUB_SHEET,range:r})).values||[];
     const p=await get("Profiles!A1:AZ800"), b=await get("Bookings!A1:L2000"), l=await get("Lunches!A1:Z300");
-    MBA.head=(p[0]||[]).map(String); MBA.rows=p.slice(1).map((r,i)=>({row:i+2,r})).filter(x=>x.r.some(c=>String(c).trim()));
+    MBA.head=(p[0]||[]).map(String); MBA.rows=p.slice(1).map((r,i)=>({row:i+2,r})).filter(x=>String(x.r[0]||"").trim()||String(x.r[1]||"").trim());
     MBA.bhead=(b[0]||[]).map(String); MBA.book=b.slice(1).filter(r=>r[0]);
     MBA.evhead=(l[0]||[]).map(String); MBA.ev=l.slice(1).filter(r=>r[0]);
   }catch(e){ MBA.err=e.message||String(e); MBA.rows=MBA.rows||[]; }
@@ -1678,6 +1682,46 @@ document.addEventListener("submit",async e=>{
   }catch(err){ MBA.err=err.message||String(err); }
   MBA.busy=false; render();
 });
+/* Brand New Test: wipe one test email's Profiles and Bookings rows, then open the live Club signed out, so Paul walks in as a brand-new member every time (welcome email included). */
+const BT_KEY="lulz-testemail", BT_SKIP=["Lunches booked","Events attended","Seat"];
+const BT={email:(()=>{try{return localStorage.getItem(BT_KEY)||""}catch(e){return ""}})(),busy:false,msg:"",ready:false};
+const BT_URL="https://www.levelupfest.com/club/?fresh=1";
+function btPanel(){
+  return `<section class="panel stack bt-panel" style="gap:10px"><div class="spread" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div class="stack" style="gap:4px"><span class="eyebrow">Testing</span><h2 style="margin:0">Brand New Test</h2>
+    <p class="small muted" style="margin:0">Walk through the Club as a brand-new member. This erases the test email's profile, survey answers and bookings from the Sheet, then opens the live site signed out. Sign in with that email and you start from zero, welcome email included.</p></div></div>
+    <form class="row" id="bt-form" style="gap:8px;flex-wrap:wrap"><input class="mba-q" id="bt-email" type="email" placeholder="Your test email" value="${esc(BT.email)}" style="flex:1;min-width:220px">
+      <button class="btn" type="submit"${BT.busy?" disabled":""}>${BT.busy?"Clearing...":"Start a brand new test"}</button></form>
+    ${BT.msg?`<p class="small" style="margin:0">${esc(BT.msg)}</p>`:""}
+    ${BT.ready?`<p style="margin:0"><a class="btn" href="${BT_URL}" target="_blank" rel="noopener" style="text-decoration:none">Open the Club as a new member →</a></p><p class="small muted" style="margin:0">Tip: open it in a private window so your own sign-in stays put. When it asks you to sign in, use <b>${esc(BT.email)}</b>.</p>`:""}
+  </section>`;
+}
+async function btStart(email){
+  email=String(email||"").trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ BT.msg="Add the email you'll test with."; render(); return; }
+  BT.email=email; try{localStorage.setItem(BT_KEY,email)}catch(e){}
+  const em=MBA.head.indexOf("Email"), bem=MBA.bhead.indexOf("Email");
+  const prof=(MBA.rows||[]).filter(x=>String(x.r[em]||"").replace(/^'/,"").trim().toLowerCase()===email);
+  const ids=prof.map(x=>String(x.r[0]||"")).filter(Boolean);
+  const bk=[]; MBA.book.forEach((r,i)=>{ if(String(r[bem]||"").trim().toLowerCase()===email||(ids.length&&ids.includes(String(r[MBA.bhead.indexOf("Member ID (Clerk)")]||"")))) bk.push(i); });
+  if(prof.length>1||prof.some(x=>/^(squad|patron|insider)/i.test(mbGet(x,"Member status")))){ if(!confirm(`${email} looks like a real member (${prof.map(x=>mbGet(x,"Full name")||"no name").join(", ")}). Erase them anyway?`)) return; }
+  else if(prof.length||bk.length){ if(!confirm(`Erase the test profile for ${email}${prof.length?" ("+(mbGet(prof[0],"Full name")||"no name")+")":""}${bk.length?" and "+bk.length+" booking"+(bk.length===1?"":"s"):""}? This can't be undone.`)) return; }
+  BT.busy=true; BT.msg=""; BT.ready=false; render();
+  try{ const m=await evaMcp();
+    const blank=async(tab,head,rowNum,row)=>{ const last=row.reduce((m,v,i)=>String(v==null?"":v)!==""?i:m,-1), out=head.map((h,i)=>h&&!BT_SKIP.includes(h)&&i<=last?i:null).filter(i=>i!==null);
+      /* one write per run of side-by-side cells, so a full profile takes two or three calls */
+      const runs=[]; out.forEach(i=>{ const r=runs[runs.length-1]; if(r&&i===r[1]+1) r[1]=i; else runs.push([i,i]); });
+      for(const [a,z] of runs) await m.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`${tab}!${colA1(a)}${rowNum}:${colA1(z)}${rowNum}`,values:[Array(z-a+1).fill("")]}); };
+    /* Bookings rows sit at their index in the tab: find each one's sheet row again from the full read */
+    const raw=mcpPayload(await m.callTool("Google Sheets","get_values",{spreadsheetId:CLUB_SHEET,range:"Bookings!A1:L2000"})).values||[];
+    const bid=MBA.bhead.indexOf("Booking ID");
+    for(const i of bk){ const id=String(MBA.book[i][bid]||""); const rn=raw.findIndex((r,k)=>k>0&&String(r[bid]||"")===id); if(rn>0) await blank("Bookings",MBA.bhead,rn+1,raw[rn]); }
+    for(const x of prof) await blank("Profiles",MBA.head,x.row,x.r);
+    BT.msg=prof.length||bk.length?`Cleared ${prof.length} profile${prof.length===1?"":"s"} and ${bk.length} booking${bk.length===1?"":"s"} for ${email}.`:`${email} has nothing in the Sheet yet, so it's already brand new.`;
+    BT.ready=true; MBA.rows=null;
+  }catch(err){ BT.msg="Couldn't clear it: "+(err.message||String(err)); }
+  BT.busy=false; render();
+}
+document.addEventListener("submit",e=>{ if(!e.target||e.target.id!=="bt-form") return; e.preventDefault(); btStart((document.getElementById("bt-email")||{}).value); });
 /* "See what they see": swap the page's member (ME) for theirs, with their real bookings, who's going and their member picks. Nothing is saved as them. */
 const VIEWAS={on:false,name:"",uid:"",keep:null,lunches:null};
 function mbLunchFromRow(r){ const iso=evaIso(mbE(r,"Date")); if(!iso) return null; const d=new Date(iso+"T12:00:00"), of=+mbE(r,"Seats")||0;
