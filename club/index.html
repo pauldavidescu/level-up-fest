@@ -147,6 +147,9 @@ body.guest .shell{grid-template-columns:minmax(0,1fr);max-width:1360px}
 body.guest nav.rail{display:none}
 .lnote{display:none}
 body.live .pnote,body.live .proto{display:none}
+#try-bar{position:fixed;left:0;right:0;top:0;z-index:60;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:nowrap;white-space:nowrap;padding:8px 14px;background:#fff4d6;border-bottom:1px solid #e8cf86;font-size:13px;color:#14212B}
+#try-bar a{font-weight:700;color:inherit}
+body.trying{padding-top:40px}
 body.live .lnote{display:revert}
 body.live:not(.admin) .adminlink{display:none}
 .splash{border-radius:20px;padding:clamp(20px,4vw,40px);background:linear-gradient(135deg,var(--blue) 0%,#2F6F98 100%);color:#fff;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:start}
@@ -893,10 +896,34 @@ function socialUrl(base,v){ v=String(v||"").trim(); if(!v) return "";
 const BLANK_PROFILE = {dob:"",socials:{},full:"",squad:"",levelup:"",acts:[],dbaRole:"",dba:{name:"",url:""},slash:[],excited:"",remember:"",innate:"",photo:""};
 if(LIVE.on){ Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {saved:false, email:""}); }
 /* ?fresh (from the admin's Brand New Test): sign out and forget everything this browser remembers about the Club */
+/* ?try: a test drive as a brand-new member. No sign-in, nothing saved, no emails. Real events are still shown. */
+LIVE.trial = LIVE.on && /[?&]try\b/.test(location.search);
+if(LIVE.trial){ try{ Object.keys(localStorage).filter(k=>/^lulz-/.test(k)).forEach(k=>localStorage.removeItem(k)); Object.keys(sessionStorage).filter(k=>/^lulz-/.test(k)).forEach(k=>sessionStorage.removeItem(k)); }catch(e){} }
+function trialApi(action, body){
+  if(action==="saveProfile"){ const p=JSON.parse(JSON.stringify(body.profile||{})); p.extra=Object.assign({},ME.extra||{},p.extra||{}); return {ok:true,profile:p}; }
+  if(action==="book"){ const L=LUNCHES.find(l=>l.id===body.lunchId)||LUNCHES[0]; return {ok:true,lunch:L}; }
+  if(action==="going") return {ok:true,people:[]};
+  return {ok:true};
+}
+function trialSignIn(email){
+  LIVE.uid="trial";
+  Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {full:"", email:email&&/\S+@\S+\.\S+/.test(email)?email:"", mobile:"", saved:false, bookings:[], extra:{}, photoHint:""});
+  ME.name="there";
+  const next=LIVE.pending; LIVE.pending=null;
+  if(next==="lunch"||next==="book"){ toast("Welcome. Make your profile to hold your seat."); location.hash="profile-edit"; return; }
+  toast("Welcome. Let's make your profile."); location.hash="profile-edit";
+}
+function trialBar(){
+  if(!LIVE.trial||document.getElementById("try-bar")) return;
+  const b=document.createElement("div"); b.id="try-bar";
+  b.innerHTML='<span>🧪 <b>Test drive.</b> Nothing saves.</span><a href="?try">Start over</a>';
+  document.body.appendChild(b); document.body.classList.add("trying");
+}
 if(LIVE.on&&/[?&]fresh\b/.test(location.search)){ LIVE.fresh=true;
   try{ Object.keys(localStorage).filter(k=>/^lulz-/.test(k)).forEach(k=>localStorage.removeItem(k)); Object.keys(sessionStorage).filter(k=>/^lulz-/.test(k)).forEach(k=>sessionStorage.removeItem(k)); }catch(e){}
   try{ history.replaceState(null,"",location.pathname); }catch(e){} }
 async function clubApi(action, body){
+  if(LIVE.trial){ await new Promise(r=>setTimeout(r,350)); return trialApi(action, body||{}); }
   if(!LIVE.api) throw new Error("Saving opens soon. The club server isn't connected yet.");
   const token = window.Clerk && Clerk.session ? await Clerk.session.getToken() : "";
   const r = await fetch(LIVE.api, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({action, token}, body||{}))});
@@ -904,6 +931,7 @@ async function clubApi(action, body){
 }
 function liveLunches(list){ if(Array.isArray(list)){ LUNCHES.splice(0, LUNCHES.length, ...list); LIVE.gotLunches=true; } }
 function liveOpen(email){
+  if(LIVE.trial){ trialSignIn(email); return; }
   if(!LIVE.ready){ toast("One moment, sign-in is still loading."); return; }
   const back=location.href, o={withSignUp:true, forceRedirectUrl:back, signUpForceRedirectUrl:back, fallbackRedirectUrl:back, signUpFallbackRedirectUrl:back};
   if(email&&/\S+@\S+\.\S+/.test(email)) o.initialValues={emailAddress:email};
@@ -913,6 +941,9 @@ function liveOpen(email){
 function liveLoad(){
   if(!LIVE.on) return;
   document.body.classList.add("live");
+  if(LIVE.trial){ LIVE.ready=true; trialBar();
+    if(LIVE.api) fetch(LIVE.api).then(r=>r.json()).then(j=>{ if(j.ok){ liveLunches(j.lunches); render(); } }).catch(()=>{});
+    return; }
   const ui=document.createElement("script"); ui.async=false; ui.crossOrigin="anonymous";
   ui.src=LIVE.fapi+"/npm/@clerk/ui@1/dist/ui.browser.js";
   document.head.appendChild(ui);
@@ -1688,7 +1719,10 @@ const BT={email:(()=>{try{return localStorage.getItem(BT_KEY)||""}catch(e){retur
 const BT_URL="https://www.levelupfest.com/club/?fresh=1";
 function btPanel(){
   return `<section class="panel stack bt-panel" style="gap:10px"><div class="spread" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div class="stack" style="gap:4px"><span class="eyebrow">Testing</span><h2 style="margin:0">Brand New Test</h2>
-    <p class="small muted" style="margin:0">Walk through the Club as a brand-new member. This erases the test email's profile, survey answers and bookings from the Sheet, then opens the live site signed out. Sign in with that email and you start from zero, welcome email included.</p></div></div>
+    <p class="small" style="margin:0"><b>Quick look, no sign-in:</b> open the live Club as someone who just signed up. Skips the email and code step. Nothing saves and no emails go out. Bookmark it on your phone.</p>
+    <p class="row" style="margin:0;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn" href="https://www.levelupfest.com/club/?try" target="_blank" rel="noopener" style="text-decoration:none">Try it as a brand-new member →</a><span class="small muted">levelupfest.com/club/?try</span></p>
+    <p class="small" style="margin:8px 0 0"><b>Full real test:</b> uses a real sign-in, saves to the Sheet and sends the welcome email.</p>
+    <p class="small muted" style="margin:0">This erases the test email's profile, survey answers and bookings from the Sheet, then opens the live site signed out. Sign in with that email and you start from zero, welcome email included.</p></div></div>
     <form class="row" id="bt-form" style="gap:8px;flex-wrap:wrap"><input class="mba-q" id="bt-email" type="email" placeholder="Your test email" value="${esc(BT.email)}" style="flex:1;min-width:220px">
       <button class="btn" type="submit"${BT.busy?" disabled":""}>${BT.busy?"Clearing...":"Start a brand new test"}</button></form>
     ${BT.msg?`<p class="small" style="margin:0">${esc(BT.msg)}</p>`:""}
