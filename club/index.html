@@ -2271,9 +2271,12 @@ const PX_LOOK="Looking for", PX_HIDE="Hidden on profile", PX_SUG="Suggested addi
 const PF_LABEL={levelup:"Leveling up in 2027",work:"What I do",socials:"Social profiles",acts:"Wellness activities",excited:"Most excited to be working on",looking:"What I'm looking for",innate:"How I contribute",remember:"How I want to be remembered"};
 function pxGet(p,h){ const v=((p&&p.extra)||{})[h]; return v==null?"":String(v); }
 function pfLooking(p){ return Array.isArray(p&&p.looking)?p.looking:pxGet(p,PX_LOOK).split(/\n|;\s*/).map(x=>x.trim()).filter(Boolean); }
+/* Leveling up starts visible. Older answers written when it was private stay hidden until the member shows them:
+   no "levelup" or "levelup-visible" mark plus an existing answer means it was saved under the old private default. */
 function pfHidden(p){ const t=pxGet(p,PX_HIDE).split(/,\s*/).map(x=>x.trim()), h=t.filter(k=>PF_LABEL[k]&&k!=="levelup");
-  if(!t.includes("levelup-visible")) h.unshift("levelup"); return h; } // levelup starts hidden: it used to be private
-function pfHideVal(set){ return [...set].filter(k=>k!=="levelup").concat(set.has("levelup")?[]:["levelup-visible"]).join(", "); }
+  const legacy=!t.includes("levelup")&&!t.includes("levelup-visible")&&String((p&&p.levelup)||"").trim();
+  if(t.includes("levelup")||legacy) h.unshift("levelup"); return h; }
+function pfHideVal(set){ return [...set].filter(k=>k!=="levelup").concat(set.has("levelup")?["levelup"]:["levelup-visible"]).join(", "); }
 function pfSugs(p){ try{ const a=JSON.parse(pxGet(p,PX_SUG)||"[]"); return Array.isArray(a)?a.filter(x=>x&&PF_LABEL[x.f]&&x.t):[]; }catch(e){ return []; } }
 /* What other members see: hidden sections blanked. */
 function pfPublic(p){
@@ -2449,7 +2452,7 @@ V["profile-edit"] = () => {
     </div>
     ${ta("pf-excited","What I am most excited to be working on right now",ME.excited,"",EG.excited,"excited")}
     ${ta("pf-looking","What I'm looking for <span class=\"small muted\">(one per line)</span>",pfLooking(ME).join("\n"),"Intros, help or opportunities the community can keep in mind for you.","Intros to micro-developers\nA co-working spot in Gastown","looking")}
-    ${ta("pf-levelup","Things I want to level up in 2027",ME.levelup,"Hidden unless you switch it to visible. Paul always sees it, so he can seat you well.",EG.levelup,"levelup")}
+    ${ta("pf-levelup","Things I want to level up in 2027",ME.levelup,"Visible to members unless you hide it. Paul always sees it, so he can seat you well.",EG.levelup,"levelup")}
     ${ta("pf-innate","How I think I can uniquely contribute to a community or lunch group",ME.innate,'One way to think about it: <a href="https://innateedge.com/" target="_blank" rel="noopener">find your innate edge</a>.',EG.innate,"innate")}
   </section>
   <details class="panel pf-extra"${ME.remember||PFX.sugs.some(x=>x.f==="remember")?" open":""}><summary><b>One more, if you like:</b> how I want to be remembered <span class="small muted">(optional)</span> ${pfVisBtn("remember")}</summary>
