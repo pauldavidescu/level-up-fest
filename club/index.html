@@ -526,6 +526,27 @@ body.lnm-open{overflow:hidden}
 .ln-hero .ln-prev .muted{color:var(--muted)!important;text-shadow:none}
 .ln-hero .ln-prev a{color:var(--blue)!important;text-decoration:underline}
 .ln-hold{border-color:var(--olive)}
+.pf-saved{border-color:var(--olive);background:rgba(227,242,92,.18)}
+.sv-cta{border-color:var(--olive)}
+.sv-chip{text-decoration:none;background:#E3F25C!important;color:#14212B!important}
+.sv{max-width:600px;margin:0 auto}
+.sv-top{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;text-align:center;padding:4px 0 10px}
+.sv-ic{background:none;border:0;font-size:34px;line-height:1;cursor:pointer;color:var(--fg);padding:0 6px;text-align:left}
+.sv-not{background:none;border:0;font:inherit;font-size:16px;color:var(--fg);cursor:pointer;padding:6px 0}
+.sv-bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden}.sv-bar i{display:block;height:100%;background:var(--olive-ink,#1f3d2b);transition:width .3s}
+.sv-card{gap:14px;padding-top:22px}
+.sv-q{font-size:clamp(28px,6vw,40px);line-height:1.12}
+.sv-opts{gap:10px}
+.sv-opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;font-size:17px;font-weight:600;padding:16px 18px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg);cursor:pointer;transition:border-color .15s,background .15s}
+.sv-opt i{flex:0 0 22px;height:22px;border:2px solid var(--line);border-radius:50%;position:relative}
+.sv-opt.m i{border-radius:6px}
+.sv-opt.on{border-color:var(--olive-ink,#1f3d2b);background:rgba(227,242,92,.22)}
+.sv-opt.on i{border-color:var(--olive-ink,#1f3d2b);background:var(--olive-ink,#1f3d2b)}
+.sv-opt.on i:after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sv-skip{background:none;border:0;font:inherit;font-size:17px;text-decoration:underline;color:var(--muted);cursor:pointer;align-self:center;padding:8px}
+.sv-go{align-self:stretch;justify-content:center;text-align:center}
+.sv-foot{text-align:center}
+
 .pf .bad,.pf fieldset.bad .chips{outline:2px solid #C0392B;outline-offset:2px;border-radius:12px}
 .pfreq{border-left:4px solid var(--olive)}
 input::placeholder,textarea::placeholder{color:#9AA5AD;opacity:1;font-style:italic}
@@ -1796,7 +1817,7 @@ function inviteFrom(){ try{ return sessionStorage.getItem("lulz-invite")||""; }c
 function myBookings(){ return (ME.bookings||[]).filter(id=>LUNCHES.some(l=>l.id===id)); }
 function profilePct(P){ const M=P||ME;
   const f=[M.full,M.email,M.mobile,(M.acts||[]).length,M.dbaRole];
-  const nice=[["a photo",M.photo||M.photoHint],["your LinkedIn",(M.socials||{}).linkedin],["what you're leveling up in 2027",M.levelup],["another project or brand",(M.slash||[]).length],["what you're working on",M.excited],["how you contribute",M.innate]];
+  const nice=[["a photo",M.photo||M.photoHint],["your LinkedIn",(M.socials||{}).linkedin],["what you're leveling up in 2027",M.levelup],["another project or brand",(M.slash||[]).length],["what you're working on",M.excited],["how you contribute",M.innate],["the Likehearted People Survey",((M.extra||{})["Survey done"])]];
   const all=f.concat(nice.map(x=>x[1])), done=all.filter(Boolean).length;
   return {pct:Math.round(done/all.length*100), missing:nice.filter(x=>!x[1]).map(x=>x[0])};
 }
@@ -1823,7 +1844,7 @@ function memberHome(main){
     ${main?"":`<span class="eyebrow">Level Up Lunch · Last Friday of the month</span>`}
     <h1>Welcome back${first?", "+esc(first):""}.</h1>
     <p>${main?(mine.length?"Your upcoming Level Up experiences are below.":"Pick your next Level Up experience below."):mine.length?"Your upcoming Level Up lunches are below.":"Pick your next Level Up lunch below."}</p>
-    <div class="mh-chips"><span class="mh-chip lime">${mine.length} ${mine.length===1?"spot":"spots"} booked</span><span class="mh-chip">Profile ${pr.pct}%</span></div>
+    <div class="mh-chips"><span class="mh-chip lime">${mine.length} ${mine.length===1?"spot":"spots"} booked</span><span class="mh-chip">Profile ${pr.pct}%</span>${ME.saved&&!(ME.extra||{})[SV_DONE]?`<a class="mh-chip sv-chip" href="#survey">Take the Likehearted survey &rarr;</a>`:""}</div>
   </div>
   <div class="mh-body">
     ${next?`<div class="mh-next">
@@ -1917,11 +1938,11 @@ const TAB_ICON={
   exp:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
   people:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.4-.3 4.1 1.3 4.6 4.3"/>',
   profile:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.2c1.2-2.2 3.1-3.2 5.5-3.2s4.3 1 5.5 3.2"/>'};
-const TAB_VIEWS=["welcome","splash","lunch","experiences","profile","profile-edit","member","event"];
+const TAB_VIEWS=["welcome","splash","lunch","experiences","profile","profile-edit","survey","member","event"];
 function tabbarSync(v){
   const bar=document.getElementById("tabbar"); if(!bar) return;
   const on=LIVE.on||TAB_VIEWS.includes(v); document.body.classList.toggle("has-tabs",on); if(!on){ bar.innerHTML=""; return; }
-  const inn=hmSignedIn(), cur=v==="welcome"||v==="splash"||(!inn&&v==="profile-edit")?"home":v==="lunch"?"lunch":v==="experiences"||v==="event"?"exp":v==="profile"||v==="profile-edit"?"profile":"";
+  const inn=hmSignedIn(), cur=v==="welcome"||v==="splash"||(!inn&&v==="profile-edit")?"home":v==="lunch"?"lunch":v==="experiences"||v==="event"?"exp":v==="profile"||v==="profile-edit"||v==="survey"?"profile":"";
   /* one front door: "Home" when signed in, "Join" when not (same page) */
   const tabs=[inn?["home","#welcome","Home"]:["home","#welcome","Join","profile"],["lunch","#lunch","Lunches"],["exp","#experiences","Experiences"]].concat(inn?[["people","#welcome","People"],["profile",ME.saved?"#profile":"#profile-edit","Profile"]]:[]);
   bar.innerHTML=tabs.map(([k,h,l,ic])=>`<a href="${h}" data-tab="${k}"${k===cur?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICON[ic||k]}</svg><span>${l}</span></a>`).join("");
@@ -2221,29 +2242,106 @@ function joinPitch(btns){
     </div>
   </section>`;
 }
+/* Likehearted People Survey: optional, one tap per card. Answers save to Profiles columns named "Survey: ..." (extra fields, no backend change). Never shown on a profile; only used for seating. */
+const SV_DONE="Survey done";
+const SURVEY=[
+  {k:"Survey: Values",q:"Which values matter most in the people around you?",multi:3,help:"Pick up to 3.",o:["Honesty","Ambition","Generosity","Discipline","Curiosity","Humility","Family first","Fun"]},
+  {k:"Survey: Conversation",q:"The best table conversation is",o:["Light and funny","A bit of both","Deep and personal"]},
+  {k:"Survey: Hoping for",q:"What are you hoping to get out of the table?",o:["Learn from people ahead of me","Help people behind me","Find people to build with","Honestly, new friends"]},
+  {k:"Survey: Sit with",q:"Who should we sit you with?",o:["People in my line of work","A balanced mix","People nothing like me"]},
+  {k:"Survey: At the table",q:"At a table, you're usually the one who",o:["Asks the questions","Tells the stories","Listens, then makes one good point","Connects people to each other"]},
+  {k:"Survey: Challenge me",q:"How do you like to be challenged?",o:["Straight, no sugarcoating","Hard questions I hadn't thought of","A story from someone who's been there","Gently, I'm still figuring it out"]},
+  {k:"Survey: Been through",q:"Which of these have you actually been through?",multi:20,help:"Pick any.",o:["Starting a business from zero","Hiring and leading a team","Raising money or taking on debt","Buying or selling property","A big career change","Moving to a new city or country","Burning out and coming back","Selling or closing a business","None yet, that's why I'm here"]},
+  {k:"Survey: Headspace",q:"What's taking up most of your headspace right now?",o:["Growing my business","Health and energy","Family and relationships","Money and investing","Figuring out what's next"]}
+];
+const SV={i:-1,ans:null,dirty:false,saving:false};
+let PF_JUST=false;
+function svGet(k){ return String(((ME.extra||{})[k])||"").replace(/^'/,""); }
+function svAnswered(){ return SURVEY.filter(x=>svGet(x.k)).length; }
+function svVals(x){ return (SV.ans[x.k]||"").split("; ").filter(Boolean); }
+function svCta(n,done){
+  return `<div class="panel stack sv-cta"><span class="eyebrow">Optional · About a minute</span><h3 style="margin:0">Fill out your Likehearted People Survey</h3>
+  <p style="margin:0">So we're clear on who shares your values but brings a different perspective, and can best challenge and broaden your lens on life and business.</p>
+  <a class="btn${done?" ghost":""}" href="#survey" style="align-self:flex-start;text-decoration:none">${done?"Edit your survey answers":n?"Finish the survey · "+n+" of "+SURVEY.length+" done":"Start the survey"}</a></div>`;
+}
+V.survey = () => {
+  if(LIVE.on&&!LIVE.uid) return V.splash();
+  if(!ME.saved) return V["profile-edit"]();
+  if(!SV.ans){ SV.ans={}; SURVEY.forEach(x=>{ SV.ans[x.k]=svGet(x.k); }); SV.dirty=false; }
+  const N=SURVEY.length, n=SURVEY.filter(x=>SV.ans[x.k]).length;
+  const top=(back,pct)=>`<div class="sv-top">${back?`<button type="button" class="sv-ic" data-svback="1" aria-label="Back">&lsaquo;</button>`:"<span></span>"}<b>Likehearted survey</b><button type="button" class="sv-not" data-svnot="1">Not now</button></div><div class="sv-bar"><i style="width:${pct}%"></i></div>`;
+  if(SV.i<0) return `<div class="sv">${top(false,0)}<div class="stack sv-card"><span class="eyebrow">The Likehearted People Survey</span><h1 class="sv-q">Who should be at your table?</h1>
+    <p>Optional. Tell us who shares your values but brings a different perspective, so we can seat you with people who best challenge and broaden your lens on life and business.</p>
+    <p class="small muted">${N} quick taps. Your answers are never shown on your profile. We only use them to seat you.</p>
+    <button type="button" class="btn sv-go" data-svgo="0">${n?"Pick up where you left off":"Start"}</button></div></div>`;
+  if(SV.i>=N) return `<div class="sv">${top(true,100)}<div class="stack sv-card"><span class="eyebrow">Thank you</span><h1 class="sv-q">That's everything we need.</h1>
+    <p>${n} of ${N} answered. We'll use this to put you beside likehearted people who see things differently.</p>
+    <p class="small muted sv-status" id="sv-status">${SV.saving?"Saving...":""}</p>
+    <div class="row">${lunchPick()&&!myBookings().includes(lunchPick())?`<a class="btn" href="#${esc(pickPage())}" style="text-decoration:none">Confirm my spot &rarr;</a>`:`<a class="btn" href="#welcome" style="text-decoration:none">Back to home</a>`}<a class="btn ghost" href="#profile-edit" style="text-decoration:none">Back to my profile</a></div></div></div>`;
+  const x=SURVEY[SV.i], cur=svVals(x), multi=!!x.multi;
+  return `<div class="sv">${top(true,Math.round(SV.i/N*100))}<div class="stack sv-card">
+    <span class="eyebrow">Question ${SV.i+1} of ${N}</span><h1 class="sv-q">${esc(x.q)}</h1>${x.help?`<p class="small muted" style="margin:0">${esc(x.help)}</p>`:""}
+    <div class="stack sv-opts" role="${multi?"group":"radiogroup"}" aria-label="${esc(x.q)}">${x.o.map(o=>`<button type="button" class="sv-opt${multi?" m":""}${cur.includes(o)?" on":""}" data-svopt="${esc(o)}" role="${multi?"checkbox":"radio"}" aria-checked="${cur.includes(o)}"><i></i><span>${esc(o)}</span></button>`).join("")}</div>
+    ${multi?`<button type="button" class="btn sv-go" data-svgo="${SV.i+1}">${cur.length?"Next":"Skip this one"}</button>`:`<button type="button" class="sv-skip" data-svgo="${SV.i+1}">Skip this one</button>`}
+    <p class="small muted sv-foot">${SV.i===0&&!n?"We will still seat you well. Every answer helps us pick your table.":n+" of "+N+" answered. Every answer helps us pick your table."}</p></div></div>`;
+};
+function svSave(finished){
+  const px={}; SURVEY.forEach(x=>{ px[x.k]=SV.ans[x.k]||""; });
+  if(finished&&SURVEY.some(x=>SV.ans[x.k])) px[SV_DONE]=new Date().toLocaleDateString("en-CA"); else if(svGet(SV_DONE)) px[SV_DONE]=svGet(SV_DONE);
+  if(!SV.dirty&&!px[SV_DONE]===!svGet(SV_DONE)) return Promise.resolve();
+  const prev=Object.assign({},ME.extra); ME.extra=Object.assign({},ME.extra,px); SV.dirty=false;
+  if(!LIVE.on){ profileStore(); return Promise.resolve(); }
+  const f=ME; SV.saving=true;
+  return clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,dob:f.dob,socials:f.socials,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate,extra:px},photo:""})
+    .then(j=>{ SV.saving=false; const keep={email:ME.email,mobile:ME.mobile}; Object.assign(ME,j.profile,{saved:true}); if(!ME.email) ME.email=keep.email; if(!ME.mobile) ME.mobile=keep.mobile; ME.name=String(ME.full||"").split(/\s+/)[0]; const st=document.getElementById("sv-status"); if(st) st.textContent="Saved."; })
+    .catch(e=>{ SV.saving=false; ME.extra=prev; SV.dirty=true; const st=document.getElementById("sv-status"); if(st) st.textContent="Couldn't save: "+e.message; else toast("Couldn't save your survey: "+e.message); });
+}
+function svShow(i){ SV.i=i; if(i>=SURVEY.length) svSave(true); render(); window.scrollTo(0,0); }
+document.addEventListener("click",e=>{
+  if(!e.target.closest||document.body.classList.contains("editing")) return;
+  const op=e.target.closest("[data-svopt]");
+  if(op){ const x=SURVEY[SV.i]; if(!x) return; const o=op.dataset.svopt;
+    if(x.multi){ let c=svVals(x); c=c.includes(o)?c.filter(y=>y!==o):c.concat(o); if(c.length>x.multi){ toast("Pick up to "+x.multi+"."); return; } SV.ans[x.k]=c.join("; "); SV.dirty=true; render(); return; }
+    SV.ans[x.k]=o; SV.dirty=true; op.classList.add("on"); setTimeout(()=>svShow(SV.i+1),220); return; }
+  const go=e.target.closest("[data-svgo]"); if(go){ svShow(+go.dataset.svgo); return; }
+  if(e.target.closest("[data-svback]")){ svShow(SV.i-1); return; }
+  if(e.target.closest("[data-svnot]")){ svSave(false); SV.i=-1; SV.ans=null; location.hash=lunchPick()&&!myBookings().includes(lunchPick())?pickPage():"profile-edit"; toast("Saved what you answered. Finish any time from your profile."); return; }
+});
+window.addEventListener("hashchange",()=>{ if(location.hash!=="#survey"&&SV.ans){ if(SV.dirty) svSave(false); SV.i=-1; SV.ans=null; } });
 V["profile-edit"] = () => {
   pendingPhoto = null; pfProtoSugs(); PFX.sugs=pfSugs(ME); PFX.hide=new Set(pfHidden(ME));
   const usePhotoHint = LIVE.on && !ME.photo && ME.photoHint; if(usePhotoHint) setTimeout(pfPullPhoto,0);
   if(LIVE.on&&!LIVE.uid) return V.splash(); /* signed out: Join and Home are one page */
   const slash = (ME.slash||[]).concat([{name:"",url:""}]);
+  const quick=!ME.saved, nm=String(ME.full||"").trim().split(/\s+/), first0=nm[0]||"", last0=nm.slice(1).join(" "), svN=svAnswered(), svDone=!!(ME.extra||{})[SV_DONE];
+  const pick=LUNCHES.find(l=>l.id===lunchPick()), just=PF_JUST; PF_JUST=false;
   const ta = (id,label,val,help,eg,k) => `<div class="pf-lab"><label for="${id}">${label}</label>${k?pfVisBtn(k):""}</div>${help?`<p class="small muted">${help}</p>`:""}<textarea id="${id}" rows="3" placeholder="${esc(eg||"")}">${esc(val)}</textarea>${k?pfSugHTML(k):""}`;
   return `
-  <div class="stack" style="gap:4px"><span class="eyebrow">Your profile</span><h1>${ME.saved?"Edit your profile":"Start your profile"}</h1>
-  <p class="muted">${ME.saved?"Change anything, then save.":"Only the questions at the top are required. The rest is nice to have, and helps us seat you beside the right people."}</p></div>
+  <div class="stack" style="gap:4px"><span class="eyebrow">Your profile</span><h1>${just?"You're in.":ME.saved?"Edit your profile":"Start your profile"}</h1>
+  <p class="muted">${just?"Your profile is saved.":ME.saved?"Change anything, then save.":"Just four quick details to make your profile. You can add the rest after."}</p></div>
+  ${just?`<div class="panel stack pf-saved" id="pf-saved">${pick?`<a class="btn" href="#${esc(pickPage())}" style="align-self:flex-start;text-decoration:none">Confirm my spot at ${esc(pick.d)} &rarr;</a>`:""}
+    <p style="margin:0"><b>We highly recommend filling out the questions below</b> so we can match you up with the best people at your table. Start with the one-minute Likehearted People Survey.</p>
+    <a class="btn ghost" href="#survey" style="align-self:flex-start;text-decoration:none">Take the Likehearted survey</a></div>`:""}
   ${PFX.sugs.length?`<div class="panel pf-sugtop" id="pf-sugtop"><b>${PFX.sugs.length} suggestion${PFX.sugs.length>1?"s":""} from your ${esc(PFX.sugs[0].src||"last lunch")}</b><p class="small" style="margin:4px 0 0;color:inherit">Based on what you shared at the table. They're in teal below. Nothing goes on your profile until you tap <b>Add</b> and save, and you can edit anything you add.</p></div>`:""}
-  <p class="small muted" style="margin:0">Each section has a <b>Visible to members / Hide this</b> switch beside its title. Tap <b>Hide this</b> to keep that section off your profile. <button type="button" class="linkish" data-pfpreview="1" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer">Preview what others see</button></p>
-  ${(()=>{ const L=LUNCHES.find(l=>l.id===lunchPick()); return L?`<div class="panel ln-hold"><span class="eyebrow" style="color:var(--olive-ink)">Almost there · Your profile</span><p>Save your profile, then confirm your seat at <b>${esc(L.d)} · ${lunchPlace(L)}</b>. Only the questions at the top are required.</p></div>`:""; })()}
+  <p class="small muted pf-moreonly" style="margin:0"${quick?" hidden":""}>Each section has a <b>Visible to members / Hide this</b> switch beside its title. Tap <b>Hide this</b> to keep that section off your profile. <button type="button" class="linkish" data-pfpreview="1" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer">Preview what others see</button></p>
+  ${(()=>{ const L=pick; return L&&!just?`<div class="panel ln-hold"><span class="eyebrow" style="color:var(--olive-ink)">Almost there · Your profile</span><p>Save your profile, then confirm your seat at <b>${esc(L.d)} · ${lunchPlace(L)}</b>.</p></div>`:""; })()}
   <form id="pf-form" class="stack pf" novalidate>
   <section class="panel stack pfreq">
     <div class="stack" style="gap:2px"><span class="eyebrow">Required</span><p class="small muted">We pre-filled what we could from your sign-in.</p></div>
     <p class="small pf-why"><b>Why we ask:</b> everything here is only used to connect you with the right people at our lunches and experiences. We never share it outside of that, add you to a mailing list or send you marketing texts.</p>
     <div class="grid g2">
-      <div class="stack" style="gap:6px"><label for="pf-full">Full name</label><input id="pf-full" type="text" autocomplete="name" value="${esc(ME.full)}" placeholder="${esc(EG.full)}"></div>
+      <div class="stack" style="gap:6px"><label for="pf-first">First name</label><input id="pf-first" type="text" autocomplete="given-name" value="${esc(first0)}" placeholder="${esc(String(EG.full||"").split(" ")[0])}"></div>
+      <div class="stack" style="gap:6px"><label for="pf-last">Last name</label><input id="pf-last" type="text" autocomplete="family-name" value="${esc(last0)}" placeholder="${esc(String(EG.full||"").split(" ").slice(1).join(" "))}"></div>
       <div class="stack" style="gap:6px"><label for="pf-email">Email</label><input id="pf-email" type="email" autocomplete="email" value="${esc(ME.email||"")}" placeholder="you@company.com"></div>
       <div class="stack" style="gap:6px"><label for="pf-mobile">Cell #</label><input id="pf-mobile" type="tel" autocomplete="tel" value="${esc(ME.mobile||"")}" placeholder="604 555 0123"><span class="small muted">Only to reach you if plans change on the day. Never shared.</span></div>
-      <div class="stack" style="gap:6px"><label for="pf-dob">Birthday <span class="small muted">(optional)</span></label><input id="pf-dob" type="date" autocomplete="bday" value="${esc(ME.dob||"")}" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"><span class="small muted">Only so we can celebrate you. Never shown or shared.</span></div>
     </div>
-    <fieldset class="stack" id="pf-acts" style="gap:8px;border:0;padding:0;margin:0"><legend class="pf-lab" style="width:100%"><span><b>What wellness activities are you most into these days?</b> <span class="small muted">Pick at least one.</span></span>${pfVisBtn("acts")}</legend>
+    ${quick?`<div class="row pf-quickbtns"><button class="btn" type="submit">${pick?"Save now and book my spot":"Save now"}</button><button type="button" class="btn ghost" data-pfmore="1">Fill out the rest now</button></div>`:""}
+  </section>
+  <div id="pf-more" class="stack" style="gap:var(--gap,16px)"${quick?" hidden":""}>
+  ${svCta(svN,svDone)}
+  <section class="panel stack">
+    <div class="stack" style="gap:2px"><span class="eyebrow">Highly recommended</span><p class="small muted">This is what we match you on.</p></div>
+    <fieldset class="stack" id="pf-acts" style="gap:8px;border:0;padding:0;margin:0"><legend class="pf-lab" style="width:100%"><span><b>What wellness activities are you most into these days?</b> <span class="small muted">Pick any.</span></span>${pfVisBtn("acts")}</legend>
       <div class="chips pfchips">${ACTIVITIES.map(a=>`<label class="chip ${ME.acts.includes(a)?"on":""}"><input type="checkbox" value="${esc(a)}" ${ME.acts.includes(a)?"checked":""}>${esc(a)}</label>`).join("")}</div>${pfSugHTML("acts")}
     </fieldset>
     <div class="grid g3">
@@ -2251,6 +2349,7 @@ V["profile-edit"] = () => {
       <div class="stack" style="gap:6px"><label for="pf-co">Company or project <span class="small muted">(optional)</span></label><input id="pf-co" type="text" value="${esc(ME.dba&&ME.dba.name)}" placeholder="${esc(EG.co)}"></div>
       <div class="stack" style="gap:6px"><label for="pf-colink">Website <span class="small muted">(optional)</span></label><input id="pf-colink" type="url" value="${esc(ME.dba&&ME.dba.url)}" placeholder="${esc(EG.colink)}"></div>
     </div>
+      <div class="stack" style="gap:6px"><label for="pf-dob">Birthday <span class="small muted">(optional)</span></label><input id="pf-dob" type="date" autocomplete="bday" value="${esc(ME.dob||"")}" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"><span class="small muted">Only so we can celebrate you. Never shown or shared.</span></div>
   </section>
   <section class="panel stack">
     <div class="stack" style="gap:2px"><span class="eyebrow">Nice to have</span><p class="small muted">Optional, but it's what makes your intro land.</p></div>
@@ -2278,26 +2377,26 @@ V["profile-edit"] = () => {
   <details class="panel pf-extra"${ME.remember||PFX.sugs.some(x=>x.f==="remember")?" open":""}><summary><b>One more, if you like:</b> how I want to be remembered <span class="small muted">(optional)</span> ${pfVisBtn("remember")}</summary>
     <div class="stack" style="gap:6px;margin-top:10px"><textarea id="pf-remember" rows="3" aria-label="How I want to be remembered" placeholder="${esc(EG.remember||"")}">${esc(ME.remember||"")}</textarea>${pfSugHTML("remember")}</div>
   </details>
+  </div>
     <p class="ln-err" id="pf-err" hidden></p>
-    <div class="row"><button class="btn" type="submit">Save my profile</button><button type="button" class="btn ghost" data-pfpreview="1">Preview what others see</button><a class="btn ghost" href="${lunchPick()?"#lunch":"#profile"}" style="text-decoration:none">Cancel</a><button type="button" class="btn ghost pnote" data-pfreset="1">Reset to what I shared</button></div>
+    <div class="row pf-moreonly"${quick?" hidden":""}><button class="btn" type="submit">Save my profile</button><button type="button" class="btn ghost" data-pfpreview="1">Preview what others see</button><a class="btn ghost" href="${lunchPick()?"#lunch":"#profile"}" style="text-decoration:none">Cancel</a><button type="button" class="btn ghost pnote" data-pfreset="1">Reset to what I shared</button></div>
     <p class="small muted pnote">Prototype: your profile is saved in this browser only.</p><p class="small muted lnote">Only people seated beside you at a lunch get your short bio. We never share your email or cell.</p>
   </form>`;
 };
 function pfSave(){
   const v=id=>(document.getElementById(id)||{}).value||"";
-  const full=v("pf-full").trim(), pfErr=m=>{ const er=document.getElementById("pf-err"); er.textContent=m; er.hidden=false; er.scrollIntoView({block:"center"}); };
+  const first=v("pf-first").trim(), last=v("pf-last").trim(), full=(first+" "+last).trim(), wasQuick=!ME.saved, pfErr=m=>{ const er=document.getElementById("pf-err"); er.textContent=m; er.hidden=false; er.scrollIntoView({block:"center"}); };
   document.querySelectorAll(".pf .bad").forEach(x=>x.classList.remove("bad"));
   let site=v("pf-colink").trim(); if(site&&!/^https?:\/\//i.test(site)) site="https://"+site; site=site.replace(/^http:\/\//i,"https://");
   const dob=v("pf-dob").trim(), dobY=+dob.slice(0,4), dobOk=/^\d{4}-\d{2}-\d{2}$/.test(dob)&&dobY>=1900&&dob<=new Date().toISOString().slice(0,10);
   const socials={}; let soBad=null; SOCIALS.forEach(s=>{ const el=document.getElementById("pf-so-"+s[0]); const u=socialUrl(s[2],el&&el.value); if(u){ if(/^https:\/\/[^\s.]+\.\S+$/.test(u)) socials[s[0]]=u; else soBad=soBad||[el,s[1]]; } });
   const email=v("pf-email").trim(), mobile=v("pf-mobile").trim(), actsN=document.querySelectorAll('.pfchips input:checked').length;
-  const need=[["pf-full",full,"your name"],["pf-email",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),"an email"],["pf-mobile",mobile.replace(/\D/g,"").length>=10,"your cell #"],["pf-dob",!dob||dobOk,"a valid birthday, or leave it blank"],
-    ["pf-acts",actsN,"at least one wellness activity"],["pf-role",v("pf-role").trim(),"what you do"],
+  const need=[["pf-first",first,"your first name"],["pf-last",last,"your last name"],["pf-email",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),"an email"],["pf-mobile",mobile.replace(/\D/g,"").length>=10,"your cell #"],["pf-dob",!dob||dobOk,"a valid birthday, or leave it blank"],
     ["pf-colink",!site||/^https:\/\/[^\s.]+\.\S+$/.test(site),"a full website address, or leave it blank"]].filter(x=>!x[1]);
-  if(need.length){ need.forEach(x=>{ const el=document.getElementById(x[0]); if(el) el.classList.add("bad"); });
+  if(need.length){ need.forEach(x=>{ const el=document.getElementById(x[0]); if(el){ el.classList.add("bad"); const m=el.closest("#pf-more"); if(m) m.hidden=false; } });
     const names=need.map(x=>x[2]); return pfErr("Please add "+(names.length>1?names.slice(0,-1).join(", ")+" and "+names.slice(-1):names[0])+"."); }
   if(soBad){ soBad[0].classList.add("bad"); soBad[0].closest("details").open=true; return pfErr("Check your "+soBad[1]+" link."); }
-  const after=()=>{ if(lunchPick()){ location.hash=pickPage(); toast("Profile saved. Now confirm your spot."); } else { location.hash="profile"; toast("Profile saved. This is what members see."); } };
+  const after=()=>{ if(wasQuick){ PF_JUST=true; if(location.hash!=="#profile-edit") location.hash="profile-edit"; else render(); window.scrollTo(0,0); toast("Profile saved."); return; } if(lunchPick()){ location.hash=pickPage(); toast("Profile saved. Now confirm your spot."); } else { location.hash="profile"; toast("Profile saved. This is what members see."); } };
   const acts=[...document.querySelectorAll('.pfchips input:checked')].map(i=>i.value);
   const slash=[...document.querySelectorAll('#pf-slash .pfrow')].map(r=>({name:r.querySelector('.pf-sn').value.trim(),url:r.querySelector('.pf-su').value.trim()})).filter(x=>x.name);
   Object.assign(ME,{full,name:full.split(/\s+/)[0],squad:ME.squad||"",levelup:v("pf-levelup").trim(),acts,dbaRole:v("pf-role").trim(),
@@ -2306,10 +2405,10 @@ function pfSave(){
   const px={[PX_LOOK]:v("pf-looking").split("\n").map(x=>x.trim()).filter(Boolean).join("\n"),[PX_HIDE]:pfHideVal(PFX.hide),[PX_SUG]:left.length?JSON.stringify(left):""};
   ME.extra=Object.assign({},ME.extra,px);
   if(LIVE.on){
-    const btn=document.querySelector('#pf-form button[type="submit"]'), f=ME; if(btn){ btn.disabled=true; btn.textContent="Saving..."; }
+    const btn=document.querySelector(wasQuick?'.pf-quickbtns button[type="submit"]':'#pf-form .pf-moreonly button[type="submit"]'), f=ME; if(btn){ btn.disabled=true; btn.textContent="Saving..."; }
     clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,dob:f.dob,socials:f.socials,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate,extra:px},photo:pendingPhoto||""})
       .then(j=>{ Object.assign(ME,j.profile,{saved:true}); if(!ME.email) ME.email=f.email; if(!ME.mobile) ME.mobile=f.mobile; ME.name=ME.full.split(/\s+/)[0]; after(); })
-      .catch(e=>{ ME.saved=false; if(btn){ btn.disabled=false; btn.textContent="Save my profile"; } const er=document.getElementById("pf-err"); if(er){ er.textContent=e.message; er.hidden=false; } });
+      .catch(e=>{ ME.saved=!wasQuick; if(btn){ btn.disabled=false; btn.textContent=wasQuick?"Save now":"Save my profile"; } const er=document.getElementById("pf-err"); if(er){ er.textContent=e.message; er.hidden=false; } });
     return;
   }
   if(pendingPhoto) ME.photo=pendingPhoto;
@@ -2321,7 +2420,7 @@ function pfDraft(){ // the profile as it stands in the form, for the preview
   const v=id=>((document.getElementById(id)||{}).value||"").trim(), so={};
   SOCIALS.forEach(s=>{ const el=document.getElementById("pf-so-"+s[0]); const u=socialUrl(s[2],el&&el.value); if(u&&/^https:\/\//.test(u)) so[s[0]]=u; });
   let site=v("pf-colink"); if(site&&!/^https?:\/\//i.test(site)) site="https://"+site;
-  return {full:v("pf-full")||ME.full,photo:ME.photo||ME.photoHint||"",squad:ME.squad||"",dbaRole:v("pf-role"),dba:{name:v("pf-co"),url:site},
+  return {full:((v("pf-first")+" "+v("pf-last")).trim())||ME.full,photo:ME.photo||ME.photoHint||"",squad:ME.squad||"",dbaRole:v("pf-role"),dba:{name:v("pf-co"),url:site},
     slash:[...document.querySelectorAll('#pf-slash .pfrow')].map(r=>({name:r.querySelector('.pf-sn').value.trim(),url:r.querySelector('.pf-su').value.trim()})).filter(x=>x.name),
     socials:so,acts:[...document.querySelectorAll('.pfchips input:checked')].map(i=>i.value),excited:v("pf-excited"),innate:v("pf-innate"),remember:v("pf-remember"),
     levelup:v("pf-levelup"),extra:{[PX_LOOK]:v("pf-looking"),[PX_HIDE]:pfHideVal(PFX.hide)}};
@@ -2348,6 +2447,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-pfpreview]")){ const d=document.createElement("div"); d.className="seat-pop"; d.id="pf-prev";
     d.innerHTML=`<div class="seat-pop-in stack" style="max-width:760px;gap:10px"><button type="button" class="lnm-x" data-pfprevx="1" aria-label="Close">×</button><span class="eyebrow">Preview · what other members see</span>${PFX.hide.size?`<p class="small muted" style="margin:0">Hidden: ${[...PFX.hide].map(k=>PF_LABEL[k]).join(", ")}</p>`:""}${memberBody(pfPublic(pfDraft()))}<p class="small muted">Unsaved changes are included. Save your profile to make them real.</p></div>`;
     document.body.appendChild(d); return; }
+  if(e.target.closest("[data-pfmore]")){ const m=document.getElementById("pf-more"); if(m){ m.hidden=false; document.querySelectorAll(".pf-moreonly").forEach(x=>x.hidden=false); const q=document.querySelector(".pf-quickbtns"); if(q) q.remove(); m.scrollIntoView({behavior:"smooth",block:"start"}); } return; }
   if(e.target.closest("[data-pfprevx]")||e.target.id==="pf-prev"){ const d=document.getElementById("pf-prev"); if(d) d.remove(); }
 });
 
