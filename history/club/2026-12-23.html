@@ -1658,8 +1658,21 @@ function recapPanelHTML(){
     <iframe class="seat-mail" sandbox="allow-same-origin" data-seatedit="${esc(recapKey())}" data-seatflag="recap-edited" title="Recap email" srcdoc="${esc('<meta charset="utf-8"><body style="margin:12px;outline:none">'+recapBody(R,false)+'</body>')}"></iframe>
     <div class="row" style="gap:8px;flex-wrap:wrap">
       <button class="btn ghost" type="button" data-recapgo="test" ${SEAT.busy?"disabled":""}>${SEAT.busy==="recaptest"?"Sending…":"Send me a test"}</button>
+      <button class="btn ghost" type="button" data-recapgo="draft" ${SEAT.busy?"disabled":""}>${SEAT.busy==="recapdraft"?"Saving…":"Send to Gmail draft"}</button>
       <button class="btn" type="button" data-recapgo="send" ${SEAT.arm==="recap"?'style="background:#B5462E;border-color:#B5462E;color:#fff"':""} ${SEAT.busy?"disabled":""}>${SEAT.busy==="recap"?"Sending…":SEAT.arm==="recap"?`Tap again to send to you, Cc ${cc.length} guests`:"Send recap"}</button>
     </div></section>`;
+}
+/* Save the recap as a Gmail draft (To you, Cc every guest) so it can be polished in Gmail and sent from there. */
+async function recapDraft(){
+  const R=recapReal(SEAT.lunch); if(!R) return;
+  SEAT.busy="recapdraft"; render(); toast("Saving to Gmail drafts…");
+  try{
+    const mcp=window.claude&&await window.claude.use("mcp");
+    if(!mcp) throw new Error("Gmail isn't available on this page. Open it in claude.ai with your Gmail connector on.");
+    await mcp.callTool("Gmail","create_draft",{to:[R.to],cc:recapCC(R),subject:R.subject,htmlBody:recapBody(R,false)});
+    toast("Saved to your Gmail Drafts, with everyone on Cc. Nothing was sent.");
+  }catch(err){ SEAT.err="Couldn't save the draft: "+(err&&err.message||err); toast(SEAT.err); }
+  SEAT.busy=""; render();
 }
 async function recapSend(test){
   const R=recapReal(SEAT.lunch); if(!R) return;
@@ -1677,6 +1690,7 @@ async function recapSend(test){
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-recapgo]"); if(!b||SEAT.busy||document.body.classList.contains("editing")) return;
   if(b.dataset.recapgo==="test"){ SEAT.arm=""; recapSend(true); return; }
+  if(b.dataset.recapgo==="draft"){ SEAT.arm=""; recapDraft(); return; }
   if(SEAT.arm!=="recap"){ SEAT.arm="recap"; render(); toast("Tap Send recap again to send it"); return; }
   SEAT.arm=""; recapSend(false);
 });

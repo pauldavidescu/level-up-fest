@@ -80,11 +80,11 @@
    "file": "/history/club/2026-12-23.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: Profile % chip links to your profile",
+   "change": "Club admin: save recap as Gmail draft",
    "from": "2026-12-23",
    "down": "2026-12-23",
-   "downAt": 1798046025,
-   "commit": "2fd26d6"
+   "downAt": 1798046244,
+   "commit": "3c13dc9"
   },
   {
    "page": "club/index.html",
