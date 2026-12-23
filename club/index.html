@@ -626,13 +626,17 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent}
 .ln-dark .ln-top .kick{margin:0}
 .ln-pairs{align-items:start}
 .ln-pair{background:rgba(255,255,255,.08);border-radius:14px;overflow:hidden}
-.ln-pair>summary{list-style:none;cursor:pointer;display:block;padding:16px 18px 14px}
-.ln-pair>summary::-webkit-details-marker{display:none}
-.ln-dark .ln-pair .pain-h{color:#fff;font-size:16px;margin:0 0 6px}
-.ln-dark .ln-pair .pain-p{color:#E4F0F7;font-size:15px;margin:0}
-.ln-pair .ln-more{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--lime);font-family:var(--display);font-weight:700;font-size:14px}
-.ln-pair .ln-more svg{transition:transform .2s}
-.ln-pair[open] .ln-more svg{transform:rotate(180deg)}
+.ln-pair summary{list-style:none;cursor:pointer}
+.ln-pair summary::-webkit-details-marker{display:none}
+.ln-pair>summary.pain-sum{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px}
+.ln-dark .ln-pair .pain-h{color:#fff;font-size:16px;margin:0}
+.ln-pair .pain-ch{color:var(--lime);display:flex;flex:none}
+.ln-pair .pain-ch svg{width:20px;height:20px}
+.ln-pair svg{transition:transform .2s}
+.ln-pair[open]>summary .pain-ch svg,.ln-fixd[open]>summary svg{transform:rotate(180deg)}
+.ln-dark .ln-pair .pain-p{color:#E4F0F7;font-size:15px;margin:0;padding:0 18px}
+.ln-fixd>summary.ln-more{display:inline-flex;align-items:center;gap:6px;margin:10px 18px 14px;color:var(--lime);font-family:var(--display);font-weight:700;font-size:14px}
+.ln-fixd[open]>summary.ln-more{margin-bottom:10px}
 .ln-pair .ln-sol{margin:0 10px 10px;padding:14px;border-radius:10px;background:rgba(217,222,138,.10);border:1px solid rgba(217,222,138,.35)}
 .ln-dark .ln-pair .ln-sol h3{color:#D9DE8A;font-size:16px;margin:0 0 6px}
 .ln-dark .ln-pair .ln-sol p{color:#E4F0F7;margin:0}
@@ -1226,12 +1230,18 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
   <section class="ln-dark stack" style="gap:16px">
     <div class="ln-top"><h2>"Networking" lunches or dinners are broken...does this sound familiar?</h2><p class="kick">It doesn't have to be like this.</p></div>
     <div class="grid g3 ln-pairs">
-      <details class="ln-pair"><summary><h3 class="pain-h">Stuck Sitting With The Wrong Person</h3><p class="pain-p">The host chooses a place with greasy food you can't really eat and you're stuck next to someone you don't align with.</p><span class="ln-more">How we fix it <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
-        <div class="ln-sol"><h3>A healthy lunch next to your best matches</h3><p class="small">Every lunch has ample healthy food and everyone sitting next to you was matched on shared goals and interests.</p></div></details>
-      <details class="ln-pair"><summary><h3 class="pain-h">Small Talk That Goes Nowhere</h3><p class="pain-p">Conversations stay surface-level and you don't get a chance to hear what people on the other side of the table are all about.</p><span class="ln-more">How we fix it <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
-        <div class="ln-sol"><h3>Facilitated discussion to go deep with everyone</h3><p class="small">Everyone gets to do a quick update on their main highs and lows, with room for feedback and relevant introductions from the entire table.</p></div></details>
-      <details class="ln-pair"><summary><h3 class="pain-h">Great People You Never See Again</h3><p class="pain-p">You meet someone great at a reception and never see them again. You even did the LinkedIn thing but everyone was too busy to plan a follow up.</p><span class="ln-more">How we fix it <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
-        <div class="ln-sol"><h3>People you'll bump into again</h3><p class="small">The same people come back, so every lunch builds on the last one. They live nearby, and your profile remembers every table you've sat at. No more forgotten names or dropped follow-ups.</p></div></details>
+      <details class="ln-pair"><summary class="pain-sum"><h3 class="pain-h">Stuck Sitting With The Wrong Person</h3><span class="pain-ch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <p class="pain-p">The host chooses a place with greasy food you can't really eat and you're stuck next to someone you don't align with.</p>
+        <details class="ln-fixd"><summary class="ln-more">How we fix it <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="ln-sol"><h3>A healthy lunch next to your best matches</h3><p class="small">Every lunch has ample healthy food and everyone sitting next to you was matched on shared goals and interests.</p></div></details></details>
+      <details class="ln-pair"><summary class="pain-sum"><h3 class="pain-h">Small Talk That Goes Nowhere</h3><span class="pain-ch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <p class="pain-p">Conversations stay surface-level and you don't get a chance to hear what people on the other side of the table are all about.</p>
+        <details class="ln-fixd"><summary class="ln-more">How we fix it <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="ln-sol"><h3>Facilitated discussion to go deep with everyone</h3><p class="small">Everyone gets to do a quick update on their main highs and lows, with room for feedback and relevant introductions from the entire table.</p></div></details></details>
+      <details class="ln-pair"><summary class="pain-sum"><h3 class="pain-h">Great People You Never See Again</h3><span class="pain-ch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <p class="pain-p">You meet someone great at a reception and never see them again. You even did the LinkedIn thing but everyone was too busy to plan a follow up.</p>
+        <details class="ln-fixd"><summary class="ln-more">How we fix it <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="ln-sol"><h3>People you'll bump into again</h3><p class="small">The same people come back, so every lunch builds on the last one. They live nearby, and your profile remembers every table you've sat at. No more forgotten names or dropped follow-ups.</p></div></details></details>
     </div>
     <h3 class="ln-close">Every lunch levels up your health, your business or your people. Usually all three.</h3>
   </section>
