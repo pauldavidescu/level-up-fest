@@ -174,6 +174,7 @@ body.live .pnote,body.live .proto{display:none}
 .kd-who .avatar,.kd-pick .avatar,.kd-list .avatar{overflow:hidden}.kd-who .avatar img,.kd-pick .avatar img,.kd-list .avatar img{position:absolute;inset:0;width:100%;height:100%}
 .kd-pick{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card,#fff)}
 .kd-x{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+#mail-link{position:fixed;z-index:300;display:flex;flex-direction:column;gap:2px;background:#14212B;color:#C9D2D8;border-radius:10px;padding:8px 12px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:320px}#mail-link a{color:#E3F25C;font-weight:700;font-size:14px;text-decoration:none}
 .pf-saved{margin-left:auto;font-size:12px;font-weight:600;color:#2E7D32;white-space:nowrap}.pf-saved.bad{color:#B5462E}
 .kd-combo{position:relative}.kd-combo input{width:100%}
 .kd-why{display:flex;flex-direction:column;gap:4px}.kd-why>span{font-weight:700;font-size:14px}
@@ -2019,11 +2020,21 @@ document.addEventListener("dragstart",e=>{ const s=e.target.closest&&e.target.cl
 document.addEventListener("dragover",e=>{ const s=e.target.closest&&e.target.closest("[data-seatspot]"); if(s&&seatDrag!=null){ e.preventDefault(); document.querySelectorAll(".seat-spot.over").forEach(x=>x!==s&&x.classList.remove("over")); s.classList.add("over"); } });
 document.addEventListener("drop",e=>{ const s=e.target.closest&&e.target.closest("[data-seatspot]"); if(s&&seatDrag!=null){ e.preventDefault(); const from=seatDrag; seatDrag=null; seatSwap(from,+s.dataset.seatspot); } });
 document.addEventListener("dragend",()=>{ seatDrag=null; document.querySelectorAll(".seat-spot.over,.seat-spot.dragging").forEach(x=>x.classList.remove("over","dragging")); });
+/* Links inside the editable email preview: a click shows a small "Open link" chip (Cmd/Ctrl-click opens it straight away), so links can be tested without leaving edit mode. */
+function mailLinkHide(){ const c=document.getElementById("mail-link"); if(c) c.remove(); }
+document.addEventListener("click",e=>{ if(!e.target.closest||!e.target.closest("#mail-link")) mailLinkHide(); else if(e.target.closest("#mail-link a")) setTimeout(mailLinkHide,50); });
+window.addEventListener("scroll",mailLinkHide,true);
 document.addEventListener("load",e=>{
   const f=e.target; if(!f||f.tagName!=="IFRAME"||!f.dataset||!f.dataset.seatedit) return;
   const d=f.contentDocument; if(!d||!d.body) return;
   d.body.contentEditable="true"; d.body.spellcheck=true;
-  d.addEventListener("click",ev=>{ if(ev.target.closest&&ev.target.closest("a")) ev.preventDefault(); });
+  d.addEventListener("click",ev=>{ const a=ev.target.closest&&ev.target.closest("a"); mailLinkHide(); if(!a) return; ev.preventDefault();
+    const href=a.getAttribute("href")||""; if(!/^(https?:|mailto:)/i.test(href)) return;
+    if(ev.metaKey||ev.ctrlKey){ window.open(href,"_blank","noopener"); return; }
+    const fr=f.getBoundingClientRect(), r=a.getBoundingClientRect(), c=document.createElement("div"); c.id="mail-link";
+    c.innerHTML=`<a href="${esc(href)}" target="_blank" rel="noopener">Open link &#8599;</a><span>${esc(href.replace(/^https?:\/\/(www\.)?/,"").slice(0,48))}</span>`;
+    c.style.left=Math.max(8,fr.left+r.left)+"px"; c.style.top=(fr.top+r.bottom+6)+"px"; document.body.appendChild(c); });
+  d.addEventListener("keydown",mailLinkHide); d.addEventListener("scroll",mailLinkHide);
   d.addEventListener("input",()=>{ seatEditSet(f.dataset.seatedit,d.body.innerHTML); const m=document.getElementById(f.dataset.seatflag||"seat-edited"); if(m) m.style.display=""; });
 },true);
 document.addEventListener("click",e=>{ const r=e.target.closest&&e.target.closest("[data-seatreset]"); if(!r) return; if(r.dataset.seatreset!=="1"){ seatEditSet(r.dataset.seatreset,null); render(); return; } const f=document.querySelector("iframe[data-seatedit]"); if(f){ seatEditSet(f.dataset.seatedit,null); render(); } });
