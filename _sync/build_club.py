@@ -11,7 +11,7 @@ Fails loudly if the page's code has changed shape, rather than publishing someth
 import re
 import sys
 
-KEEP_VIEWS = {"welcome", "splash", "lunch", "experiences", "profile", "profile-edit", "survey", "seating", "member", "event", "kudos"}  # seating: admin only, guarded below
+KEEP_VIEWS = {"welcome", "splash", "lunch", "experiences", "profile", "profile-edit", "survey", "seating", "member", "event", "kudos", "why"}  # seating: admin only, guarded below
 DROP_CONSTS = ["EVENTS", "TODAY", "daysTo", "LEVELS", "EARN", "LOG", "IRL", "MET", "lvlIdx", "LV",
                "MONTHS", "ROUTINES", "didRoutine", "streakMonths", "BADGES", "TABLES", "TEAM",
                "ADVISORS", "MATCHES", "PERKS", "SQUADS", "PEOPLE", "CRAVE", "CARDS", "adv", "NAV"]
@@ -87,7 +87,7 @@ def main(src, out):
     body = re.sub(r'LIVE\.on = [^\n]*\n', 'LIVE.on = /^https?:$/.test(location.protocol);\n', body, count=1)
     # Only the member pages exist.
     rep('const HOME = {', 'const NAV = {guest:[],member:[],advisor:[],building:[],admin:[],lunch:[],exp:[]};\nconst HOME = {')
-    rep('  if(LIVE.on&&!LIVE.admin&&!["welcome","splash","lunch","experiences","profile","profile-edit","survey","member","event","kudos"].includes(v)) v = "lunch";',
+    rep('  if(LIVE.on&&!LIVE.admin&&!["welcome","splash","lunch","experiences","profile","profile-edit","survey","member","event","kudos","why"].includes(v)) v = "lunch";',
         '  if(!V[v]||(v==="seating"&&!LIVE.admin)) v = "lunch";')
     rep('let v = (location.hash||"").slice(1); if(!V[v]) v = LIVE.on ? "lunch" : (signedIn ? "home" : "welcome");',
         'let v = (location.hash||"").slice(1); if(!V[v]) v = "lunch";')
