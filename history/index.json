@@ -80,11 +80,11 @@
    "file": "/history/club/2026-12-23.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club admin: save recap as Gmail draft",
+   "change": "Club: profile autosaves when you leave a field or tap Add",
    "from": "2026-12-23",
    "down": "2026-12-23",
-   "downAt": 1798046244,
-   "commit": "3c13dc9"
+   "downAt": 1798046298,
+   "commit": "58bf437"
   },
   {
    "page": "club/index.html",
