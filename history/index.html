@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Page history · Level Up</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F7F9FA;color:#14212B;font:15px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:22px 18px 40px}
+h1{font:800 24px Montserrat,sans-serif;margin:0;letter-spacing:.01em}
+h1 b{color:#3A86B5}h1 i{font-style:normal;color:#6E7224}
+.sub{color:#56656F;margin:4px 0 18px}
+.pages{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pages button{border:1px solid #cfd9df;background:#fff;border-radius:999px;padding:7px 14px;font:600 14px Inter,sans-serif;cursor:pointer;color:#14212B}
+.pages button.on{background:#3A86B5;border-color:#3A86B5;color:#fff}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+select{font:500 15px Inter,sans-serif;padding:9px 10px;border:1px solid #cfd9df;border-radius:10px;background:#fff;max-width:100%;flex:1 1 420px;color:#14212B}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+.btn.main{background:#6E7224;color:#fff}.btn.ghost{background:#fff;border:1px solid #cfd9df;color:#14212B}
+.meta{background:#fff;border:1px solid #e3e9ed;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.meta .h{font-weight:600}.meta .d{color:#56656F;font-size:14px}
+.view{display:flex;gap:6px;margin-left:auto}
+.view button{border:1px solid #cfd9df;background:#fff;border-radius:8px;padding:6px 10px;font:600 13px Inter,sans-serif;cursor:pointer}
+.view button.on{background:#14212B;color:#fff;border-color:#14212B}
+.frame{background:#fff;border:1px solid #e3e9ed;border-radius:12px;overflow:hidden;position:relative;margin:0 auto}
+.frame iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0;background:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14212B;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;display:none;max-width:92vw;text-align:center}
+.empty{color:#56656F;padding:30px 0}
+</style></head><body>
+<div class="wrap">
+  <h1><b>LEVEL UP</b> <i>PAGE HISTORY</i></h1>
+  <p class="sub">Every page keeps one saved copy for each day it changed. Pick one to preview it or bring it back.</p>
+  <div class="pages" id="pages"></div>
+  <div class="bar">
+    <select id="ver" aria-label="Version"></select>
+    <div class="view"><button data-w="1280" class="on">Desktop</button><button data-w="390">Phone</button></div>
+  </div>
+  <div class="meta" id="meta"></div>
+  <div class="bar" id="acts"></div>
+  <div class="frame" id="frame"><iframe id="pv" title="Page preview" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("en-CA",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+let DATA=null, page=null, W=1280;
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",4000);}
+function versions(){const live=DATA.pages.find(p=>p[0]===page)[1];
+  return [{now:true,file:live,headline:"What's on the site right now",down:"",from:""}].concat(DATA.versions.filter(v=>v.name===page));}
+function renderPages(){ $("#pages").innerHTML=DATA.pages.map(([n])=>`<button class="${n===page?"on":""}" data-p="${n}">${n}</button>`).join(""); }
+function renderVers(){ const vs=versions();
+  $("#ver").innerHTML=vs.map((v,i)=>`<option value="${i}">${v.now?"● Live now":"Taken down "+fmt(v.down)}${v.now?"":" · "+(v.headline||"").slice(0,70)}</option>`).join("");
+  show(0); }
+function show(i){ const v=versions()[i];
+  $("#meta").innerHTML=v.now?`<div class="h">Live now</div><div class="d">The current version of ${page}.</div>`
+    :`<div class="h">${esc(v.headline||page)}</div><div class="d">Live ${fmt(v.from)} to ${fmt(v.down)} · Last change before it came down: ${esc(v.change||"")}</div>`;
+  $("#acts").innerHTML=`<a class="btn ghost" href="${v.file}" target="_blank" rel="noopener">Open full size ↗</a>`+
+    (v.now?"":`<button class="btn main" id="restore">Restore this version</button>`);
+  if(!v.now) $("#restore").onclick=()=>{ const t=`Restore the ${page} page to the version taken down ${fmt(v.down)} (levelupfest.com${v.file}, commit ${v.commit}).`;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied. Paste it to Claude and it goes back live."),()=>prompt("Copy this and send it to Claude:",t)); };
+  $("#pv").src=v.file+(v.now?"?history-preview":""); size(); }
+function size(){ const f=$("#frame"), box=Math.min(f.parentElement.clientWidth, W===390?390:1100), s=box/W, h=W===390?760:Math.round(W*0.62);
+  f.style.width=box+"px"; f.style.height=Math.round(h*s)+"px"; const fr=$("#pv"); fr.style.width=W+"px"; fr.style.height=h+"px"; fr.style.transform=`scale(${s})`; }
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+$("#pages").onclick=e=>{const b=e.target.closest("button");if(!b)return;page=b.dataset.p;renderPages();renderVers();};
+$("#ver").onchange=e=>show(+e.target.value);
+document.querySelector(".view").onclick=e=>{const b=e.target.closest("button");if(!b)return;W=+b.dataset.w;
+  document.querySelectorAll(".view button").forEach(x=>x.classList.toggle("on",x===b));size();};
+addEventListener("resize",size);
+fetch("/history/index.json?"+Date.now()).then(r=>r.json()).then(d=>{DATA=d;
+  if(!d.pages.length){$("#meta").innerHTML='<div class="empty">No saved versions yet.</div>';return;}
+  const want=new URLSearchParams(location.search).get("page");
+  page=(d.pages.find(p=>p[0]===want)||d.pages.find(p=>p[0]==="Level Up Club")||d.pages[0])[0];
+  renderPages();renderVers();});
+</script>
+</body></html>
