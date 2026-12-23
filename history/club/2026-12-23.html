@@ -176,6 +176,7 @@ body.live .pnote,body.live .proto{display:none}
 .kd-x{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
 #mail-link{position:fixed;z-index:300;display:flex;flex-direction:column;gap:2px;background:#14212B;color:#C9D2D8;border-radius:10px;padding:8px 12px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:320px}#mail-link a{color:#E3F25C;font-weight:700;font-size:14px;text-decoration:none}
 .ev-ticket{display:inline-block;margin:6px 0 2px;font-weight:700;color:var(--blue,#1d4e89)}.lnm-ticket{margin:12px 0 0}.lnm-about{padding:24px 36px 8px;border-top:1px solid var(--line)}.lnm-about h3{margin:0 0 6px}.lnm-about .ev-more>summary{display:none}@media(max-width:820px){.lnm-about{padding:20px 20px 4px}}.lnm-ticket .ev-ticket{color:#E3F25C}
+.kd-card{margin:0;padding:12px 14px;border-left:3px solid #C8CF5A;background:var(--sunk,#F3F5F7);border-radius:10px}.kd-card blockquote{margin:0;white-space:pre-line}.kd-card figcaption{margin-top:6px;font-size:13px;color:#55636D}
 .pf-saved{margin-left:auto;font-size:12px;font-weight:600;color:#2E7D32;white-space:nowrap}.pf-saved.bad{color:#B5462E}
 .kd-combo{position:relative}.kd-combo input{width:100%}
 .kd-why{display:flex;flex-direction:column;gap:4px}.kd-why>span{font-weight:700;font-size:14px}
@@ -1865,6 +1866,68 @@ function mbInfo(x){ const p=mbProfile(x), pr=profilePct(p), bk=mbBookings(x), t=
   return {p,pr,bk,up,past,name:p.full||p.email||"(no name)",id:mbGet(x,MB_P.id)}; }
 function mbAv(name,photo){ const ini=esc(((name||"?").trim()[0]||"?").toUpperCase());
   return `<div class="avatar mba-av">${photo?`<img src="${esc(photo)}" alt="" onerror="this.parentNode.textContent='${ini}'">`:ini}</div>`; }
+/* ---------- Kudos received: the admin delivers Q1 kudos from each giver's row into the recipient's "Kudos received" cell (JSON).
+   Members see them on their own profile only. Nothing is shown to anyone else. ---------- */
+const KD_RCV="Kudos received";
+function kdFold(x){ return String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim(); }
+function kdParse(cell){ const s=String(cell||"").replace(/^'/,"").trim(), m=s.match(/^\[(\S+)\s+([^\]]*)\]\s*([\s\S]*)$/); if(!m) return null;
+  return {lunch:m[1],date:m[2].trim(),items:m[3].split(" | ").map(t=>{ t=t.trim(); let anon=false,pub=false;
+    if(/ \(anonymous\)$/.test(t)){ anon=true; t=t.replace(/ \(anonymous\)$/,""); } else if(/ \(OK to link publicly\)$/.test(t)){ pub=true; t=t.replace(/ \(OK to link publicly\)$/,""); }
+    const k=t.indexOf(": "); return k>0?{name:t.slice(0,k).trim(),why:t.slice(k+2).trim(),anon,pub}:{name:t,why:"",anon,pub}; }).filter(x=>x.name)}; }
+function kdReceived(p){ try{ const a=JSON.parse(String((p&&p.extra||{})[KD_RCV]||"").replace(/^'/,"")||"[]"); return Array.isArray(a)?a.filter(x=>x&&x.from!=null):[]; }catch(e){ return []; } }
+function kdProfileHTML(){ const list=kdReceived(ME); if(!list.length) return "";
+  return `<section class="panel stack kd-rcv" style="gap:12px" data-noedit><div class="spread"><h2 style="margin:0">Kudos from your peers</h2><span class="pill olive">${list.length} 🙌</span></div>
+    <p class="small muted" style="margin:0">How people said you showed up. Only you see these.</p>
+    ${list.map(x=>`<figure class="kd-card"><blockquote>${x.why?esc(x.why):"Gave the most at the table."}</blockquote><figcaption>${x.anon?"From someone at the table":"From "+esc(x.from)}${x.date?` · ${esc(x.date)}`:""}</figcaption></figure>`).join("")}</section>`; }
+
+/* ---------- Admin To-do: what needs Paul, worked out from the Sheet each time the admin page opens. The nav shows a count. ---------- */
+const TODO={loaded:false,busy:"",items:[],msg:"",told:false};
+const TODO_KEY="lulz-todo-done";
+function todoDone(){ try{ return JSON.parse(localStorage.getItem(TODO_KEY)||"[]"); }catch(e){ return []; } }
+function todoMark(k){ const d=todoDone(); if(!d.includes(k)) d.push(k); try{ localStorage.setItem(TODO_KEY,JSON.stringify(d.slice(-800))); }catch(e){} }
+function todoBuild(){
+  const items=[], done=todoDone(), rows=MBA.rows||[], isMe=x=>/davidescu/i.test(mbGet(x,MB_P.full));
+  const byName=n=>{ const f=kdFold(n), w=f.split(" "); return rows.find(y=>kdFold(mbGet(y,MB_P.full))===f)||rows.find(y=>{ const z=kdFold(mbGet(y,MB_P.full)).split(" "); return z.length>1&&z[0]===w[0]&&z[z.length-1]===w[w.length-1]; }); };
+  const deliver={};
+  rows.forEach(g=>{ const P=kdParse(mbGet(g,"Kudos: Gave most")); if(!P) return; const giver=mbGet(g,MB_P.full)||mbGet(g,MB_P.email), gid=mbGet(g,MB_P.id)||mbGet(g,MB_P.email);
+    P.items.forEach(it=>{ const r=byName(it.name), key=P.lunch+"|"+gid+"|"+kdFold(it.name);
+      if(r&&kdReceived({extra:{[KD_RCV]:mbGet(r,KD_RCV)}}).some(x=>x.k===key)) return;
+      const rk=r?"r"+r.row:"n"+kdFold(it.name); (deliver[rk]=deliver[rk]||{r,name:r?mbGet(r,MB_P.full):it.name,list:[]}).list.push({k:key,from:giver,why:it.why,anon:it.anon,pub:it.pub,lunch:P.lunch,date:P.date}); }); });
+  Object.values(deliver).forEach(d=>items.push({k:"kd:"+d.list.map(x=>x.k).join(","),type:"kudos",d}));
+  rows.forEach(g=>{ if(isMe(g)) return; const giver=mbGet(g,MB_P.full)||mbGet(g,MB_P.email);
+    const P=kdParse(mbGet(g,"Kudos: Want to know")); if(P&&P.items.length) items.push({k:"meet:"+P.lunch+":"+kdFold(giver),type:"meet",giver,P});
+    const c=String(mbGet(g,"Kudos: Confidential")||"").trim(), m=c.match(/^\[(\S+)\s+([^\]]*)\]\s*([\s\S]*)$/); if(m&&m[3].trim()) items.push({k:"conf:"+m[1]+":"+kdFold(giver),type:"conf",giver,date:m[2],text:m[3].trim()}); });
+  const since=Date.now()-14*864e5, dt=v=>{ const t=Date.parse(String(v||"").replace(/^'/,"")); return isNaN(t)?0:t; };
+  rows.forEach(x=>{ const t=dt(mbGet(x,"Profile created")); if(t>since&&!isMe(x)&&mbGet(x,MB_P.full)) items.push({k:"new:"+(mbGet(x,MB_P.id)||mbGet(x,MB_P.email)),type:"new",x,t}); });
+  (MBA.book||[]).forEach(b=>{ const t=dt(mbB(b,"Booked at")); if(t>since&&/^booked$/i.test(mbB(b,"Status")||"Booked")&&!/davidescu/i.test(mbB(b,"Name"))) items.push({k:"book:"+mbB(b,"Booking ID"),type:"book",b,t}); });
+  const order={kudos:0,conf:1,meet:2,new:3,book:4};
+  TODO.items=items.filter(i=>!done.includes(i.k)).sort((a,b)=>order[a.type]-order[b.type]||(b.t||0)-(a.t||0));
+  const n=TODO.items.length, nav=(NAV.admin||[]).find(x=>x[0]==="todo-admin"); if(nav) nav[2]=n?String(n):"";
+  const a=document.querySelector('#rail a[href="#todo-admin"]'); if(a){ let ct=a.querySelector(".ct"); if(n){ if(!ct){ ct=document.createElement("span"); ct.className="ct"; a.appendChild(ct); } ct.textContent=n; } else if(ct) ct.remove(); }
+  if(n&&!TODO.told&&location.hash!=="#todo-admin"){ TODO.told=true; toast(`You have ${n} new to-do${n===1?"":"s"}. See To-do.`); }
+}
+async function todoLoad(){ if(TODO.busy) return; TODO.busy="load"; if(location.hash==="#todo-admin") render();
+  await mbaLoad(); TODO.busy=""; TODO.loaded=true; todoBuild(); if(location.hash==="#todo-admin") render(); }
+async function todoDeliver(list){
+  TODO.busy="deliver"; TODO.msg=""; render(); let n=0; const miss=[];
+  try{ const m=await evaMcp(), c=MBA.head.indexOf(KD_RCV); if(c<0) throw new Error('The Profiles tab needs a "'+KD_RCV+'" column.');
+    for(const d of list){ if(!d.r){ miss.push(d.name); continue; }
+      const cur=kdReceived({extra:{[KD_RCV]:mbGet(d.r,KD_RCV)}}), all=cur.concat(d.list.filter(x=>!cur.some(y=>y.k===x.k))), v=JSON.stringify(all);
+      toast("Delivering to "+d.name.split(" ")[0]+"…");
+      await m.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`Profiles!${colA1(c)}${d.r.row}`,values:[[v]]}); d.r.r[c]=v; n++; }
+    TODO.msg=`Delivered to ${n} profile${n===1?"":"s"}. They'll see it on their profile.`+(miss.length?` No profile found for ${miss.join(", ")}.`:"");
+  }catch(e){ TODO.msg="Stopped after "+n+": "+(e.message||e); }
+  TODO.busy=""; todoBuild(); render(); toast(TODO.msg); }
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("[data-tododone],[data-todokd],[data-todokdall],[data-todoreload],[data-todoopen]"); if(!t) return;
+  if(t.dataset.todoopen){ MBA.open=+t.dataset.todoopen; return; }
+  e.preventDefault();
+  if(t.dataset.tododone){ todoMark(t.dataset.tododone); todoBuild(); render(); return; }
+  if(t.dataset.todoreload){ TODO.msg=""; todoLoad(); return; }
+  if(t.dataset.todokdall){ todoDeliver(TODO.items.filter(i=>i.type==="kudos"&&i.d.r).map(i=>i.d)); return; }
+  if(t.dataset.todokd){ const i=TODO.items[+t.dataset.todokd]; if(i&&i.type==="kudos") todoDeliver([i.d]); }
+});
+if(!LIVE.on&&window.SEAT_REAL) setTimeout(()=>{ if(window.claude&&typeof window.claude.use==="function") todoLoad(); },1500);
 function mbDetail(o){
   const x=o.x, recs=mbRecs(x), st=mbStage(o.pr.pct);
   const long=h=>/Leveling|Most excited|remembered|Innate|Slashapreneur|Looking for|Suggested|Hidden/.test(h);
@@ -2132,7 +2195,7 @@ function memberHome(main){
     ${main?"":`<span class="eyebrow">Level Up Lunch · Last Friday of the month</span>`}
     <h1>Welcome back${first?", "+esc(first):""}.</h1>
     <p>${main?(mine.length?"Your upcoming Level Up experiences are below.":"Pick your next Level Up experience below."):mine.length?"Your upcoming Level Up lunches are below.":"Pick your next Level Up lunch below."}</p>
-    <div class="mh-chips"><span class="mh-chip lime">${mine.length} ${mine.length===1?"spot":"spots"} booked</span><a class="mh-chip" href="#profile-edit" title="Open your profile">Profile ${pr.pct}% &rarr;</a>${ME.saved&&!(ME.extra||{})[SV_DONE]?`<a class="mh-chip sv-chip" href="#survey">Take the Likehearted survey &rarr;</a>`:""}</div>
+    <div class="mh-chips"><span class="mh-chip lime">${mine.length} ${mine.length===1?"spot":"spots"} booked</span><a class="mh-chip" href="#profile-edit" title="Open your profile">Profile ${pr.pct}% &rarr;</a>${kdReceived(ME).length?`<a class="mh-chip lime" href="#profile">🙌 ${kdReceived(ME).length} kudos &rarr;</a>`:""}${ME.saved&&!(ME.extra||{})[SV_DONE]?`<a class="mh-chip sv-chip" href="#survey">Take the Likehearted survey &rarr;</a>`:""}</div>
   </div>
   <div class="mh-body">
     ${next?`<div class="mh-next">
@@ -2406,6 +2469,7 @@ V.profile = () => {
     ${pfSugs(ME).length?`<p class="small" style="margin:0;color:#1F6F66"><b>${pfSugs(ME).length} suggestion${pfSugs(ME).length>1?"s":""} from your last lunch</b> are waiting. <a href="#profile-edit">Review them</a></p>`:""}
   </section>
 
+  ${kdProfileHTML()}
   <section class="panel stack evtl" data-noedit>${profTimeline()}
   </section>`;
 };
@@ -2817,7 +2881,7 @@ V.kudos = () => {
   const head=`<section class="panel stack kd-head" style="gap:12px">
     <span class="eyebrow">Peer Kudos · ${esc(d.date||"")}</span>
     <h1 style="margin:0">Give Peer Kudos</h1>
-    <p style="margin:0">Take 2 min to give kudos to how your peers showed up as a net giver - that's what this community is all about.</p>
+    <p style="margin:0">Take 2 min to give kudos to how your peers showed up authentically and in service - that's what this community is all about.</p>
     <p class="small muted" style="margin:0">You can give either by giving awesome feedback (sometimes with kind candour), inspiring great talks, sharing a resource or introduction, or simply a gesture or energy to them that you really appreciated.</p>
     <div class="kd-event"><b>${esc(d.title||"")}</b><span>${esc([d.date,d.time,d.place].filter(Boolean).join(" · "))}</span></div>
     <div class="stack" style="gap:6px"><span class="small"><b>Who showed up</b> <span class="muted">· tap a face to see their profile</span></span><div class="kd-whos">${who}</div></div></section>`;
