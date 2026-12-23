@@ -1954,12 +1954,19 @@ function kdParse(cell){ const s=String(cell||"").replace(/^'/,"").trim(), m=s.ma
   return {lunch:m[1],date:m[2].trim(),items:m[3].split(" | ").map(t=>{ t=t.trim(); let anon=false,pub=false;
     if(/ \(anonymous\)$/.test(t)){ anon=true; t=t.replace(/ \(anonymous\)$/,""); } else if(/ \(OK to link publicly\)$/.test(t)){ pub=true; t=t.replace(/ \(OK to link publicly\)$/,""); }
     const k=t.indexOf(": "); return k>0?{name:t.slice(0,k).trim(),why:t.slice(k+2).trim(),anon,pub}:{name:t,why:"",anon,pub}; }).filter(x=>x.name)}; }
-function kdReceived(p){ try{ const a=JSON.parse(String((p&&p.extra||{})[KD_RCV]||"").replace(/^'/,"")||"[]"); return Array.isArray(a)?a.filter(x=>x&&x.from!=null):[]; }catch(e){ return []; } }
+function kdReceived(p){ let a=[]; try{ a=JSON.parse(String((p&&p.extra||{})[KD_RCV]||"").replace(/^'/,"")||"[]"); if(!Array.isArray(a)) a=[]; }catch(e){ a=[]; }
+  const live=Array.isArray(p&&p.kudosIn)?p.kudosIn:(!LIVE.on&&p&&p.full?kdFromRows(p.full):[]), out=a.filter(x=>x&&x.from!=null);
+  live.forEach(x=>{ if(x&&x.from!=null&&!out.some(y=>y.k===x.k)) out.push(x); }); return out; }
 function kdProfileHTML(){ const list=kdReceived(ME); if(!list.length) return "";
   return `<section class="panel stack kd-rcv" style="gap:12px" data-noedit><div class="spread"><h2 style="margin:0">Kudos from your peers</h2><span class="pill olive">${list.length} 🙌</span></div>
     <p class="small muted" style="margin:0">How people said you showed up. Only you see these.</p>
     ${list.map(x=>`<figure class="kd-card"><blockquote>${x.why?esc(x.why):"Gave the most at the table."}</blockquote><figcaption>${x.anon?"From someone at the table":"From "+esc(x.from)}${x.date?` · ${esc(x.date)}`:""}</figcaption></figure>`).join("")}</section>`; }
 
+function kdFromRows(full){ let rows=[]; try{ rows=MBA.rows||[]; }catch(e){} const me=kdFold(full), mw=me.split(" "), out=[]; if(!me) return out;
+  const same=n=>{ const f=kdFold(n), w=f.split(" "); return f===me||(w.length>1&&mw.length>1&&w[0]===mw[0]&&w[w.length-1]===mw[mw.length-1]); };
+  rows.forEach(g=>{ const P=kdParse(mbGet(g,"Kudos: Gave most")); if(!P||kdFold(mbGet(g,MB_P.full))===me) return; const gid=mbGet(g,MB_P.id)||mbGet(g,MB_P.email);
+    P.items.forEach(it=>{ if(same(it.name)) out.push({k:P.lunch+"|"+gid+"|"+kdFold(it.name),from:it.anon?"":mbGet(g,MB_P.full),why:it.why,anon:it.anon,pub:it.pub,lunch:P.lunch,date:P.date}); }); });
+  return out; }
 /* ---------- Admin To-do: what needs Paul, worked out from the Sheet each time the admin page opens. The nav shows a count. ---------- */
 const TODO={loaded:false,busy:"",items:[],msg:"",told:false};
 const TODO_KEY="lulz-todo-done";
