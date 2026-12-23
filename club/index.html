@@ -174,6 +174,7 @@ body.live .pnote,body.live .proto{display:none}
 .kd-who .avatar,.kd-pick .avatar,.kd-list .avatar{overflow:hidden}.kd-who .avatar img,.kd-pick .avatar img,.kd-list .avatar img{position:absolute;inset:0;width:100%;height:100%}
 .kd-pick{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card,#fff)}
 .kd-x{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+.pf-saved{margin-left:auto;font-size:12px;font-weight:600;color:#2E7D32;white-space:nowrap}.pf-saved.bad{color:#B5462E}
 .kd-combo{position:relative}.kd-combo input{width:100%}
 .kd-why{display:flex;flex-direction:column;gap:4px}.kd-why>span{font-weight:700;font-size:14px}
 .kd-why textarea::placeholder,.kd-why-sm::placeholder{color:#9AA5AD}
@@ -2644,7 +2645,17 @@ V["profile-edit"] = () => {
     <p class="small muted pnote">Prototype: your profile is saved in this browser only.</p><p class="small muted lnote">Only people seated beside you at a lunch get your short bio. We never share your email or cell.</p>
   </form>`;
 };
-function pfSave(){
+/* Autosave: once a profile exists, leaving a field (or Add / Not now / Hide) saves quietly and shows "Saved" beside that field. */
+let PF_BUSY=false, PF_AGAIN=null;
+function pfMark(el,txt,bad){ if(!el||!el.isConnected) return;
+  const lab=[...document.querySelectorAll("#pf-form .pf-lab")].filter(l=>l.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING).pop();
+  document.querySelectorAll(".pf-saved").forEach(x=>{ if(x.parentNode!==lab) x.remove(); });
+  let m=lab&&lab.querySelector(".pf-saved"); if(!lab) return;
+  if(!m){ m=document.createElement("span"); m.className="pf-saved"; lab.appendChild(m); }
+  m.textContent=txt; m.classList.toggle("bad",!!bad); }
+function pfAuto(el){ if(!ME.saved||!document.getElementById("pf-form")) return; if(PF_BUSY){ PF_AGAIN=el; return; } pfSave(el); }
+function pfSave(quiet){
+  if(quiet) pfMark(quiet,"Saving…");
   const v=id=>(document.getElementById(id)||{}).value||"";
   const first=v("pf-first").trim(), last=v("pf-last").trim(), full=(first+" "+last).trim(), wasQuick=!ME.saved, pfErr=m=>{ const er=document.getElementById("pf-err"); er.textContent=m; er.hidden=false; er.scrollIntoView({block:"center"}); };
   document.querySelectorAll(".pf .bad").forEach(x=>x.classList.remove("bad"));
@@ -2654,10 +2665,11 @@ function pfSave(){
   const email=v("pf-email").trim(), mobile=v("pf-mobile").trim(), actsN=document.querySelectorAll('.pfchips input:checked').length;
   const need=[["pf-first",first,"your first name"],["pf-last",last,"your last name"],["pf-email",/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),"an email"],["pf-mobile",mobile.replace(/\D/g,"").length>=10,"your cell #"],["pf-dob",!dob||dobOk,"a valid birthday, or leave it blank"],
     ["pf-colink",!site||/^https:\/\/[^\s.]+\.\S+$/.test(site),"a full website address, or leave it blank"]].filter(x=>!x[1]);
+  if(quiet&&(need.length||soBad)){ pfMark(quiet,"Not saved: "+(need.length?"add "+need[0][2]:"check your "+soBad[1]+" link"),true); return; }
   if(need.length){ need.forEach(x=>{ const el=document.getElementById(x[0]); if(el){ el.classList.add("bad"); const m=el.closest("#pf-more"); if(m) m.hidden=false; } });
     const names=need.map(x=>x[2]); return pfErr("Please add "+(names.length>1?names.slice(0,-1).join(", ")+" and "+names.slice(-1):names[0])+"."); }
   if(soBad){ soBad[0].classList.add("bad"); soBad[0].closest("details").open=true; return pfErr("Check your "+soBad[1]+" link."); }
-  const after=()=>{ if(wasQuick){ PF_JUST=true; if(location.hash!=="#profile-edit") location.hash="profile-edit"; else render(); window.scrollTo(0,0); toast("Profile saved."); return; } if(lunchPick()){ location.hash=pickPage(); toast("Profile saved. Now confirm your spot."); } else { location.hash="profile"; toast("Profile saved. This is what members see."); } };
+  const after=()=>{ if(quiet){ pfMark(quiet,"✓ Saved"); return; } if(wasQuick){ PF_JUST=true; if(location.hash!=="#profile-edit") location.hash="profile-edit"; else render(); window.scrollTo(0,0); toast("Profile saved."); return; } if(lunchPick()){ location.hash=pickPage(); toast("Profile saved. Now confirm your spot."); } else { location.hash="profile"; toast("Profile saved. This is what members see."); } };
   const acts=[...document.querySelectorAll('.pfchips input:checked')].map(i=>i.value);
   const slash=[...document.querySelectorAll('#pf-slash .pfrow')].map(r=>({name:r.querySelector('.pf-sn').value.trim(),url:r.querySelector('.pf-su').value.trim()})).filter(x=>x.name);
   Object.assign(ME,{full,name:full.split(/\s+/)[0],squad:ME.squad||"",levelup:v("pf-levelup").trim(),acts,dbaRole:v("pf-role").trim(),
@@ -2666,10 +2678,11 @@ function pfSave(){
   const px={[PX_LOOK]:v("pf-looking").split("\n").map(x=>x.trim()).filter(Boolean).join("\n"),[PX_HIDE]:pfHideVal(PFX.hide),[PX_SUG]:left.length?JSON.stringify(left):""};
   ME.extra=Object.assign({},ME.extra,px);
   if(LIVE.on){
-    const btn=document.querySelector(wasQuick?'.pf-quickbtns button[type="submit"]':'#pf-form .pf-moreonly button[type="submit"]'), f=ME; if(btn){ btn.disabled=true; btn.textContent="Saving..."; }
+    const btn=quiet?null:document.querySelector(wasQuick?'.pf-quickbtns button[type="submit"]':'#pf-form .pf-moreonly button[type="submit"]'), f=ME; if(quiet) PF_BUSY=true; if(btn){ btn.disabled=true; btn.textContent="Saving..."; }
     clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,dob:f.dob,socials:f.socials,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate,extra:px},photo:pendingPhoto||""})
       .then(j=>{ Object.assign(ME,j.profile,{saved:true}); if(!ME.email) ME.email=f.email; if(!ME.mobile) ME.mobile=f.mobile; ME.name=ME.full.split(/\s+/)[0]; after(); })
-      .catch(e=>{ ME.saved=!wasQuick; if(btn){ btn.disabled=false; btn.textContent=wasQuick?"Save now":"Save my profile"; } const er=document.getElementById("pf-err"); if(er){ er.textContent=e.message; er.hidden=false; } });
+      .catch(e=>{ if(quiet){ pfMark(quiet,"Couldn't save. Try again",true); return; } ME.saved=!wasQuick; if(btn){ btn.disabled=false; btn.textContent=wasQuick?"Save now":"Save my profile"; } const er=document.getElementById("pf-err"); if(er){ er.textContent=e.message; er.hidden=false; } })
+      .finally(()=>{ if(!quiet) return; PF_BUSY=false; if(PF_AGAIN){ const n=PF_AGAIN; PF_AGAIN=null; pfSave(n); } });
     return;
   }
   if(pendingPhoto) ME.photo=pendingPhoto;
@@ -2677,6 +2690,7 @@ function pfSave(){
   after();
 }
 document.addEventListener("submit",e=>{ if(e.target.id==="pf-form"){ e.preventDefault(); pfSave(); } });
+document.addEventListener("change",e=>{ const t=e.target; if(!t.closest||!t.closest("#pf-form")||t.type==="file"||document.body.classList.contains("editing")) return; pfAuto(t); });
 function pfDraft(){ // the profile as it stands in the form, for the preview
   const v=id=>((document.getElementById(id)||{}).value||"").trim(), so={};
   SOCIALS.forEach(s=>{ const el=document.getElementById("pf-so-"+s[0]); const u=socialUrl(s[2],el&&el.value); if(u&&/^https:\/\//.test(u)) so[s[0]]=u; });
@@ -2692,6 +2706,7 @@ document.addEventListener("click",e=>{
   if(vb){ e.preventDefault(); const k=vb.dataset.pfvis, want=vb.dataset.pfset==="hide"; if(want===PFX.hide.has(k)) return;
     want?PFX.hide.add(k):PFX.hide.delete(k); const off=want, grp=vb.closest(".pf-vis");
     grp.querySelectorAll("button").forEach(b=>{ const on=(b.dataset.pfset==="hide")===off; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false"); });
+    if(ME.saved){ pfAuto(grp); toast(off?PF_LABEL[k]+" is now hidden from other members.":PF_LABEL[k]+" will show on your profile."); return; }
     toast(off?PF_LABEL[k]+" is now hidden from other members. Save to keep it.":PF_LABEL[k]+" will show on your profile. Save to keep it."); return; }
   const add=e.target.closest("[data-sugadd]"), no=e.target.closest("[data-sugno]");
   if(add||no){ const i=+(add||no).dataset[add?"sugadd":"sugno"], x=PFX.sugs[i]; if(!x) return; x.done=true;
@@ -2702,7 +2717,8 @@ document.addEventListener("click",e=>{
         el.value=!cur?x.t:x.f==="looking"?cur+"\n"+x.t:cur+(/[.!?]$/.test(cur)?" ":". ")+x.t;
         const d=el.closest("details"); if(d) d.open=true; el.focus(); } }
       if(el){ el.classList.add("pf-flash"); setTimeout(()=>el.classList.remove("pf-flash"),1200); }
-      toast("Added. Edit it if you like, then save your profile."); }
+      toast(ME.saved?"Added and saved. Edit it if you like; it saves when you click away.":"Added. Edit it if you like, then save your profile."); }
+    if(ME.saved) pfAuto(document.getElementById("pf-"+x.f)||document.querySelector(".pfchips")||document.getElementById("pf-form"));
     const top=document.getElementById("pf-sugtop"); if(top&&!pfSugLeft()) top.innerHTML="<b>All suggestions reviewed.</b> <span class=\"small\">Save your profile to keep your changes.</span>";
     return; }
   if(e.target.closest("[data-pfpreview]")){ const d=document.createElement("div"); d.className="seat-pop"; d.id="pf-prev";
