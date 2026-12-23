@@ -177,6 +177,8 @@ body.live .pnote,body.live .proto{display:none}
 .kd-combo{position:relative}.kd-combo input{width:100%}
 .kd-why{display:flex;flex-direction:column;gap:4px}.kd-why>span{font-weight:700;font-size:14px}
 .kd-why textarea::placeholder,.kd-why-sm::placeholder{color:#9AA5AD}
+.kd-priv{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:var(--muted)}
+.kd-pub{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--muted);cursor:pointer}.kd-pub input{width:15px;height:15px;margin:1px 0 0;flex:none;accent-color:var(--blue)}
 .kd-pick .kd-why-sm{width:100%;font-size:16px;padding:7px 12px;border:1px solid var(--line);border-radius:10px}
 .kd-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:4px;max-height:300px;overflow:auto}
 .kd-list button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px;cursor:pointer;color:inherit;font:inherit}
@@ -2706,12 +2708,16 @@ function kudosOpen(id){
 function kdMe(n){ const a=String(n||"").trim().toLowerCase(), b=String(ME.full||"").trim().toLowerCase(); return !!a&&!!b&&(a===b||a.split(/\s+/)[0]+" "+a.split(/\s+/).pop()===b.split(/\s+/)[0]+" "+b.split(/\s+/).pop()); }
 function kdPeople(){ return ((KD.data&&KD.data.people)||[]).filter(p=>!kdMe(p.name)); }
 function kdAva(p,cls){ const f=String(p.name||"?")[0]; return `<span class="avatar ${cls||""}">${/^https:\/\//.test(p.photo||"")?`<img src="${esc(p.photo)}" alt="">`:esc(f)}</span>`; }
+/* Q1 privacy: named by default, one tap to go anonymous; opt-in to link publicly if the person shows the kudos */
+function kdPriv(x,i,f){ f=esc(f);
+  return `<div class="kd-priv"><span>${x.anon?`🕶️ Anonymous. ${f} won't see your name.`:`👋 ${f} will know these kind words are from you.`}</span><button type="button" class="kd-x" data-kdanon="${i}">${x.anon?"Show my name":"Make anonymous"}</button></div>`+
+    (x.anon?"":`<label class="kd-pub"><input type="checkbox" data-kdpub="${i}" ${x.pub?"checked":""}><span>* ${f} may share this publicly. OK to link it to your profile?</span></label>`); }
 function kdPicker(k,label,withWhy){
   const picked=KD[k], q=KD.q[k].trim().toLowerCase(), left=kdPeople().filter(p=>!picked.some(x=>x.name===p.name));
   const hits=left.filter(p=>!q||p.name.toLowerCase().split(/\s+/).some(w=>w.startsWith(q))||p.name.toLowerCase().includes(q));
   const chosen=picked.map((x,i)=>{ const p=kdPeople().find(y=>y.name===x.name)||x;
     return `<div class="kd-pick">${kdAva(p)}<div class="stack" style="gap:6px;flex:1;min-width:0"><div class="spread" style="gap:8px"><b>${esc(p.name)}</b><button type="button" class="kd-x" data-kdrm="${k}:${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>
-      ${withWhy?`<label class="kd-why"><span>Why?</span><textarea rows="2" maxlength="300" placeholder="I think ${esc(String(p.name).split(/\s+/)[0])} showed up amazingly at this lunch because..." data-kdwhy="${k}:${i}">${esc(x.why||"")}</textarea></label>`
+      ${withWhy?`<label class="kd-why"><span>Why?</span><textarea rows="2" maxlength="300" placeholder="I think ${esc(String(p.name).split(/\s+/)[0])} showed up amazingly at this lunch because..." data-kdwhy="${k}:${i}">${esc(x.why||"")}</textarea></label>${kdPriv(x,i,String(p.name).split(/\s+/)[0])}`
         :`<input type="text" class="kd-why-sm" maxlength="200" placeholder="Feel free to add why (optional)" aria-label="Why, optional" data-kdwhy="${k}:${i}" value="${esc(x.why||"")}">`}</div></div>`; }).join("");
   const open=KD.open===k;
   return `<div class="stack" style="gap:8px">${chosen}
@@ -2746,7 +2752,7 @@ function kdSave(){
   const d=KD.data; if(!d) return;
   if(!KD.gave.length&&!KD.meet.length&&!KD.conf.trim()){ toast("Pick at least one person first."); return; }
   const tag="["+d.lunch+" "+String(d.date||"").replace(/^\w+\s+/,"").replace(/,\s*\d{4}$/,"")+"] ";
-  const px={}; px[KD_COL.gave]=KD.gave.length?tag+KD.gave.map(x=>x.name+(x.why&&x.why.trim()?": "+x.why.trim():"")).join(" | "):"";
+  const px={}; px[KD_COL.gave]=KD.gave.length?tag+KD.gave.map(x=>x.name+(x.why&&x.why.trim()?": "+x.why.trim():"")+(x.anon?" (anonymous)":x.pub?" (OK to link publicly)":"")).join(" | "):"";
   px[KD_COL.meet]=KD.meet.length?tag+KD.meet.map(x=>x.name+(x.why&&x.why.trim()?": "+x.why.trim():"")).join(" | "):""; px[KD_COL.conf]=KD.conf.trim()?tag+KD.conf.trim():"";
   ME.extra=Object.assign({},ME.extra,px);
   if(!LIVE.on){ KD.done=true; render(); toast("Preview only. Nothing was saved."); return; }
@@ -2760,10 +2766,12 @@ document.addEventListener("input",e=>{ const t=e.target;
   if(t.dataset&&t.dataset.kdwhy!=null){ const [wk,wi]=String(t.dataset.kdwhy).split(":"); const x=(KD[wk]||[])[+wi]; if(x) x.why=t.value; return; }
   if(t.dataset&&t.dataset.kdconf){ KD.conf=t.value; }
 });
+document.addEventListener("change",e=>{ const t=e.target; if(t.dataset&&t.dataset.kdpub!=null){ const x=KD.gave[+t.dataset.kdpub]; if(x) x.pub=t.checked; } });
 document.addEventListener("focusin",e=>{ const t=e.target; if(t.dataset&&t.dataset.kdq&&KD.open!==t.dataset.kdq){ KD.open=t.dataset.kdq; const k=t.dataset.kdq; render(); const n=document.querySelector(`[data-kdq="${k}"]`); if(n) n.focus(); } });
 document.addEventListener("mousedown",e=>{ if(KD.open&&!e.target.closest(".kd-combo")){ KD.open=""; if(/^#kudos\//.test(location.hash)) render(); } });
 document.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
   if(b.dataset.kdadd){ const k=b.dataset.kdadd; KD[k].push({name:b.dataset.name,why:""}); KD.q[k]=""; KD.open=""; render(); if(k==="gave"){ const w=document.querySelectorAll('[data-kdwhy^="gave:"]'); if(w.length) w[w.length-1].focus(); } return; }
+  if(b.dataset.kdanon!=null){ const x=KD.gave[+b.dataset.kdanon]; if(x){ x.anon=!x.anon; render(); } return; }
   if(b.dataset.kdrm){ const [k,i]=b.dataset.kdrm.split(":"); KD[k].splice(+i,1); render(); return; }
   if(b.dataset.kdsend){ kdSave(); return; }
   if(b.dataset.kdsignin){ LIVE.pending=null; liveOpen(ME.email); return; }
