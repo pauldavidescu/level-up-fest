@@ -1,0 +1,45 @@
+{
+ "lunch": "L1",
+ "title": "Lunch at Sushi Nova",
+ "date": "Fri Dec 18, 2026",
+ "time": "12:30 to 2:00 pm",
+ "place": "Sushi Nova, Kitsilano",
+ "people": [
+  {
+   "name": "Paul Davidescu",
+   "role": "Mortgage Broker, Level Up Mortgages",
+   "photo": "https://lh3.googleusercontent.com/d/1Shncu56eO3eZgjXbw6OnXWU0psKCv5YK",
+   "token": "988a2b16b35ff3e482ec"
+  },
+  {
+   "name": "Laura Fortey",
+   "role": "COO, Pause Breathwork",
+   "photo": "https://lh3.googleusercontent.com/d/19dzoihf1beWFEX4T8SAVZzYrRKhEMO3a",
+   "token": "302928e56d97201e8585"
+  },
+  {
+   "name": "Colton Clark",
+   "role": "Realtor, Exp realty",
+   "photo": "https://lh3.googleusercontent.com/d/1jbd60Qqdoc91hnGzMf_WPDAmlHhwV8pj",
+   "token": "196df1e0d5748c2eba0b"
+  },
+  {
+   "name": "Chris Blachut",
+   "role": "Decoder, Legant Labs",
+   "photo": "https://lh3.googleusercontent.com/d/1gpq-s8b6OBxqyMaoyQXwk8bm83Xtfmcx",
+   "token": "13196d924e802275b710"
+  },
+  {
+   "name": "Quynh Nguyen",
+   "role": "Event curator, Quaintrelle+Associates Event Solutions",
+   "photo": "https://lh3.googleusercontent.com/d/1Z77vB5nMNICe2vJaEg1XZtlOqYPfA1FB",
+   "token": "3806e15c1fee2a34c1da"
+  },
+  {
+   "name": "José Carlos Hernández Martínez",
+   "role": "Architect and Interior Designer, heryco",
+   "photo": "https://lh3.googleusercontent.com/d/1UHbknj3yen2RQ6dRt8-4MR2PsAhZji6h",
+   "token": "595de1a331616c499763"
+  }
+ ]
+}
