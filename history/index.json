@@ -80,11 +80,11 @@
    "file": "/history/club/2026-12-23.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: Apple-style design layer (system type, frosted chrome, soft cards, pill buttons)",
+   "change": "Club: kudos show on the recipient's profile as soon as they're given",
    "from": "2026-12-23",
    "down": "2026-12-23",
-   "downAt": 1798053750,
-   "commit": "08ebd8c"
+   "downAt": 1798055085,
+   "commit": "0ca03ad"
   },
   {
    "page": "club/index.html",
