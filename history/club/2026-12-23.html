@@ -699,6 +699,15 @@ body.editing #lu-editbar{display:flex}
 #lu-editbar button{font-family:var(--display);font-weight:700;font-size:.8rem;border:none;border-radius:9px;padding:.52em .9em;cursor:pointer;color:#fff;background:rgba(255,255,255,.14)}
 #lu-editbar .b-pub{background:linear-gradient(120deg,#C4C86A,#D9DE8A);color:#1b1d08}
 #lu-editbar .b-copy{background:#fff;color:#14232E}
+#lu-editbar{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 24px)}
+#lu-editbar .fmt{display:flex;gap:4px}
+#lu-editbar .fmt button{padding:.52em .72em;min-width:34px}
+#lu-editbar button{white-space:nowrap}
+@media(max-width:1180px){#lu-editbar .st{display:none}}
+#lu-editbar .lu-link{display:flex;gap:6px;align-items:center}
+#lu-editbar .lu-link[hidden]{display:none}
+#lu-editbar .lu-link input{font:inherit;font-size:.85rem;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:#0F1B24;color:#fff;padding:.45em .7em;width:250px;max-width:60vw}
+body.editing #view [data-lu-id] a{text-decoration:underline}
 #lu-launch{position:fixed;right:20px;bottom:22px;z-index:1999;display:none;align-items:center;gap:7px;background:#14232E;color:#fff;font-family:var(--display);font-weight:700;font-size:.84rem;border:1px solid rgba(217,222,138,.3);border-radius:999px;padding:.6em 1.05em;cursor:pointer;box-shadow:0 16px 36px -14px rgba(0,0,0,.55)}
 body.editing #lu-launch{display:none!important}
 body.editing [contenteditable="true"]{outline:1.5px dashed rgba(58,134,181,.55);outline-offset:3px;border-radius:4px;cursor:text}
@@ -758,7 +767,7 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
 <nav id="tabbar" aria-label="Main"></nav>
 <div class="toast" id="toast" hidden></div>
 
-<script type="application/json" id="lu-edits">{"v":1,"at":1797046000000,"views":{"welcome":{"text":{},"order":{}},"home":{"text":{"E1":"Good morning, Tao. Your year is on track."},"order":{"P1":["B2","B3","B4"],"P2":["B7","B8"]}},"lunch":{"text":{},"order":{},"img":{}}}}</script>
+<script type="application/json" id="lu-edits">{"v":1,"at":1798041915195,"views":{"welcome":{"text":{},"order":{},"img":{}},"home":{"text":{"E1":"Good morning, Tao. Your year is on track."},"order":{"P1":["B2","B3","B4"],"P2":["B7","B8"]}},"lunch":{"text":{"E2":"A healthy lunch, real conversations, and a seat beside other vetted members tired of random networking.","E4":"Before lunch we email you who you're sitting beside and why, with their Level Up Club profile. After lunch, your offers and asks of the community are shared to other members. Every lunch you attend compounds into deeper friendships and better introductions.","E28":"Before the lunch, you get an email you who's beside you and why, with their profile. They get yours, so nobody starts from zero.","E38":"Only the people at your table get it, by email before that lunch. Nothing is posted publicly.","E42":"Not necessarily. You just need to be building something you care about that relies on peer support and improving yourself in health, work, and personal.","E45":"How do I become a member?","E46":"Members go through a brief alignment call with Paul to ensure you're joining for the right reasons. Book Paul here anytime:&nbsp;\u003ca href=\"https://cal.com/level-up-with-paul-davidescu/15min\">https://cal.com/level-up-with-paul-davidescu/15min\u003c/a>"},"order":{"P1":["B2","B3","B4"],"P2":["B5","B6","B7"],"P3":["B10","B11","B12"]},"img":{}},"members-admin":{"text":{},"order":{},"img":{}},"events-admin":{"text":{},"order":{},"img":{}},"wip":{"text":{},"order":{},"img":{}},"splash-draft":{"text":{},"order":{},"img":{}}}}</script>
 <script>
 /* Level Up web standard editor, adapted for a tabbed app.
    Pages are drawn from code, so edits are stored per tab in #lu-edits and re-applied after each render.
@@ -890,12 +899,43 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
     var bar=document.createElement('div'); bar.id='lu-editbar';
     bar.innerHTML='<span class="st"><span class="d"></span>'+(MODE==='live'?'Editing: click text to change it, 📷 to swap a photo, drag ⇅ to move':'Preview copy: edits here are not saved. Open the claude.ai link to publish.')+'</span><span class="sep"></span>'+
       (MODE==='live'?'<button class="b-pub">⬆ Publish live</button>':'<button class="b-pub">⤓ Export page</button>')+
-      '<button class="b-copy">⧉ Copy text</button><button class="b-reset">Reset this tab</button><span class="sep"></span><button class="b-exit">Done</button>';
+      '<button class="b-copy">⧉ Copy text</button><button class="b-reset">Reset this tab</button><span class="sep"></span>'+
+      '<span class="fmt"><button class="f-b" title="Bold (select words first)"><b>B</b></button><button class="f-i" title="Italic"><i>I</i></button><button class="f-a" title="Add, change or remove a link">🔗 Link</button><button class="f-up" title="Bigger text">A+</button><button class="f-dn" title="Smaller text">A−</button><button class="f-x" title="Clear bold, size and links">Plain</button></span>'+
+      '<span class="lu-link" hidden><input type="url" placeholder="Paste a link, e.g. https://…"><button class="l-ok">Add link</button><button class="l-rm">Remove link</button></span>'+
+      '<span class="sep"></span><button class="b-exit">Done</button>';
     body.appendChild(bar);
     bar.querySelector('.b-pub').onclick=function(){ MODE==='live'?publish(this):download(); };
     bar.querySelector('.b-copy').onclick=function(){ var b=this, t=eds().map(function(e){return '• '+(e.innerText||'').trim().replace(/\s+/g,' ');}).join('\n'); try{navigator.clipboard.writeText(t);}catch(e){} b.textContent='✓ Copied'; setTimeout(function(){b.textContent='⧉ Copy text';},1300); };
     bar.querySelector('.b-reset').onclick=resetTab;
     bar.querySelector('.b-exit').onclick=function(){ setEdit(false); };
+    /* text formatting: bold, italic, links, size. Selection is remembered so clicking the bar doesn't lose it */
+    var SAVED=null, lbox=bar.querySelector('.lu-link'), linp=lbox.querySelector('input');
+    function host(n){ n=n&&(n.nodeType===1?n:n.parentNode); return n&&n.closest?n.closest('#view [data-lu-id]'):null; }
+    document.addEventListener('selectionchange',function(){ if(!body.classList.contains('editing')) return; var s=window.getSelection(); if(s.rangeCount&&host(s.anchorNode)) SAVED=s.getRangeAt(0).cloneRange(); });
+    function restore(){ if(!SAVED||!host(SAVED.startContainer)||!document.contains(SAVED.startContainer)) return null; var h=host(SAVED.startContainer); h.focus(); var s=window.getSelection(); s.removeAllRanges(); s.addRange(SAVED); return s; }
+    function linkAt(s){ var n=s&&s.anchorNode; n=n&&(n.nodeType===1?n:n.parentNode); return n&&n.closest?n.closest('#view [data-lu-id] a'):null; }
+    function cmd(c,v){ var s=restore(); if(!s) return; document.execCommand('styleWithCSS',false,false); document.execCommand(c,false,v); save(); }
+    function size(f){ var s=restore(); if(!s||s.isCollapsed) return; document.execCommand('styleWithCSS',false,false); document.execCommand('fontSize',false,'7');
+      [].slice.call(document.querySelectorAll('#view font[size="7"]')).forEach(function(fn){ var sp=document.createElement('span'); sp.style.fontSize=f+'em'; while(fn.firstChild) sp.appendChild(fn.firstChild); fn.parentNode.replaceChild(sp,fn); }); save(); }
+    [].slice.call(bar.querySelectorAll('.fmt button,.lu-link button')).forEach(function(b){ b.addEventListener('mousedown',function(e){ e.preventDefault(); }); });
+    bar.querySelector('.f-b').onclick=function(){ cmd('bold'); };
+    bar.querySelector('.f-i').onclick=function(){ cmd('italic'); };
+    bar.querySelector('.f-up').onclick=function(){ size(1.25); };
+    bar.querySelector('.f-dn').onclick=function(){ size(0.85); };
+    bar.querySelector('.f-x').onclick=function(){ var s=restore(); if(!s) return; document.execCommand('removeFormat'); document.execCommand('unlink');
+      var h=host(s.anchorNode); if(h) [].slice.call(h.querySelectorAll('span[style*="font-size"]')).forEach(function(sp){ if(s.containsNode(sp,true)){ while(sp.firstChild) sp.parentNode.insertBefore(sp.firstChild,sp); sp.remove(); } }); save(); };
+    bar.querySelector('.f-a').onclick=function(){ var s=restore(), a=linkAt(s); if(lbox.hidden){ lbox.hidden=false; linp.value=a?a.getAttribute('href'):''; linp.placeholder=(s&&(!s.isCollapsed||a))?'Paste a link, e.g. https://…':'First select the words to link'; linp.focus(); } else lbox.hidden=true; };
+    function addLink(){ var u=(linp.value||'').trim(); if(!u) return; if(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(u)) u='mailto:'+u; else if(!/^(https?:|mailto:|tel:|#)/i.test(u)) u='https://'+u;
+      var s=restore(); if(!s) return; var a=linkAt(s); if(a&&s.isCollapsed){ a.setAttribute('href',u); } else { if(s.isCollapsed) return; document.execCommand('createLink',false,u); }
+      var h=host(s.anchorNode); if(h) [].slice.call(h.querySelectorAll('a[href]')).forEach(function(x){ if(!/^(#|mailto:|tel:)/.test(x.getAttribute('href'))){ x.target='_blank'; x.rel='noopener'; } });
+      save(); lbox.hidden=true; linp.value=''; }
+    bar.querySelector('.l-ok').onclick=addLink;
+    linp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addLink(); } else if(e.key==='Escape') lbox.hidden=true; });
+    bar.querySelector('.l-rm').onclick=function(){ var s=restore(); if(!s) return; var a=linkAt(s); if(a&&s.isCollapsed){ var r=document.createRange(); r.selectNodeContents(a); s.removeAllRanges(); s.addRange(r); } document.execCommand('unlink'); save(); lbox.hidden=true; };
+    /* FAQ titles are <summary>: the browser eats Space and Enter there to open/close the question, so type them ourselves */
+    document.addEventListener('keydown',function(e){ if(!body.classList.contains('editing')||!e.target.closest||!e.target.closest('summary[contenteditable]')) return;
+      if(e.key===' '||e.key==='Spacebar'){ e.preventDefault(); e.stopPropagation(); document.execCommand('insertText',false,' '); } else if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); } },true);
+    document.addEventListener('keyup',function(e){ if(body.classList.contains('editing')&&(e.key===' '||e.key==='Enter')&&e.target.closest&&e.target.closest('summary[contenteditable]')){ e.preventDefault(); e.stopPropagation(); } },true);
     var l=document.createElement('button'); l.id='lu-launch'; l.innerHTML='✎ Edit page'; l.style.display='flex'; l.onclick=function(){ setEdit(true); }; body.appendChild(l);
     // while editing, clicks inside the page edit text instead of running buttons/links; the tabs and rail still navigate
     document.addEventListener('click',function(e){ if(!body.classList.contains('editing')) return; if(!e.target.closest('#view')||e.target.closest('.lu-ph-btn')) return; if(e.target.closest('a,button,summary')){ e.preventDefault(); e.stopPropagation(); } },true);
