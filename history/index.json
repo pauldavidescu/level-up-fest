@@ -77,6 +77,18 @@
   {
    "page": "club/index.html",
    "name": "Level Up Club",
+   "file": "/history/club/2026-12-23.html",
+   "live": "/club/",
+   "headline": "Level Up your relationships, wellness, and career in the same room.",
+   "change": "Club: privacy policy covers recordings, photos, payments and Level Up Advisors Inc.",
+   "from": "2026-12-22",
+   "down": "2026-12-23",
+   "downAt": 1798042344,
+   "commit": "47fda60"
+  },
+  {
+   "page": "club/index.html",
+   "name": "Level Up Club",
    "file": "/history/club/2026-12-22.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
