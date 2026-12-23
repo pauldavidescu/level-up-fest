@@ -80,11 +80,11 @@
    "file": "/history/club/2026-12-23.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: kudos show on the recipient's profile as soon as they're given",
+   "change": "Auto-sync from artifact edits",
    "from": "2026-12-23",
    "down": "2026-12-23",
-   "downAt": 1798055085,
-   "commit": "0ca03ad"
+   "downAt": 1798057023,
+   "commit": "ce23b7d"
   },
   {
    "page": "club/index.html",
