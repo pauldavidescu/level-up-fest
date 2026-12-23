@@ -1687,11 +1687,15 @@ function sugPanelHTML(){
   const S=sugReal(SEAT.lunch); if(LIVE.on||!S||!SEAT.guests) return "";
   const rows=SEAT.guests.filter(g=>(S[g.bookingId]||[]).length);
   if(!rows.length) return "";
+  const ids=g=>S[g.bookingId].map((x,k)=>g.bookingId+":"+k), on=g=>ids(g).filter(i=>!SUG_OFF.has(i)).length;
+  const picked=rows.filter(on), allOn=rows.every(g=>on(g)===ids(g).length);
+  const label=!picked.length?"Nothing selected":picked.length===1?`Send to ${esc(seatFirst(picked[0].name))} only`:`Send to ${picked.length} profiles`;
   return `<section class="panel stack" style="gap:10px">
     <div class="spread"><b>Profile suggestions from this lunch</b>${SEAT.sugSent?`<span class="pill good">Sent</span>`:""}</div>
     <p class="small muted" style="margin:0">Drafted from what each person shared at the table. Untick anything you don't want to send. Members see these in teal on their own profile page and choose <b>Add</b> or <b>Not now</b>. Nothing shows to anyone else until they add it and save.</p>
-    ${rows.map(g=>`<div class="stack" style="gap:4px"><b>${esc(g.name)}</b>${S[g.bookingId].map((x,k)=>{ const id=g.bookingId+":"+k; return `<label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-sugpick="${esc(id)}" ${SUG_OFF.has(id)?"":"checked"}><span><span class="muted">${esc(PF_LABEL[x.f]||x.f)}:</span> ${esc(x.t)}</span></label>`; }).join("")}</div>`).join("")}
-    <div class="row"><button class="btn" type="button" data-suggo="1" ${SEAT.arm==="sug"?'style="background:#B5462E;border-color:#B5462E;color:#fff"':""} ${SEAT.busy?"disabled":""}>${SEAT.busy==="sug"?"Sending…":SEAT.arm==="sug"?`Tap again to send to ${rows.length} profiles`:"Send to profiles"}</button></div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" data-sugall="1" ${allOn?"checked":""}>Select all</label>
+    ${rows.map(g=>`<div class="stack" style="gap:4px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" data-sugperson="${esc(g.bookingId)}" ${on(g)===ids(g).length?"checked":""}>${esc(g.name)}</label>${S[g.bookingId].map((x,k)=>{ const id=g.bookingId+":"+k; return `<label class="small" style="display:flex;gap:8px;align-items:flex-start;margin-left:26px"><input type="checkbox" data-sugpick="${esc(id)}" ${SUG_OFF.has(id)?"":"checked"}><span><span class="muted">${esc(PF_LABEL[x.f]||x.f)}:</span> ${esc(x.t)}</span></label>`; }).join("")}</div>`).join("")}
+    <div class="row"><button class="btn" type="button" data-suggo="1" ${SEAT.arm==="sug"?'style="background:#B5462E;border-color:#B5462E;color:#fff"':""} ${SEAT.busy||!picked.length?"disabled":""}>${SEAT.busy==="sug"?"Sending…":SEAT.arm==="sug"?`Tap again: ${label.replace(/^Send/,"send")}`:label}</button></div>
   </section>`;
 }
 function colA1(i){ let s=""; i++; while(i>0){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=Math.floor((i-1)/26); } return s; }
@@ -1716,7 +1720,10 @@ async function sugSend(){
   }catch(err){ SEAT.err="Suggestions stopped after "+n+": "+(err&&err.message||err); toast(SEAT.err); }
   SEAT.busy=""; render();
 }
-document.addEventListener("change",e=>{ const c=e.target.closest&&e.target.closest("[data-sugpick]"); if(!c) return; c.checked?SUG_OFF.delete(c.dataset.sugpick):SUG_OFF.add(c.dataset.sugpick); if(SEAT.arm==="sug"){ SEAT.arm=""; render(); } });
+document.addEventListener("change",e=>{ const t=e.target; if(!t.dataset||(t.dataset.sugall==null&&t.dataset.sugperson==null)) return;
+  const S=sugReal(SEAT.lunch); if(!S) return; const bids=t.dataset.sugall!=null?Object.keys(S):[t.dataset.sugperson];
+  bids.forEach(b=>(S[b]||[]).forEach((x,k)=>t.checked?SUG_OFF.delete(b+":"+k):SUG_OFF.add(b+":"+k))); SEAT.arm=""; render(); });
+document.addEventListener("change",e=>{ const c=e.target.closest&&e.target.closest("[data-sugpick]"); if(!c) return; c.checked?SUG_OFF.delete(c.dataset.sugpick):SUG_OFF.add(c.dataset.sugpick); SEAT.arm=""; render(); });
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-suggo]"); if(!b||SEAT.busy||document.body.classList.contains("editing")) return;
   if(SEAT.arm!=="sug"){ SEAT.arm="sug"; render(); toast("Tap Send to profiles again to send"); return; }
