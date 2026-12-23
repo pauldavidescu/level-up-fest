@@ -1605,16 +1605,35 @@ function recapEmail(R){
   const h=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
   const A='style="color:#1d4e89"', H=t=>`<p style="font-size:16px;margin:16px 0 4px"><b>${t}</b></p>`;
   const li=a=>`<ul style="margin:0 0 8px;padding-left:20px">${a.map(t=>`<li style="margin:0 0 3px">${t}</li>`).join("")}</ul>`;
-  const person=p=>{ const club=/^[a-f0-9]{16,40}$/.test(p.token||"")?"https://www.levelupfest.com/club/#m/"+p.token:"";
+  const fold=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  const people=R.people||[], me=people.find(p=>/davidescu/i.test(p.name))||null;
+  const who=n=>n==="Me"?me:people.find(p=>fold(p.name).split(/\s+/)[0]===fold(n));
+  const row=p=>{ const club=/^[a-f0-9]{16,40}$/.test(p.token||"")?"https://www.levelupfest.com/club/#m/"+p.token:"";
     const nm=club?`<a href="${h(club)}" ${A}>${h(p.name)}</a>`:h(p.name), ln=/^https:\/\//.test(p.linkedin||"")?` · <a href="${h(p.linkedin)}" ${A}>LinkedIn</a>`:"";
-    return `<p style="margin:10px 0 2px"><b>${nm}</b>${p.role?` <span style="color:#55636D">· ${h(p.role)}</span>`:""}${ln}</p>`+li((p.asks||[]).map(h)); };
+    return `<p style="margin:14px 0 2px"><b>${nm}</b>${p.role?` <span style="color:#55636D">· ${h(p.role)}</span>`:""}${ln}</p>`; };
+  const asks=p=>(p&&p.asks&&p.asks.length)?`<ul style="margin:2px 0 6px;padding-left:20px;color:#55636D;font-size:14px">${p.asks.map(t=>`<li style="margin:0 0 2px">${h(t)}</li>`).join("")}</ul>`:"";
+  const used=new Set();
+  const hl=(R.highlights||[]).map(([n,t])=>{ const p=who(n); if(p) used.add(p.name);
+    const line=n==="Me"?`I'm ${h(t)}`:`${h(n)} ${h(t)}`;
+    return (p?row(p):`<p style="margin:14px 0 2px"><b>${h(n)}</b></p>`)+`<p style="margin:0 0 2px">${line}</p>`+asks(p); }).join("")+
+    people.filter(p=>!used.has(p.name)).map(p=>row(p)+asks(p)).join("");
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#14212B;max-width:600px">`+
     `<p style="margin:0 0 8px">Hey everyone,</p><p style="margin:0 0 8px">${h(R.intro)}</p>`+recapKudos(R)+
-    H("What we heard")+li((R.themes||[]).map(h))+
-    H("Highlights from the table")+li((R.highlights||[]).map(([n,t])=>n==="Me"?`<b>Me:</b> ${h(t)}`:`<b>${h(n)}</b> ${h(t)}`))+
-    H("Coming up")+li((R.coming||[]).map(t=>t.replace(/<a href=/g,`<a ${A} href=`)))+
-    H("Who was at the table")+`<p style="margin:0 0 4px;color:#55636D">Three things each person is working on or looking for. Keep them in mind as the year goes.</p>`+(R.people||[]).map(person).join("")+
+    H("Highlights from the table")+hl+recapComing(R.coming,A)+
     `<p style="margin:14px 0 8px">${h(R.closing)}</p><p style="margin:0">See you at the table,</p><p style="margin:12px 0 0">Paul - Level Up Club</p></div>`;
+}
+/* Coming up: calendar-style cards. Items are {m,d,dow,title,when,text,url,cta,going[]} (old plain-HTML strings still work).
+   No background fills: Gmail drops them on our send path, so colour lives in borders and text. */
+function recapComing(list,A){ list=list||[]; if(!list.length) return "";
+  const h=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+  const tile=c=>`<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:58px;border:2px solid #C8102E;border-radius:10px;border-collapse:separate;text-align:center"><tr><td style="color:#C8102E;font-size:11px;font-weight:bold;letter-spacing:1px;padding:4px 0 0">${h(c.m||"")}</td></tr><tr><td style="font-size:${c.d?"26px":"22px"};font-weight:bold;color:#14212B;line-height:1.1;padding:0">${c.d?h(c.d):"✦"}</td></tr><tr><td style="font-size:11px;color:#55636D;padding:0 0 5px">${h(c.dow||"")}</td></tr></table>`;
+  const card=c=>{ if(typeof c==="string") return `<p style="margin:8px 0">${c.replace(/<a href=/g,`<a ${A} href=`)}</p>`;
+    const go=(c.going||[]).length?`<p style="margin:6px 0 0;font-size:13px;color:#2E7D32"><b>✓ Already going:</b> ${c.going.map(h).join(", ")}</p>`:"";
+    const cta=/^https:\/\//.test(c.url||"")?`<p style="margin:8px 0 0"><a href="${h(c.url)}" style="color:#1d4e89;font-weight:bold;text-decoration:none;border:1.5px solid #1d4e89;border-radius:8px;padding:6px 12px;display:inline-block">${h(c.cta||"Details")} &rarr;</a></p>`:"";
+    return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #D5DBE0;border-radius:12px;margin:0 0 10px"><tr>
+<td valign="top" width="74" style="padding:12px 0 12px 12px">${tile(c)}</td>
+<td valign="top" style="padding:12px 14px 12px 4px"><p style="margin:0;font-size:16px"><b>${h(c.title)}</b></p>${c.when?`<p style="margin:2px 0 0;font-size:13px;color:#55636D">${h(c.when)}</p>`:""}${c.text?`<p style="margin:6px 0 0">${h(c.text)}</p>`:""}${go}${cta}</td></tr></table>`; };
+  return `<div style="border:2px solid #1d4e89;border-radius:14px;padding:14px 14px 6px;margin:20px 0 8px"><p style="font-size:18px;margin:0 0 10px;color:#1d4e89"><b>📅 Coming up</b></p>${list.map(card).join("")}</div>`;
 }
 function recapKudos(R){ if(!/^https:\/\//.test(R.kudos||"")) return "";
   const u=String(R.kudos).replace(/"/g,"&quot;");
@@ -2711,7 +2730,7 @@ function kdAva(p,cls){ const f=String(p.name||"?")[0]; return `<span class="avat
 /* Q1 privacy: named by default, one tap to go anonymous; opt-in to link publicly if the person shows the kudos */
 function kdPriv(x,i,f){ f=esc(f);
   return `<div class="kd-priv"><span>${x.anon?`🕶️ Anonymous. ${f} won't see your name.`:`👋 ${f} will know these kind words are from you.`}</span><button type="button" class="kd-x" data-kdanon="${i}">${x.anon?"Show my name":"Make anonymous"}</button></div>`+
-    (x.anon?"":`<label class="kd-pub"><input type="checkbox" data-kdpub="${i}" ${x.pub?"checked":""}><span>* ${f} may share this publicly. OK to link it to your profile?</span></label>`); }
+    (x.anon?"":`<label class="kd-pub"><input type="checkbox" data-kdpub="${i}" ${x.pub!==false?"checked":""}><span>* ${f} may share this publicly. OK to link it to your profile?</span></label>`); }
 function kdPicker(k,label,withWhy){
   const picked=KD[k], q=KD.q[k].trim().toLowerCase(), left=kdPeople().filter(p=>!picked.some(x=>x.name===p.name));
   const hits=left.filter(p=>!q||p.name.toLowerCase().split(/\s+/).some(w=>w.startsWith(q))||p.name.toLowerCase().includes(q));
@@ -2752,7 +2771,7 @@ function kdSave(){
   const d=KD.data; if(!d) return;
   if(!KD.gave.length&&!KD.meet.length&&!KD.conf.trim()){ toast("Pick at least one person first."); return; }
   const tag="["+d.lunch+" "+String(d.date||"").replace(/^\w+\s+/,"").replace(/,\s*\d{4}$/,"")+"] ";
-  const px={}; px[KD_COL.gave]=KD.gave.length?tag+KD.gave.map(x=>x.name+(x.why&&x.why.trim()?": "+x.why.trim():"")+(x.anon?" (anonymous)":x.pub?" (OK to link publicly)":"")).join(" | "):"";
+  const px={}; px[KD_COL.gave]=KD.gave.length?tag+KD.gave.map(x=>x.name+(x.why&&x.why.trim()?": "+x.why.trim():"")+(x.anon?" (anonymous)":x.pub!==false?" (OK to link publicly)":"")).join(" | "):"";
   px[KD_COL.meet]=KD.meet.length?tag+KD.meet.map(x=>x.name+(x.why&&x.why.trim()?": "+x.why.trim():"")).join(" | "):""; px[KD_COL.conf]=KD.conf.trim()?tag+KD.conf.trim():"";
   ME.extra=Object.assign({},ME.extra,px);
   if(!LIVE.on){ KD.done=true; render(); toast("Preview only. Nothing was saved."); return; }
@@ -2855,7 +2874,10 @@ document.addEventListener("click",e=>{const a=e.target.closest("a[data-lt]");if(
 document.addEventListener("click",e=>{const a=e.target.closest("a[data-top]");if(a){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>{const i=document.getElementById("em");if(i)i.focus()},400)}});
 document.addEventListener("submit",e=>{if(e.target.id==="signin"){e.preventDefault();signIn()}});
 function signIn(){ if(LIVE.on){ if(LIVE.uid){ location.hash="profile-edit"; return; } LIVE.pending="profile"; liveOpen((document.getElementById("em")||{}).value); return; } signedIn=true;location.hash="profile-edit";toast(ME.saved?"Welcome back, "+ME.name+".":"Welcome, "+ME.name+". We pre-filled your profile. Check it and save.")}
-window.addEventListener("hashchange",()=>{render();window.scrollTo(0,0)});
+/* Deep link to one event (used in recap emails): #experiences/E1 or #lunch/L3 picks it, then shows its page */
+function deepPick(){ const m=location.hash.match(/^#(lunch|experiences)\/([A-Za-z]\d{1,3})$/); if(!m) return false; lunchPickSet(m[2].toUpperCase()); history.replaceState(null,"","#"+m[1]); return true; }
+deepPick();
+window.addEventListener("hashchange",()=>{deepPick();render();window.scrollTo(0,0)});
 if(!location.hash){try{const l=localStorage.getItem("lulz-last");if(signedIn&&l&&V[l])location.hash=l}catch(e){}}
 liveLoad();
 render();

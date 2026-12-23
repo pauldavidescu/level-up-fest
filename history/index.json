@@ -80,11 +80,11 @@
    "file": "/history/club/2026-12-23.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club kudos: anonymous toggle and public-link consent",
+   "change": "Club: recap layout, event deep links, kudos link box pre-checked",
    "from": "2026-12-23",
    "down": "2026-12-23",
-   "downAt": 1798045491,
-   "commit": "60ccad2"
+   "downAt": 1798045711,
+   "commit": "5a4518c"
   },
   {
    "page": "club/index.html",
