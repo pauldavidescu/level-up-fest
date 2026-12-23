@@ -494,7 +494,7 @@ body.lnm-open{overflow:hidden}
 .mh-top{background:#14212B;color:#fff;padding:30px 32px 24px;display:flex;flex-direction:column;gap:6px}
 .mh-top .eyebrow{color:#E3F25C!important}.mh-top h1{color:#fff;margin:0}.mh-top p{margin:0;color:#D3DAE0;font-size:17px}
 .mh-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.mh-chip{font-size:13px;font-weight:600;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff}.mh-chip.lime{background:#E3F25C;color:#14212B}
+.mh-chip{font-size:13px;font-weight:600;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff}.mh-chip.lime{background:#E3F25C;color:#14212B}a.mh-chip{text-decoration:none}a.mh-chip:hover{background:rgba(255,255,255,.22)}
 .mh-body{padding:24px 32px 28px;display:flex;flex-direction:column;gap:22px}
 .mh-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .mh-k{font-size:14px;color:var(--olive-ink)}
@@ -1624,7 +1624,7 @@ function recapEmail(R){
 }
 /* Coming up: calendar-style cards. Items are {m,d,dow,title,when,text,url,cta,going[]} (old plain-HTML strings still work).
    No background fills: Gmail drops them on our send path, so colour lives in borders and text. */
-function recapComing(list,A){ list=list||[]; if(!list.length) return "";
+function recapComing(list,A){ list=(list||[]).slice(0,3); if(!list.length) return "";
   const h=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
   const tile=c=>`<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:58px;border:2px solid #C8102E;border-radius:10px;border-collapse:separate;text-align:center"><tr><td style="color:#C8102E;font-size:11px;font-weight:bold;letter-spacing:1px;padding:4px 0 0">${h(c.m||"")}</td></tr><tr><td style="font-size:${c.d?"26px":"22px"};font-weight:bold;color:#14212B;line-height:1.1;padding:0">${c.d?h(c.d):"✦"}</td></tr><tr><td style="font-size:11px;color:#55636D;padding:0 0 5px">${h(c.dow||"")}</td></tr></table>`;
   const card=c=>{ if(typeof c==="string") return `<p style="margin:8px 0">${c.replace(/<a href=/g,`<a ${A} href=`)}</p>`;
@@ -2088,7 +2088,7 @@ function memberHome(main){
     ${main?"":`<span class="eyebrow">Level Up Lunch · Last Friday of the month</span>`}
     <h1>Welcome back${first?", "+esc(first):""}.</h1>
     <p>${main?(mine.length?"Your upcoming Level Up experiences are below.":"Pick your next Level Up experience below."):mine.length?"Your upcoming Level Up lunches are below.":"Pick your next Level Up lunch below."}</p>
-    <div class="mh-chips"><span class="mh-chip lime">${mine.length} ${mine.length===1?"spot":"spots"} booked</span><span class="mh-chip">Profile ${pr.pct}%</span>${ME.saved&&!(ME.extra||{})[SV_DONE]?`<a class="mh-chip sv-chip" href="#survey">Take the Likehearted survey &rarr;</a>`:""}</div>
+    <div class="mh-chips"><span class="mh-chip lime">${mine.length} ${mine.length===1?"spot":"spots"} booked</span><a class="mh-chip" href="#profile-edit" title="Open your profile">Profile ${pr.pct}% &rarr;</a>${ME.saved&&!(ME.extra||{})[SV_DONE]?`<a class="mh-chip sv-chip" href="#survey">Take the Likehearted survey &rarr;</a>`:""}</div>
   </div>
   <div class="mh-body">
     ${next?`<div class="mh-next">

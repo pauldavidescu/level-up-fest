@@ -80,11 +80,11 @@
    "file": "/history/club/2026-12-23.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club admin: send profile suggestions per person",
+   "change": "Club: Profile % chip links to your profile",
    "from": "2026-12-23",
    "down": "2026-12-23",
-   "downAt": 1798045890,
-   "commit": "099ee98"
+   "downAt": 1798046025,
+   "commit": "2fd26d6"
   },
   {
    "page": "club/index.html",
