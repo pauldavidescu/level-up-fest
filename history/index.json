@@ -80,11 +80,11 @@
    "file": "/history/club/2026-12-23.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: pain/solution section becomes expandable pairs with headers, moved above host",
+   "change": "Club: bump edits timestamp",
    "from": "2026-12-23",
    "down": "2026-12-23",
-   "downAt": 1798042969,
-   "commit": "f465e58"
+   "downAt": 1798043766,
+   "commit": "948d317"
   },
   {
    "page": "club/index.html",
