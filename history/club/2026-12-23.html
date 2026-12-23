@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" style="color-scheme: light;" data-viewer-font="anthropic"><head><base href="/club/"><meta name="robots" content="noindex,nofollow">
+<html lang="en"><head><base href="/club/"><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Level Up Clubhouse</title>
+<title>Level Up Club</title>
 <meta name="description" content="An offline social network for humans to level up. Small lunches and experiences in Vancouver with people playing the long game.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Level Up Club">
@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="https://www.levelupfest.com/assets/apple-touch-icon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@1,400;1,500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap">
 <style>
 /* Layout: app shell. Left rail of rooms (stacks to a scrolling tab strip on phones), one working canvas, a role switch for Member / Advisor / Building. */
 :root{
@@ -171,9 +171,13 @@ body.live .pnote,body.live .proto{display:none}
 .kd-who{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:inherit;font-size:13px;font-weight:600;width:62px;text-align:center}
 .kd-who .avatar,.kd-pick .avatar{width:52px;height:52px;flex:0 0 52px}.kd-pick .avatar{width:44px;height:44px;flex-basis:44px}
 .kd-list .avatar.sm{width:32px;height:32px;flex:0 0 32px;font-size:13px}
+.kd-who .avatar,.kd-pick .avatar,.kd-list .avatar{overflow:hidden}.kd-who .avatar img,.kd-pick .avatar img,.kd-list .avatar img{position:absolute;inset:0;width:100%;height:100%}
 .kd-pick{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card,#fff)}
 .kd-x{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
 .kd-combo{position:relative}.kd-combo input{width:100%}
+.kd-why{display:flex;flex-direction:column;gap:4px}.kd-why>span{font-weight:700;font-size:14px}
+.kd-why textarea::placeholder,.kd-why-sm::placeholder{color:#9AA5AD}
+.kd-pick .kd-why-sm{width:100%;font-size:16px;padding:7px 12px;border:1px solid var(--line);border-radius:10px}
 .kd-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:4px;max-height:300px;overflow:auto}
 .kd-list button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px;cursor:pointer;color:inherit;font:inherit}
 .kd-list button:hover,.kd-list button:focus{background:var(--sunk)}.kd-list small{display:block;color:var(--muted);font-size:12px}
@@ -757,7 +761,7 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
   <div class="brand"><span class="brand-row"><b>LEVEL UP</b><i>CLUB</i></span><span class="brand-tag">An offline social network for humans to level up</span></div>
   <div class="roles" role="group" aria-label="View as">
     <button id="role-guest" data-role="guest" aria-pressed="false">Main page</button>
-    <button id="role-lunch" data-role="lunch" aria-pressed="true">Lunches</button>
+    <button id="role-lunch" data-role="lunch" aria-pressed="false">Lunches</button>
     <button id="role-exp" data-role="exp" aria-pressed="false">Experiences</button>
   </div>
 </div></header>
@@ -769,9 +773,9 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
 <footer class="site-foot"><div class="sf-in">
   <a class="sf-logo" href="https://www.levelupfest.com/" aria-label="Level Up Fest website"><span><b>LEVEL UP</b> <i>CLUB</i></span><small>An offline social network for humans to level up</small></a>
   <div class="sf-social">
-    <a href="https://www.linkedin.com/in/pauldavidescu/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.6 4.78 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.95 1.33-1.95 2.7V21h-4z"></path></svg></a>
-    <a href="https://www.instagram.com/levelupyourmortgages/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"></rect><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"></circle></svg></a>
-    <a href="https://x.com/pauldavidescu" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.17h1.7L7.4 4.74H5.58z"></path></svg></a>
+    <a href="https://www.linkedin.com/in/pauldavidescu/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.6 4.78 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.95 1.33-1.95 2.7V21h-4z"/></svg></a>
+    <a href="https://www.instagram.com/levelupyourmortgages/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg></a>
+    <a href="https://x.com/pauldavidescu" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.17h1.7L7.4 4.74H5.58z"/></svg></a>
   </div>
   <address>2248 York Avenue<br>Vancouver, BC V6K 1C6<br>Canada</address>
   <p class="sf-tag"><b>Level up your relationships, wellness and career</b> with people playing the long game.</p>
@@ -783,8 +787,8 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
   </nav>
   <p class="sf-copy">© 2026 Level Up Advisors Inc. · Level Up Club, Vancouver, BC</p>
 </div></footer>
-<nav id="tabbar" aria-label="Main"><a href="#welcome" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"></path></svg><span>Home</span></a><a href="#lunch" data-tab="lunch" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.5-3 4-3 7v3h3"></path></svg><span>Lunches</span></a><a href="#experiences" data-tab="exp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg><span>Experiences</span></a><a href="#welcome" data-tab="people"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16 14.2c2.4-.3 4.1 1.3 4.6 4.3"></path></svg><span>People</span></a><a href="#profile-edit" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="10" r="3"></circle><path d="M6.5 18.2c1.2-2.2 3.1-3.2 5.5-3.2s4.3 1 5.5 3.2"></path></svg><span>Profile</span></a></nav>
-<div class="toast" id="toast" hidden=""></div>
+<nav id="tabbar" aria-label="Main"></nav>
+<div class="toast" id="toast" hidden></div>
 
 <script type="application/json" id="lu-edits">{"v":1,"at":1798043000000,"views":{"welcome":{"text":{},"order":{},"img":{}},"home":{"text":{"E1":"Good morning, Tao. Your year is on track."},"order":{}},"lunch":{"text":{},"order":{},"img":{}},"members-admin":{"text":{},"order":{},"img":{}},"events-admin":{"text":{},"order":{},"img":{}},"wip":{"text":{},"order":{},"img":{}},"splash-draft":{"text":{},"order":{},"img":{}}}}</script>
 <script>
@@ -1206,6 +1210,7 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
     <div class="ln-card" id="ln-card">${lunchForm("lunch")}</div>
   </section>
 
+
   <section class="stack" style="gap:14px">
     <div class="stack" style="gap:4px"><span class="eyebrow">Around the table</span><h2>Go deeper than the transaction.</h2></div>
     <div class="ln-gallery">
@@ -1615,8 +1620,11 @@ function recapKudos(R){ if(!/^https:\/\//.test(R.kudos||"")) return "";
     `<p style="font-size:17px;margin:0 0 6px"><b>Give Peer Kudos</b></p>`+
     `<p style="margin:0 0 8px">Take 2 min to give kudos to how your peers showed up as a net giver - that's what this community is all about.</p>`+
     `<p style="margin:0 0 14px;color:#55636D">You can give either by giving awesome feedback (sometimes with kind candour), inspiring great talks, sharing a resource or introduction, or simply a gesture or energy to them that you really appreciated.</p>`+
-    `<a href="${u}" style="display:inline-block;background:#6E7224;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px">Give Peer Kudos</a></div>`; }
+    kudosBtn(u)+`</div>`; }
+/* Email button that survives Gmail removing background colours: dark text and a solid border, plus a bgcolor attribute */
+function kudosBtn(u){ return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:auto"><tr><td bgcolor="#D9DE8A" style="background-color:#D9DE8A;border:2px solid #6E7224;border-radius:10px"><a href="${u}" style="display:block;color:#1b1d08;text-decoration:none;font-weight:bold;font-size:16px;padding:12px 24px">Give Peer Kudos &rarr;</a></td></tr></table>`; }
 function recapBody(R,test){ let e=seatEdits()[recapKey()];
+  if(e&&/^https:\/\//.test(R.kudos||"")) e=e.replace(/<a [^>]*display:\s*inline-block[^>]*>Give Peer Kudos<\/a>/,kudosBtn(String(R.kudos).replace(/"/g,"&quot;")));
   if(e&&!/data-kudos/.test(e)&&recapKudos(R)){ const i=e.indexOf("</p>",e.indexOf("</p>")+4); e=i>0?e.slice(0,i+4)+recapKudos(R)+e.slice(i+4):recapKudos(R)+e; }
   return (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> only you got this. The real one goes to you with everyone on Cc.</p>`:"")+(e||recapEmail(R)); }
 function recapPanelHTML(){
@@ -2703,7 +2711,8 @@ function kdPicker(k,label,withWhy){
   const hits=left.filter(p=>!q||p.name.toLowerCase().split(/\s+/).some(w=>w.startsWith(q))||p.name.toLowerCase().includes(q));
   const chosen=picked.map((x,i)=>{ const p=kdPeople().find(y=>y.name===x.name)||x;
     return `<div class="kd-pick">${kdAva(p)}<div class="stack" style="gap:6px;flex:1;min-width:0"><div class="spread" style="gap:8px"><b>${esc(p.name)}</b><button type="button" class="kd-x" data-kdrm="${k}:${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>
-      ${withWhy?`<textarea rows="2" maxlength="300" placeholder="Why? (optional)" data-kdwhy="${i}">${esc(x.why||"")}</textarea>`:""}</div></div>`; }).join("");
+      ${withWhy?`<label class="kd-why"><span>Why?</span><textarea rows="2" maxlength="300" placeholder="I think ${esc(String(p.name).split(/\s+/)[0])} showed up amazingly at this lunch because..." data-kdwhy="${k}:${i}">${esc(x.why||"")}</textarea></label>`
+        :`<input type="text" class="kd-why-sm" maxlength="200" placeholder="Feel free to add why (optional)" aria-label="Why, optional" data-kdwhy="${k}:${i}" value="${esc(x.why||"")}">`}</div></div>`; }).join("");
   const open=KD.open===k;
   return `<div class="stack" style="gap:8px">${chosen}
     ${left.length?`<div class="kd-combo"><input type="text" autocomplete="off" placeholder="${picked.length?"Add someone else":"Start typing a name"}" data-kdq="${k}" value="${esc(KD.q[k])}" aria-label="${esc(label)}">
@@ -2738,7 +2747,7 @@ function kdSave(){
   if(!KD.gave.length&&!KD.meet.length&&!KD.conf.trim()){ toast("Pick at least one person first."); return; }
   const tag="["+d.lunch+" "+String(d.date||"").replace(/^\w+\s+/,"").replace(/,\s*\d{4}$/,"")+"] ";
   const px={}; px[KD_COL.gave]=KD.gave.length?tag+KD.gave.map(x=>x.name+(x.why&&x.why.trim()?": "+x.why.trim():"")).join(" | "):"";
-  px[KD_COL.meet]=KD.meet.length?tag+KD.meet.map(x=>x.name).join(", "):""; px[KD_COL.conf]=KD.conf.trim()?tag+KD.conf.trim():"";
+  px[KD_COL.meet]=KD.meet.length?tag+KD.meet.map(x=>x.name+(x.why&&x.why.trim()?": "+x.why.trim():"")).join(" | "):""; px[KD_COL.conf]=KD.conf.trim()?tag+KD.conf.trim():"";
   ME.extra=Object.assign({},ME.extra,px);
   if(!LIVE.on){ KD.done=true; render(); toast("Preview only. Nothing was saved."); return; }
   KD.saving=true; render(); const f=ME;
@@ -2748,13 +2757,13 @@ function kdSave(){
 }
 document.addEventListener("input",e=>{ const t=e.target;
   if(t.dataset&&t.dataset.kdq){ KD.q[t.dataset.kdq]=t.value; KD.open=t.dataset.kdq; const k=t.dataset.kdq, pos=t.selectionStart; render(); const n=document.querySelector(`[data-kdq="${k}"]`); if(n){ n.focus(); try{n.setSelectionRange(pos,pos);}catch(x){} } return; }
-  if(t.dataset&&t.dataset.kdwhy!=null){ const x=KD.gave[+t.dataset.kdwhy]; if(x) x.why=t.value; return; }
+  if(t.dataset&&t.dataset.kdwhy!=null){ const [wk,wi]=String(t.dataset.kdwhy).split(":"); const x=(KD[wk]||[])[+wi]; if(x) x.why=t.value; return; }
   if(t.dataset&&t.dataset.kdconf){ KD.conf=t.value; }
 });
 document.addEventListener("focusin",e=>{ const t=e.target; if(t.dataset&&t.dataset.kdq&&KD.open!==t.dataset.kdq){ KD.open=t.dataset.kdq; const k=t.dataset.kdq; render(); const n=document.querySelector(`[data-kdq="${k}"]`); if(n) n.focus(); } });
 document.addEventListener("mousedown",e=>{ if(KD.open&&!e.target.closest(".kd-combo")){ KD.open=""; if(/^#kudos\//.test(location.hash)) render(); } });
 document.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return;
-  if(b.dataset.kdadd){ const k=b.dataset.kdadd; KD[k].push({name:b.dataset.name,why:""}); KD.q[k]=""; KD.open=""; render(); if(k==="gave"){ const w=document.querySelectorAll("[data-kdwhy]"); if(w.length) w[w.length-1].focus(); } return; }
+  if(b.dataset.kdadd){ const k=b.dataset.kdadd; KD[k].push({name:b.dataset.name,why:""}); KD.q[k]=""; KD.open=""; render(); if(k==="gave"){ const w=document.querySelectorAll('[data-kdwhy^="gave:"]'); if(w.length) w[w.length-1].focus(); } return; }
   if(b.dataset.kdrm){ const [k,i]=b.dataset.kdrm.split(":"); KD[k].splice(+i,1); render(); return; }
   if(b.dataset.kdsend){ kdSave(); return; }
   if(b.dataset.kdsignin){ LIVE.pending=null; liveOpen(ME.email); return; }
@@ -2843,5 +2852,4 @@ if(!location.hash){try{const l=localStorage.getItem("lulz-last");if(signedIn&&l&
 liveLoad();
 render();
 </script>
-
 </body></html>
