@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" style="color-scheme: light;" data-viewer-font="anthropic"><head><base href="/club/"><meta name="robots" content="noindex,nofollow">
+<html lang="en"><head><base href="/club/"><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Level Up Clubhouse</title>
+<title>Level Up Club</title>
 <meta name="description" content="An offline social network for humans to level up. Small lunches and experiences in Vancouver with people playing the long game.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Level Up Club">
@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="https://www.levelupfest.com/assets/apple-touch-icon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&amp;family=Inter:wght@400;500;600&amp;family=Cormorant+Garamond:ital,wght@1,400;1,500&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,400;1,500&display=swap">
 <style>
 /* Layout: app shell. Left rail of rooms (stacks to a scrolling tab strip on phones), one working canvas, a role switch for Member / Advisor / Building. */
 :root{
@@ -175,6 +175,7 @@ body.live .pnote,body.live .proto{display:none}
 .kd-pick{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card,#fff)}
 .kd-x{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
 #mail-link{position:fixed;z-index:300;display:flex;flex-direction:column;gap:2px;background:#14212B;color:#C9D2D8;border-radius:10px;padding:8px 12px;font-size:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:320px}#mail-link a{color:#E3F25C;font-weight:700;font-size:14px;text-decoration:none}
+.ev-ticket{display:inline-block;margin:6px 0 2px;font-weight:700;color:var(--blue,#1d4e89)}.lnm-ticket{margin:12px 0 0}.lnm-ticket .ev-ticket{color:#E3F25C}
 .pf-saved{margin-left:auto;font-size:12px;font-weight:600;color:#2E7D32;white-space:nowrap}.pf-saved.bad{color:#B5462E}
 .kd-combo{position:relative}.kd-combo input{width:100%}
 .kd-why{display:flex;flex-direction:column;gap:4px}.kd-why>span{font-weight:700;font-size:14px}
@@ -765,7 +766,7 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
   <div class="brand"><span class="brand-row"><b>LEVEL UP</b><i>CLUB</i></span><span class="brand-tag">An offline social network for humans to level up</span></div>
   <div class="roles" role="group" aria-label="View as">
     <button id="role-guest" data-role="guest" aria-pressed="false">Main page</button>
-    <button id="role-lunch" data-role="lunch" aria-pressed="true">Lunches</button>
+    <button id="role-lunch" data-role="lunch" aria-pressed="false">Lunches</button>
     <button id="role-exp" data-role="exp" aria-pressed="false">Experiences</button>
   </div>
 </div></header>
@@ -777,9 +778,9 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
 <footer class="site-foot"><div class="sf-in">
   <a class="sf-logo" href="https://www.levelupfest.com/" aria-label="Level Up Fest website"><span><b>LEVEL UP</b> <i>CLUB</i></span><small>An offline social network for humans to level up</small></a>
   <div class="sf-social">
-    <a href="https://www.linkedin.com/in/pauldavidescu/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.6 4.78 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.95 1.33-1.95 2.7V21h-4z"></path></svg></a>
-    <a href="https://www.instagram.com/levelupyourmortgages/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"></rect><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"></circle></svg></a>
-    <a href="https://x.com/pauldavidescu" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.17h1.7L7.4 4.74H5.58z"></path></svg></a>
+    <a href="https://www.linkedin.com/in/pauldavidescu/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.6 4.78 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.95 1.33-1.95 2.7V21h-4z"/></svg></a>
+    <a href="https://www.instagram.com/levelupyourmortgages/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg></a>
+    <a href="https://x.com/pauldavidescu" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.17h1.7L7.4 4.74H5.58z"/></svg></a>
   </div>
   <address>2248 York Avenue<br>Vancouver, BC V6K 1C6<br>Canada</address>
   <p class="sf-tag"><b>Level up your relationships, wellness and career</b> with people playing the long game.</p>
@@ -791,8 +792,8 @@ body.editing [data-photo]{outline:1.5px dashed rgba(196,200,106,.8);outline-offs
   </nav>
   <p class="sf-copy">© 2026 Level Up Advisors Inc. · Level Up Club, Vancouver, BC</p>
 </div></footer>
-<nav id="tabbar" aria-label="Main"><a href="#welcome" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"></path></svg><span>Home</span></a><a href="#lunch" data-tab="lunch" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.5-3 4-3 7v3h3"></path></svg><span>Lunches</span></a><a href="#experiences" data-tab="exp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5z"></path></svg><span>Experiences</span></a><a href="#welcome" data-tab="people"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"></path><circle cx="17" cy="9" r="2.5"></circle><path d="M16 14.2c2.4-.3 4.1 1.3 4.6 4.3"></path></svg><span>People</span></a><a href="#profile-edit" data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="10" r="3"></circle><path d="M6.5 18.2c1.2-2.2 3.1-3.2 5.5-3.2s4.3 1 5.5 3.2"></path></svg><span>Profile</span></a></nav>
-<div class="toast" id="toast" hidden=""></div>
+<nav id="tabbar" aria-label="Main"></nav>
+<div class="toast" id="toast" hidden></div>
 
 <script type="application/json" id="lu-edits">{"v":1,"at":1798043000000,"views":{"welcome":{"text":{},"order":{},"img":{}},"home":{"text":{"E1":"Good morning, Tao. Your year is on track."},"order":{}},"lunch":{"text":{},"order":{},"img":{}},"members-admin":{"text":{},"order":{},"img":{}},"events-admin":{"text":{},"order":{},"img":{}},"wip":{"text":{},"order":{},"img":{}},"splash-draft":{"text":{},"order":{},"img":{}}}}</script>
 <script>
@@ -1214,6 +1215,7 @@ V.lunch = () => (lunchReady()?memberHome():"") + `<i data-lu-scope="lunch" hidde
     <div class="ln-card" id="ln-card">${lunchForm("lunch")}</div>
   </section>
 
+
   <section class="stack" style="gap:14px">
     <div class="stack" style="gap:4px"><span class="eyebrow">Around the table</span><h2>Go deeper than the transaction.</h2></div>
     <div class="ln-gallery">
@@ -1388,7 +1390,7 @@ function lunchConfirm(L){
     <header class="lnm-top" style="${hero?`background-image:linear-gradient(180deg,rgba(10,20,28,.25),rgba(10,20,28,.85)),url('${hero}')`:""}">
       <span class="eyebrow">Last step${first?" · "+esc(first):""}</span>
       <h2 id="lnm-h">Please confirm the below to book.</h2>
-      <dl class="lnm-when">${exp?`<div><dt>Experience</dt><dd>${esc(expName(L))}</dd></div>`:""}<div><dt>Date</dt><dd>${esc(L.d)}</dd></div><div><dt>Time</dt><dd>${esc(L.t)}</dd></div><div><dt>${exp?"Where":"Restaurant"}</dt><dd class="ln-place">${lunchPlace(L)}</dd></div></dl>
+      <dl class="lnm-when">${exp?`<div><dt>Experience</dt><dd>${esc(expName(L))}</dd></div>`:""}<div><dt>Date</dt><dd>${esc(L.d)}</dd></div><div><dt>Time</dt><dd>${esc(L.t)}</dd></div><div><dt>${exp?"Where":"Restaurant"}</dt><dd class="ln-place">${lunchPlace(L)}</dd></div></dl>${exp&&evTicket(L)?`<p class="lnm-ticket">${evTicketLink(L)}</p>`:""}
     </header>
     <div class="lnm-body" id="lnm-body">
       <div class="lnm-grid">
@@ -1599,7 +1601,12 @@ function seatPreviewHTML(L,i){
   </div></div>`;
 }
 /* Admin copy only: the after-lunch recap email. Content comes from SEAT_REAL.recaps (admin snapshot), never the public build. */
-function recapReal(id){ const r=window.SEAT_REAL; return r&&r.recaps&&r.recaps[id]||null; }
+function recapReal(id){ const r=window.SEAT_REAL, R=r&&r.recaps&&r.recaps[id]; if(!R) return null;
+  const L=LUNCHES.find(l=>l.id===id); return L?Object.assign({},R,{subject:`Level Up Lunch Follow Throughs: ${L.restaurant}, ${L.d}`}):R; }
+/* The lunch after this one, e.g. "Kits lunch Friday Jan 29" */
+const RECAP_DAYS={Mon:"Monday",Tue:"Tuesday",Wed:"Wednesday",Thu:"Thursday",Fri:"Friday",Sat:"Saturday",Sun:"Sunday"};
+function recapNext(id){ const L=LUNCHES.find(l=>l.id===id), n=lunchList().filter(l=>l.iso>(L?L.iso:"")).sort((a,b)=>a.iso<b.iso?-1:1)[0]; if(!n) return "";
+  const hood=String(n.hood||"").replace(/^Kitsilano$/i,"Kits"), parts=String(n.d||"").split(" "); return `${hood?hood+" ":""}lunch ${RECAP_DAYS[parts[0]]||parts[0]} ${parts.slice(1).join(" ")}`.trim(); }
 function recapKey(){ return "recap:"+(SEAT.lunch||""); }
 function recapCC(R){ return (R.people||[]).map(p=>String(p.email||"").trim()).filter(e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)&&e.toLowerCase()!==String(R.to||"").toLowerCase()); }
 function recapEmail(R){
@@ -1619,9 +1626,12 @@ function recapEmail(R){
     return (p?row(p):`<p style="margin:14px 0 2px"><b>${h(n)}</b></p>`)+`<p style="margin:0 0 2px">${line}</p>`+asks(p); }).join("")+
     people.filter(p=>!used.has(p.name)).map(p=>row(p)+asks(p)).join("");
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#14212B;max-width:600px">`+
-    `<p style="margin:0 0 8px">Hey everyone,</p><p style="margin:0 0 8px">${h(R.intro)}</p>`+recapKudos(R)+
-    H("Highlights from the table")+hl+recapComing(R.coming,A)+
-    `<p style="margin:14px 0 8px">${h(R.closing)}</p><p style="margin:0">See you at the table,</p><p style="margin:12px 0 0">Paul - Level Up Club</p></div>`;
+    `<p style="margin:0 0 8px">Hey Team,</p>`+recapIntro()+recapKudos(R)+
+    H("Your Peer Profiles &amp; Asks")+hl+recapComing(R.coming,A)+
+    `<p style="margin:14px 0 8px">If you can help with anything above, <b>reply all or make the intro</b>. That's what this table is for.</p><p style="margin:0 0 8px">See you at the next experience,</p><p style="margin:12px 0 0">Paul</p></div>`;
+  function recapIntro(){ const L=LUNCHES.find(l=>l.id===SEAT.lunch), day=L?(RECAP_DAYS[String(L.d).split(" ")[0]]||"week"):"week", nx=recapNext(SEAT.lunch);
+    return `<p style="margin:0 0 8px">Thanks for making last ${h(day)}'s lunch${L?" at "+h(L.restaurant):""} what it was...it was special to see you all come together like that.</p>`+
+      `<p style="margin:0 0 8px">Here's a quick recap on follow throughs we can do so the good conversations don't stop at the table - plus ${nx?`the next <b>${h(nx)}</b>`:"the next lunch"} and upcoming experiences you can join.</p>`; }
 }
 /* Coming up: calendar-style cards. Items are {m,d,dow,title,when,text,url,cta,going[]} (old plain-HTML strings still work).
    No background fills: Gmail drops them on our send path, so colour lives in borders and text. */
@@ -1640,7 +1650,7 @@ function recapKudos(R){ if(!/^https:\/\//.test(R.kudos||"")) return "";
   const u=String(R.kudos).replace(/"/g,"&quot;");
   return `<div data-kudos="1" style="background:#F3F5E4;border:1px solid #DCE0B4;border-radius:12px;padding:16px 18px;margin:16px 0">`+
     `<p style="font-size:17px;margin:0 0 6px"><b>Give Peer Kudos</b></p>`+
-    `<p style="margin:0 0 8px">Take 2 min to give kudos to how your peers showed up as a net giver - that's what this community is all about.</p>`+
+    `<p style="margin:0 0 8px">Take 2 min to give kudos to how your peers showed up authentically and in service - that's what this community is all about.</p>`+
     `<p style="margin:0 0 14px;color:#55636D">You can give either by giving awesome feedback (sometimes with kind candour), inspiring great talks, sharing a resource or introduction, or simply a gesture or energy to them that you really appreciated.</p>`+
     kudosBtn(u)+`</div>`; }
 /* Email button that survives Gmail removing background colours: dark text and a solid border, plus a bgcolor attribute */
@@ -1747,6 +1757,10 @@ document.addEventListener("click",e=>{
 /* Event details from the Lunches tab's extra columns (Format, Description, Schedule, Photo). */
 function evLinks(t){ return esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/,"").replace(/\/$/,"")}</a>`); }
 function evPhoto(l){ const m=l.more||{}, src=String(m.Photo||""); return src?`<div class="ev-photo"><img src="${esc(src)}" alt="${esc(expName(l))}" loading="lazy"></div>`:""; }
+/* Ticket page (Eventbrite, Showpass...) for an experience: its Website column. */
+function evTicket(l){ const u=String(l&&l.url||""); if(!isExp(l)||!/^https:\/\//i.test(u)) return null;
+  const host=/eventbrite\./i.test(u)?"Eventbrite":/showpass\./i.test(u)?"Showpass":/lu\.ma|luma\.com/i.test(u)?"Luma":/levelupfest\.com/i.test(u)?"levelupfest.com":"the event page"; return {u,host}; }
+function evTicketLink(l){ const t=evTicket(l); return t?`<a class="ev-ticket" href="${esc(t.u)}" target="_blank" rel="noopener">Full details and tickets on ${esc(t.host)} &#8599;</a>`:""; }
 function evInfo(l,open){
   const m=l.more||{}, f=String(m.Format||"").trim(), d=String(m.Description||"").trim(), sc=String(m.Schedule||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
   if(!f&&!d&&!sc.length) return "";
@@ -2240,7 +2254,7 @@ document.addEventListener("click",e=>{
 });
 function pickCard(l,exp,mine,u,openInfo){ const pr=String((l.more||{}).Price||""), got=mine.includes(l.id);
       return `<div class="ln-pick${got?" got":""}">${exp?evPhoto(l):""}
-      <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>${exp?evInfo(l,openInfo):""}
+      <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>${exp?evInfo(l,openInfo)+evTicketLink(l):""}
       <div class="ln-pick-row"><span class="left${got?" booked":""}">${got?"✓ You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out · ${l.of}/${l.of} ${u}`}</span>
       ${exp?`<button class="btn ghost ln-invite" type="button" data-evinvite="${esc(l.id)}">Invite a friend</button>`:""}${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button>`}</div>
     </div>`; }
@@ -2922,12 +2936,11 @@ document.addEventListener("click",e=>{const a=e.target.closest("a[data-top]");if
 document.addEventListener("submit",e=>{if(e.target.id==="signin"){e.preventDefault();signIn()}});
 function signIn(){ if(LIVE.on){ if(LIVE.uid){ location.hash="profile-edit"; return; } LIVE.pending="profile"; liveOpen((document.getElementById("em")||{}).value); return; } signedIn=true;location.hash="profile-edit";toast(ME.saved?"Welcome back, "+ME.name+".":"Welcome, "+ME.name+". We pre-filled your profile. Check it and save.")}
 /* Deep link to one event (used in recap emails): #experiences/E1 or #lunch/L3 picks it, then shows its page */
-function deepPick(){ const m=location.hash.match(/^#(lunch|experiences)\/([A-Za-z]\d{1,3})$/); if(!m) return false; lunchPickSet(m[2].toUpperCase()); history.replaceState(null,"","#"+m[1]); return true; }
+function deepPick(){ const m=location.hash.match(/^#(lunch|experiences)\/([A-Za-z]\d{1,3})$/); if(!m) return false; history.replaceState(null,"","#event/"+m[2].toUpperCase()); return true; }
 deepPick();
 window.addEventListener("hashchange",()=>{deepPick();render();window.scrollTo(0,0)});
 if(!location.hash){try{const l=localStorage.getItem("lulz-last");if(signedIn&&l&&V[l])location.hash=l}catch(e){}}
 liveLoad();
 render();
 </script>
-
 </body></html>
