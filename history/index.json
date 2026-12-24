@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: Approve button without confirm dialog",
+   "change": "Club: Level Up Club stamp logo (favicon, home-screen icon, member stamp)",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798099361,
-   "commit": "2507b82"
+   "downAt": 1798099441,
+   "commit": "603e94d"
   },
   {
    "page": "club/index.html",
