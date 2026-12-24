@@ -2148,7 +2148,6 @@ function todoBuild(){
 async function todoApprove(row,btn){
   const x=(MBA.rows||[]).find(r=>r.row===row), c=MBA.head.indexOf(MS_COL); if(!x||c<0) return toast('The Profiles tab needs a "'+MS_COL+'" column.');
   const nm=String(mbGet(x,MB_P.full)||"").split(/\s+/)[0], d=new Date(), v=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  if(!confirm("Approve "+(mbGet(x,MB_P.full)||"this member")+" as a Level Up Club member?")) return;
   btn.disabled=true; btn.textContent="Approving…";
   try{ const m=await evaMcp(); await m.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`Profiles!${colA1(c)}${row}`,values:[["'"+v]]}); x.r[c]=v;
     toast(nm+" is approved. Their profile now shows Member since today."); todoBuild(); render(); }
