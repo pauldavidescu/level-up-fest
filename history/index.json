@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: shorter main page lead; pain points and benefits collapse to headers",
+   "change": "Club: Learn more link on experience cards to the event page",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798100201,
-   "commit": "a77792d"
+   "downAt": 1798100333,
+   "commit": "0b9b49d"
   },
   {
    "page": "club/index.html",
