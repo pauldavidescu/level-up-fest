@@ -29,6 +29,18 @@
   {
    "page": "faq.html",
    "name": "FAQ",
+   "file": "/history/faq/2026-12-24.html",
+   "live": "/faq.html",
+   "headline": "FAQ \u2014 Level Up Fest \u00b7 Sat Nov 21, 2026",
+   "change": "Corrections: 80 guests, breathwork, new hero photo; move FAQ+Charity off home to faq.html",
+   "from": "2026-12-02",
+   "down": "2026-12-24",
+   "downAt": 1798096354,
+   "commit": "2d631e5"
+  },
+  {
+   "page": "faq.html",
+   "name": "FAQ",
    "file": "/history/faq/2026-12-02.html",
    "live": "/faq.html",
    "headline": "FAQ \u2014 Level Up Fest \u00b7 Sat Nov 21, 2026",
@@ -73,6 +85,18 @@
    "down": "2026-11-07",
    "downAt": 1794117903,
    "commit": "318316f"
+  },
+  {
+   "page": "club/index.html",
+   "name": "Level Up Club",
+   "file": "/history/club/2026-12-24.html",
+   "live": "/club/",
+   "headline": "Level Up your relationships, wellness, and career in the same room.",
+   "change": "Club: Why photo also shows on levelupclub.ca",
+   "from": "2026-12-23",
+   "down": "2026-12-24",
+   "downAt": 1798096354,
+   "commit": "a665453"
   },
   {
    "page": "club/index.html",
@@ -193,6 +217,18 @@
    "down": "2026-12-11",
    "downAt": 1797052778,
    "commit": "bfdcb1e"
+  },
+  {
+   "page": "index.html",
+   "name": "Level Up Fest home",
+   "file": "/history/home/2026-12-24.html",
+   "live": "/",
+   "headline": "Move To A Tomorrow Of Your Design.",
+   "change": "Add Paul's opening speech video to Volume 1 Recap",
+   "from": "2026-12-12",
+   "down": "2026-12-24",
+   "downAt": 1798096354,
+   "commit": "29d1fab"
   },
   {
    "page": "index.html",
@@ -485,6 +521,18 @@
   {
    "page": "why.html",
    "name": "Why",
+   "file": "/history/why/2026-12-24.html",
+   "live": "/why.html",
+   "headline": "Why Level Up Fest \u2014 Nov 21, 2026",
+   "change": "Auto-sync from artifact edits",
+   "from": "2026-12-11",
+   "down": "2026-12-24",
+   "downAt": 1798096354,
+   "commit": "7b38de0"
+  },
+  {
+   "page": "why.html",
+   "name": "Why",
    "file": "/history/why/2026-12-11.html",
    "live": "/why.html",
    "headline": "Why Level Up Fest \u2014 Nov 21, 2026",
@@ -601,6 +649,18 @@
    "down": "2026-10-15",
    "downAt": 1792128542,
    "commit": "ef7cfe4"
+  },
+  {
+   "page": "club/privacy/index.html",
+   "name": "club/privacy/index.html",
+   "file": "/history/club-privacy/2026-12-24.html",
+   "live": "/club/privacy/",
+   "headline": "Privacy Policy",
+   "change": "Club: privacy policy covers recordings, photos, payments and Level Up Advisors Inc.",
+   "from": "2026-12-22",
+   "down": "2026-12-24",
+   "downAt": 1798096354,
+   "commit": "47fda60"
   },
   {
    "page": "club/privacy/index.html",
