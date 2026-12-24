@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: new members start In review (Member since column), approved members get a Member since stamp, admin Approve button",
+   "change": "Club: Approve button without confirm dialog",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798099040,
-   "commit": "6390c1a"
+   "downAt": 1798099361,
+   "commit": "2507b82"
   },
   {
    "page": "club/index.html",
