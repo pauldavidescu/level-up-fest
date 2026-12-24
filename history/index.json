@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: Hosts row on Polar Bear Swim (Bebeyana A., Paul D., Jordan W.)",
+   "change": "Club: rewrite profile FAQs (what it's for, who can see it)",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798099540,
-   "commit": "b528077"
+   "downAt": 1798099656,
+   "commit": "321467a"
   },
   {
    "page": "club/index.html",
