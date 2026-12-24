@@ -32,11 +32,11 @@
    "file": "/history/faq/2026-12-24.html",
    "live": "/faq.html",
    "headline": "FAQ \u2014 Level Up Fest \u00b7 Sat Nov 21, 2026",
-   "change": "Corrections: 80 guests, breathwork, new hero photo; move FAQ+Charity off home to faq.html",
-   "from": "2026-12-02",
+   "change": "Add Google Analytics (GTM-N7GCCR64) to Fest and Club pages, club screen and click tracking, privacy policy note; sync keeps the tag",
+   "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798096354,
-   "commit": "2d631e5"
+   "downAt": 1798096559,
+   "commit": "1e8d8ef"
   },
   {
    "page": "faq.html",
@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: Why photo also shows on levelupclub.ca",
-   "from": "2026-12-23",
+   "change": "Add Google Analytics (GTM-N7GCCR64) to Fest and Club pages, club screen and click tracking, privacy policy note; sync keeps the tag",
+   "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798096354,
-   "commit": "a665453"
+   "downAt": 1798096559,
+   "commit": "1e8d8ef"
   },
   {
    "page": "club/index.html",
@@ -224,11 +224,11 @@
    "file": "/history/home/2026-12-24.html",
    "live": "/",
    "headline": "Move To A Tomorrow Of Your Design.",
-   "change": "Add Paul's opening speech video to Volume 1 Recap",
-   "from": "2026-12-12",
+   "change": "Add Google Analytics (GTM-N7GCCR64) to Fest and Club pages, club screen and click tracking, privacy policy note; sync keeps the tag",
+   "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798096354,
-   "commit": "29d1fab"
+   "downAt": 1798096559,
+   "commit": "1e8d8ef"
   },
   {
    "page": "index.html",
@@ -524,11 +524,11 @@
    "file": "/history/why/2026-12-24.html",
    "live": "/why.html",
    "headline": "Why Level Up Fest \u2014 Nov 21, 2026",
-   "change": "Auto-sync from artifact edits",
-   "from": "2026-12-11",
+   "change": "Add Google Analytics (GTM-N7GCCR64) to Fest and Club pages, club screen and click tracking, privacy policy note; sync keeps the tag",
+   "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798096354,
-   "commit": "7b38de0"
+   "downAt": 1798096559,
+   "commit": "1e8d8ef"
   },
   {
    "page": "why.html",
