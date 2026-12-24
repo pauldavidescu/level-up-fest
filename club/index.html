@@ -1979,6 +1979,31 @@ function kdFromRows(full){ let rows=[]; try{ rows=MBA.rows||[]; }catch(e){} cons
   rows.forEach(g=>{ const P=kdParse(mbGet(g,"Kudos: Gave most")); if(!P||kdFold(mbGet(g,MB_P.full))===me) return; const gid=mbGet(g,MB_P.id)||mbGet(g,MB_P.email);
     P.items.forEach(it=>{ if(same(it.name)) out.push({k:P.lunch+"|"+gid+"|"+kdFold(it.name),from:it.anon?"":mbGet(g,MB_P.full),why:it.why,anon:it.anon,pub:it.pub,lunch:P.lunch,date:P.date}); }); });
   return out; }
+/* ---------- Analytics: Google tag (Tag Manager GTM-N7GCCR64, which holds GA4 G-VVGYYT7X8G). Loads only on the public sites
+   (levelupfest.com, levelupclub.ca), never in the admin artifact or ?prototype. Each club screen is sent as its own page view
+   (/club/why, /club/lunch, /club/event/E1; member and kudos ids are never sent). Key actions are sent as events. ---------- */
+var LU_GA_ON=/(^|\.)levelupfest\.com$|(^|\.)levelupclub\.ca$/.test(location.hostname)&&!/[?&]prototype/.test(location.search);
+window.dataLayer=window.dataLayer||[];
+function gtag(){ window.dataLayer.push(arguments); }
+if(LU_GA_ON){ gtag("js",new Date()); const s=document.createElement("script"); s.async=true; s.src="https://www.googletagmanager.com/gtm.js?id=GTM-N7GCCR64"; document.head.appendChild(s); }
+var LU_LAST_VIEW="";
+function luTrack(name,params){ if(LU_GA_ON) try{ gtag("event",name,params||{}); }catch(e){} }
+function luTrackView(v){
+  if(!LU_GA_ON) return;
+  const h=(location.hash||"").slice(1), path=/^event\/[A-Za-z0-9_-]+$/.test(h)?h:(v||"lunch");
+  if(path===LU_LAST_VIEW) return; LU_LAST_VIEW=path;
+  const base=/levelupclub\.ca$/.test(location.hostname)?"":"/club";
+  luTrack("page_view",{page_location:location.origin+base+"/"+path,page_title:"Level Up Club · "+path});
+  if(v==="why") setTimeout(()=>{ const end=document.querySelector(".why-host"); if(!end||!window.IntersectionObserver) return;
+    const io=new IntersectionObserver(es=>{ if(es.some(x=>x.isIntersecting)){ luTrack("why_read_to_end"); io.disconnect(); } }); io.observe(end); },300);
+}
+document.addEventListener("click",e=>{
+  if(!LU_GA_ON||!e.target.closest) return;
+  const b=e.target.closest("[data-lnbook]"); if(b){ luTrack("book_click",{event_id:b.dataset.lnbook||""}); return; }
+  const a=e.target.closest("a[href]"); if(!a) return; const href=a.getAttribute("href")||"";
+  if(/cal\.com\//.test(href)) luTrack("book_call_click",{link_text:(a.textContent||"").trim().slice(0,60)});
+  else if(/podcasts\.apple\.com/.test(href)) luTrack("podcast_click");
+},true);
 /* ---------- Things I do in my sleep: up to 3 skills a member is passionate about sharing at the next lunch. Saved to Profiles "Skills: In my sleep" ("; " between). Shown on Paul's profile only for now. ---------- */
 const SK_COL="Skills: In my sleep", SK_MAX=3, SK={q:"",t:0};
 const SK_LIST=["Accounting","Applying for Grants","Artificial Intelligence","Biohacking","Blockchain","Brand Strategy","Business Development","Business Strategy","Charity Initiatives","Coaching","Content Creation","Copywriting","Creating Community","Customer Success","Cybersecurity","Data Analysis","Day Trading","Digital Marketing","Digital Nomading","E-commerce","Email Marketing","Entrepreneurship","Event Planning","Financial Planning","Fitness Training","Fundraising","Graphic Design","Growth Marketing","Investing","Leadership","Longevity","Marketing","Meditation and Mindfulness","Mentoring","Mortgages","Negotiation","Networking","No-Code Tools","Nutrition","Operations","Personal Branding","Photography","Podcasting","Product Management","Project Management","Public Relations","Public Speaking","Raising Capital","Real Estate","Recruiting","Sales","SEO","Social Media Marketing","Software Development","Startups","Storytelling","Strategic Partnerships","Team Building","Time Management","UX Design","Video Production","Web Design","Wellness","Writing"];
@@ -2037,7 +2062,7 @@ function hostTeaser(){
 function hxSave(){
   const v=id=>String((document.getElementById(id)||{}).value||"").trim();
   const px={[HX_COLS.when]:new Date().toLocaleDateString("en-CA"),[HX_COLS.site]:v("hx-site"),[HX_COLS.service]:v("hx-service"),[HX_COLS.offer]:v("hx-offer")};
-  window.open(PAUL_CAL,"_blank","noopener");
+  window.open(PAUL_CAL,"_blank","noopener"); luTrack("host_offer_submit");
   const prev=Object.assign({},ME.extra); ME.extra=Object.assign({},ME.extra,px);
   if(!LIVE.on){ profileStore(); HX.open=false; HX.msg=""; render(); toast("Saved. Pick a time with Paul in the new tab."); return; }
   const f=ME; HX.saving=true; HX.msg=""; render();
@@ -2609,7 +2634,7 @@ function lunchBook(){
     if(!LIVE.uid){ lunchPickSet(pick); LIVE.pending="lunch"; liveOpen(ME.email); return; }
     const btn=document.querySelector('#ln-form3 button[type="submit"]'); if(btn){ btn.disabled=true; btn.textContent="Booking..."; }
     clubApi("book",{lunchId:pick,name:ME.full,mobile,build:ME.excited,help:lunchVal("ln-help"),give:ME.innate,textsOk:true,bioOk:true,invitedBy:inviteFrom()})
-      .then(j=>done(j.lunch))
+      .then(j=>{ luTrack("book_lunch",{lunch_id:pick}); done(j.lunch); })
       .catch(e=>{ fail(e.message); if(btn){ btn.disabled=false; btn.textContent=btn.dataset.label||"Confirm and book"; } });
     return;
   }
@@ -3196,6 +3221,7 @@ function render(){
   document.querySelectorAll(".roles button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.role===role)));
   $("#rail").innerHTML = NAV[role].map(n=>n[0]==="sep"?`<div class="sep"></div>`:`<a href="#${n[0]}" ${n[0]===v?'aria-current="page"':""}><span>${n[1]}</span>${n[2]?`<span class="ct">${n[2]}</span>`:""}</a>`).join("");
   $("#view").innerHTML = V[v]();
+  luTrackView(v);
   if(window.luAfterRender) luAfterRender(v);
   lunchModalSync(v);
   memberHomeLoad(); hmRecsLoad(); tabbarSync(v); viewAsBar();

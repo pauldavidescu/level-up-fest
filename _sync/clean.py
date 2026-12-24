@@ -96,10 +96,23 @@ def sanitize(html: str) -> str:
     html = _sub(r'(<body\b[^>]*?)\s+class=""', r'\1', html)
     return html
 
+# Level Up Fest only: make sure every synced page carries the Google tag (Tag Manager GTM-N7GCCR64, GA4 G-VVGYYT7X8G).
+# The tag only loads on levelupfest.com / levelupclub.ca, never inside the claude.ai editor. Added 2026-12-24.
+GA_TAG = ("<script data-lu-ga>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
+          "if(/(^|\\.)levelupfest\\.com$|(^|\\.)levelupclub\\.ca$/.test(location.hostname)){gtag('js',new Date());"
+          "var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtm.js?id=GTM-N7GCCR64';"
+          "document.head.appendChild(s);}</script>")
+
+def ensure_ga(html: str) -> str:
+    if 'GTM-N7GCCR64' in html or 'levelupfest' not in html.lower():
+        return html
+    i = mask(html).lower().find('</head>')
+    return html if i < 0 else html[:i] + GA_TAG + '\n' + html[i:]
+
 def main():
     src, dst = sys.argv[1], sys.argv[2]
     raw = open(src, encoding='utf-8').read()
-    out = sanitize(unwrap(raw))
+    out = ensure_ga(sanitize(unwrap(raw)))
     open(dst, 'w', encoding='utf-8').write(out)
     low = mask(out).lower()
     custom = len(CA.findall(mask(out)))
