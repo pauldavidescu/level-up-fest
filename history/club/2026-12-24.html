@@ -1409,27 +1409,11 @@ V.experiences = () => `
     <div class="stack" style="gap:18px">
       <span class="eyebrow">Level Up Experiences</span>
       <h1>Healthy experiences with likeminded business owners.</h1>
-      <p class="lede">Curated events that always deliver health and good people. No more guesswork or rolling to events solo. Every event is a compounding investment into your health and deeper relationships.</p>
-      <div class="ln-seat"><span class="ic">✉</span><div><b>We pod you on purpose.</b><p class="small" style="margin-top:2px">Two days before, we email you your pod of five and their short profiles. They get yours. You never walk in alone.</p></div></div>
+      <p class="lede">Curated events that always deliver health and good people. No more rolling to events solo.</p>
       <div class="row"><a class="btn" href="#experiences" data-lnfocus="1" style="background:var(--olive);color:#1b1d08;text-decoration:none">Book my spot</a><a class="btn ghostw" href="#experiences" data-lnhow="1">How it works</a></div>
       <p class="small">Not a member yet? You're welcome once as a guest.</p>
     </div>
     <div class="ln-card" id="ln-card">${lunchForm("exp")}</div>
-  </section>
-
-  <section class="ln-dark stack" style="gap:16px">
-    <h2>Wellness events are great... until you go alone. Sound familiar?</h2>
-    <div class="grid g3">
-      <div class="q">You show up solo, hover near the snacks, and leave before anything real happens.</div>
-      <div class="q">The event is great, but everyone scatters the second it ends and you never see them again.</div>
-      <div class="q">You keep meaning to try the cold plunge, the sauna or the run club, but it never happens on your own.</div>
-    </div>
-    <div class="ln-turn"><p class="kick">It doesn't have to be like this.</p><h3>Every experience levels up your health and your people. Usually your business too.</h3></div>
-    <div class="grid g3 ln-fix">
-      <section class="stack"><h3>Health built in</h3><p class="small">Every experience has wellness at its core: a plunge, a sauna, breathwork, a run or a nourishing meal. You leave feeling better than you arrived.</p></section>
-      <section class="stack"><h3>Your pod before you arrive</h3><p class="small">We place you in a pod of five and email you who's in it. A facilitator kicks things off with a few guided questions, so conversation goes deep fast.</p></section>
-      <section class="stack"><h3>Compounding, not one-off</h3><p class="small">The same faces show up at lunches, experiences and Squads, so every event builds on the last. Your profile keeps a timeline of every event you've shown up to.</p></section>
-    </div>
   </section>
 
   <section class="stack" style="gap:14px">
@@ -1451,6 +1435,25 @@ V.experiences = () => `
     </div>
   </section>
 
+  <section class="ln-dark stack" style="gap:16px">
+    <div class="ln-top"><h2>Wellness events are great... until you go alone. Sound familiar?</h2><p class="kick">It doesn't have to be like this.</p></div>
+    <div class="grid g3 ln-pairs">
+      <details class="ln-pair"><summary class="pain-sum"><h3 class="pain-h">Showing Up Solo</h3><span class="pain-ch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <p class="pain-p">You show up alone, hover near the snacks, and leave before anything real happens.</p>
+        <details class="ln-fixd"><summary class="ln-more">How we fix it <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="ln-sol"><h3>Your pod before you arrive</h3><p class="small">We place you in a pod of five and email you who's in it. A facilitator kicks things off with a few guided questions, so conversation goes deep fast.</p></div></details></details>
+      <details class="ln-pair"><summary class="pain-sum"><h3 class="pain-h">Everyone Scatters After</h3><span class="pain-ch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <p class="pain-p">The event is great, but everyone scatters the second it ends and you never see them again.</p>
+        <details class="ln-fixd"><summary class="ln-more">How we fix it <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="ln-sol"><h3>Compounding, not one-off</h3><p class="small">The same faces show up at lunches, experiences and Squads, so every event builds on the last. Your profile keeps a timeline of every event you've shown up to.</p></div></details></details>
+      <details class="ln-pair"><summary class="pain-sum"><h3 class="pain-h">Good Intentions, Never Booked</h3><span class="pain-ch"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <p class="pain-p">You keep meaning to try the cold plunge, the sauna or the run club, but it never happens on your own.</p>
+        <details class="ln-fixd"><summary class="ln-more">How we fix it <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="ln-sol"><h3>Health built in</h3><p class="small">Every experience has wellness at its core: a plunge, a sauna, breathwork, a run or a nourishing meal. You leave feeling better than you arrived.</p></div></details></details>
+    </div>
+    <h3 class="ln-close">Every experience levels up your health and your people. Usually your business too.</h3>
+  </section>
+
   <section class="panel ln-host">
     <div class="ph" data-photo="exp-host"><img src="${LN_HOST_IMG}" alt="Paul Davidescu"></div>
     <div class="stack" style="gap:6px">
@@ -1467,12 +1470,16 @@ V.experiences = () => `
   <section class="ln-faqs stack" style="gap:6px">
     <h2>FAQs</h2>
     <div class="ln-faq">
+      <details><summary>How are pods chosen?</summary><p class="small muted">We pod you on purpose, matched on shared goals and interests. Two days before, we email you your pod and their short profiles, and they get yours. You never walk in alone.</p></details>
       <details><summary>Can I come if I'm not a member?</summary><p class="small muted">Yes, once, as a guest. It's the best way to see if it's your crowd.</p></details>
       <details><summary>Do I need to be fit or experienced?</summary><p class="small muted">No. Every activity has an easy option, and first-timers are the point.</p></details>
       <details><summary>What does it cost?</summary><p class="small muted">It depends on the experience. The price is listed on each one above.</p></details>
       <details><summary>Can I bring a friend?</summary><p class="small muted">Yes. Send them the link so they make a profile and book their own spot, then tell us and we'll put you in the same pod.</p></details>
       <details><summary>What should I bring?</summary><p class="small muted">We email what to bring with your pod, for example a towel and swimsuit for a plunge.</p></details>
       <details><summary>What if I can't make it?</summary><p class="small muted">Reply to your pod email and let us know, so someone else can take your spot.</p></details>
+      <details><summary>What happens with my profile?</summary><p class="small muted">It's mainly there to create better offline experiences and match you with the right people at an event or lunch. We may also use it to recommend people you should try to meet at events.</p></details>
+      <details><summary>Who can see my profile?</summary><p class="small muted">Right now, only members. It isn't posted publicly. If there's anything you'd rather hide from other members, that's fine: just let us know.</p></details>
+      <details><summary>How do you approve new members?</summary><p class="small muted">We keep it broad. We look for people who are recommended by a current member, fit the values of Level Up Club, and resonate with our founding story and who this club is meant for. We prioritize people who are taking leadership in their local communities and who have something unique to offer: skills, ideas, knowledge they want to share, or special offers from their business they'd be open to sharing with members on an opt-in basis.</p></details>
     </div>
   </section>
   <p class="small muted" style="text-align:center">A Level Up Advisors community. Take care of your current self, your future potential, and your people.</p>`;
