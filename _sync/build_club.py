@@ -94,8 +94,8 @@ def main(src, out):
     rep('document.body.classList.toggle("guest",role==="guest"||role==="lunch"||role==="exp"||(LIVE.on&&!LIVE.admin));',
         'document.body.classList.add("guest");')
     # Profile: keep the member card and About me; drop the example Road to Fest, meetup log and Life Team.
-    body = re.sub(r'(\n  </section>)\n\n  <section class="panel stack">\n      <div class="spread"><h2>Road to Level Up Fest.*?\n  </section>`;\n\};',
-                  r'\1`;\n};', body, count=1, flags=re.S)
+    body = re.sub(r'(\n  </section>)\n\n  <section class="panel stack">\n      <div class="spread"><h2>Road to Level Up Fest.*?\n  </section>((?:\n  \$\{[A-Za-z]+\(\)\})*)`;\n\};',
+                  r'\1\2`;\n};', body, count=1, flags=re.S)
     rep('  const {fullChecks,ready,tables} = profNums();\n', '')
     for gone in ["Road to Level Up Fest", "Every time you showed up", "Your Life Team might already exist",
                  "Pool statement", "Data charter", "$200", "Splash draft"]:
