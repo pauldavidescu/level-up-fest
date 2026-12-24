@@ -708,6 +708,9 @@ input:focus::placeholder,textarea:focus::placeholder{color:transparent}
 .jn-col{border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
 .jn-col.no{background:var(--sunk);color:var(--muted)}.jn-col.no b{color:var(--fg)}
 .jn-col.yes{background:#14212B;color:#fff}.jn-col.yes b{color:#E3F25C}
+.jn-col summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}.jn-col summary::-webkit-details-marker{display:none}
+.jn-ch{width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);margin:-4px 4px 0;opacity:.7;transition:transform .2s}.jn-col[open] .jn-ch{transform:rotate(225deg);margin-top:4px}
+.jn-col[open] summary{margin-bottom:6px}.jn-cols{align-items:start}
 .jn-col ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.4}
 .jn-col li{position:relative;padding-left:26px}
 .jn-col li::before{position:absolute;left:0;top:0;font-weight:800}
@@ -2892,16 +2895,16 @@ function joinPitch(btns){
     <small>Free profile. Google, LinkedIn or your email, about a minute.</small>
   </section>
   <section class="jn-why">
-    <p class="jn-lead">You become the average of the five people you spend the most time with. Working solo from home or partying with old friends that don't prioritize work, health, and self growth <b>keeps you as average.</b></p>
+    <p class="jn-lead">You become the average of the five people you spend the most time with. <b>Choose them on purpose.</b></p>
     <div class="jn-cols">
-      <div class="jn-col no"><b>Going at it alone looks like</b><ul>
+      <details class="jn-col no"><summary><b>Going at it alone</b><span class="jn-ch" aria-hidden="true"></span></summary><ul>
         <li>Your success and happiness resting on your shoulders alone</li>
         <li>Hit-or-miss networking events with strangers</li>
-        <li>Referral groups that feel like a second job</li></ul></div>
-      <div class="jn-col yes"><b>The Level Up way</b><ul>
+        <li>Referral groups that feel like a second job</li></ul></details>
+      <details class="jn-col yes"><summary><b>The Level Up way</b><span class="jn-ch" aria-hidden="true"></span></summary><ul>
         <li>Healthy, fun experiences, already planned for you</li>
         <li>People invested in your success as a human and a leader</li>
-        <li>Familiar faces once a month, or a squad that has your back every week</li></ul></div>
+        <li>Familiar faces once a month, or a squad that has your back every week</li></ul></details>
     </div>
   </section>`;
 }
