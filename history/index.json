@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Add Google Analytics (GTM-N7GCCR64) to Fest and Club pages, club screen and click tracking, privacy policy note; sync keeps the tag",
+   "change": "Analytics: use the standard GA4 tag (G-VVGYYT7X8G) so visits are recorded",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798096559,
-   "commit": "1e8d8ef"
+   "downAt": 1798098439,
+   "commit": "bc67890"
   },
   {
    "page": "club/index.html",

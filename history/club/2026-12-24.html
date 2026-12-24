@@ -1985,10 +1985,11 @@ function kdFromRows(full){ let rows=[]; try{ rows=MBA.rows||[]; }catch(e){} cons
 var LU_GA_ON=/(^|\.)levelupfest\.com$|(^|\.)levelupclub\.ca$/.test(location.hostname)&&!/[?&]prototype/.test(location.search);
 window.dataLayer=window.dataLayer||[];
 function gtag(){ window.dataLayer.push(arguments); }
-if(LU_GA_ON){ gtag("js",new Date()); const s=document.createElement("script"); s.async=true; s.src="https://www.googletagmanager.com/gtm.js?id=GTM-N7GCCR64"; document.head.appendChild(s); }
+if(LU_GA_ON){ gtag("js",new Date()); gtag("config","G-VVGYYT7X8G",{send_page_view:false}); const s=document.createElement("script"); s.async=true; s.src="https://www.googletagmanager.com/gtag/js?id=G-VVGYYT7X8G"; document.head.appendChild(s); setTimeout(()=>{ if(window.LU_CUR_V) luTrackView(window.LU_CUR_V); },0); }
 var LU_LAST_VIEW="";
 function luTrack(name,params){ if(LU_GA_ON) try{ gtag("event",name,params||{}); }catch(e){} }
 function luTrackView(v){
+  window.LU_CUR_V=v;
   if(!LU_GA_ON) return;
   const h=(location.hash||"").slice(1), path=/^event\/[A-Za-z0-9_-]+$/.test(h)?h:(v||"lunch");
   if(path===LU_LAST_VIEW) return; LU_LAST_VIEW=path;
