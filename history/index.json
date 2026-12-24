@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: show who's going on lunches and experiences (going.json)",
+   "change": "Club: new members start In review (Member since column), approved members get a Member since stamp, admin Approve button",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798098942,
-   "commit": "7c67822"
+   "downAt": 1798099040,
+   "commit": "6390c1a"
   },
   {
    "page": "club/index.html",
