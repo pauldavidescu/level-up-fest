@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: member profiles are members-only (others see photo, first name + initial, apply or sign in)",
+   "change": "Club: every external link opens in a new tab",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798100525,
-   "commit": "b81ff28"
+   "downAt": 1798100569,
+   "commit": "c40a000"
   },
   {
    "page": "club/index.html",
