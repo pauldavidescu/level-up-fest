@@ -2040,6 +2040,10 @@ const LD_Q=["You do not rise to the level of your goals. You fall to the level o
 let LD_I=(()=>{ try{ return +(sessionStorage.getItem("luq")||Math.floor(Math.random()*5)); }catch(e){ return 0; } })();
 function ldQuote(){ const q=LD_Q[LD_I%LD_Q.length]; LD_I++; try{ sessionStorage.setItem("luq",LD_I%LD_Q.length); }catch(e){}
   return `<figure class="ldq"><blockquote>${q}</blockquote><figcaption>James Clear, <i>Atomic Habits</i></figcaption></figure>`; }
+/* External links always open in a new tab (Paul, 2026-12-24): catches any link to another site that was written without target. */
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[href]"); if(!a||document.body.classList.contains("editing")) return;
+  let u; try{ u=new URL(a.getAttribute("href"),location.href); }catch(err){ return; }
+  if(/^https?:$/.test(u.protocol)&&u.host!==location.host&&!/levelupclub\.ca$|levelupfest\.com$/.test(u.host)&&a.target!=="_blank"){ a.target="_blank"; a.rel="noopener"; } },true);
 /* ---------- Analytics: Google tag (Tag Manager GTM-N7GCCR64, which holds GA4 G-VVGYYT7X8G). Loads only on the public sites
    (levelupfest.com, levelupclub.ca), never in the admin artifact or ?prototype. Each club screen is sent as its own page view
    (/club/why, /club/lunch, /club/event/E1; member and kudos ids are never sent). Key actions are sent as events. ---------- */
