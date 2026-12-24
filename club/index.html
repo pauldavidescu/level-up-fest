@@ -402,6 +402,7 @@ body.viewas{padding-top:52px}
 .gw.pend{background:transparent;border:1.5px dashed #E0A93B;color:var(--muted)}.gw.pend img,.gw.pend .gw-i{filter:grayscale(1);opacity:.6}
 .ldq{margin:0 auto 18px;max-width:520px;text-align:center;padding:22px 20px 18px;border-radius:20px;background:#2F7DB0;color:#fff;position:relative;animation:ldqIn .5s ease both}.ldq::before{content:"\201C";display:block;font-family:Georgia,serif;font-size:56px;line-height:.6;height:24px;color:#C4C86A}.ldq blockquote{margin:0;font-family:Georgia,serif;font-size:19px;line-height:1.45;color:#fff}.ldq figcaption{margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#E3E69A}@keyframes ldqIn{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 .ev-learn{display:block;margin:8px 0 2px;font-size:14px;font-weight:700;color:var(--blue-ink);text-decoration:none}.ev-learn:hover{text-decoration:underline}
+.mgate{max-width:420px;margin:24px auto;text-align:center;align-items:center;gap:10px}.mgate .avatar{margin:0 auto}.mgate h2{margin:4px 0 0}.mgate p{margin:0}
 .gw-open{display:inline-block;margin:10px 0 0;padding:5px 10px;border-radius:10px;background:#E6F1F8;color:#1F6494!important;font-size:12px;font-weight:600;line-height:1.35;text-shadow:none!important}
 .gw .hst{font-size:11px;font-weight:700;color:#fff;background:#4E8A3E;border-radius:999px;padding:1px 7px;margin-left:2px}
 .gw .rv{font-size:11px;font-weight:700;color:#8a6d1f;background:#FFF1CC;border-radius:999px;padding:1px 7px}
@@ -3254,7 +3255,14 @@ V.member = () => {
   const back=`<p class="small"><a href="#lunch">← Back to Level Up Lunches</a></p>`;
   if(MEM.err) return `<section class="panel stack" style="max-width:560px;margin:0 auto;gap:10px"><h2>Can't show this profile</h2><p class="muted">${esc(MEM.err)}</p>${back}</section>`;
   const p=MEM.data; if(!p) return `<section class="panel"><p class="muted">Loading profile…</p></section>${ldQuote()}`;
+  if(LIVE.on&&!lunchReady()) return memberGate(p);
   return memberBody(pfPublic(p))+back;
+};
+/* Members-only profiles (Paul, 2026-12-24): someone who isn't signed in with a profile sees only the photo and first name + last initial. */
+function memberGate(p){ const w=String(p.full||"").trim().split(/\s+/), nm=w[0]+(w.length>1?" "+w[w.length-1][0]+".":"");
+  return `<section class="panel stack mgate"><div class="avatar xl o">${/^https:\/\//.test(p.photo||"")?`<img src="${esc(p.photo)}" alt="" referrerpolicy="no-referrer">`:esc((w[0]||"?")[0])}</div>
+    <h2>${esc(nm)}</h2><p class="muted">🔒 You must be a member to view other members' profiles.</p>
+    <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap"><a class="btn" href="#welcome">Apply to join</a><button class="btn ghost" type="button" data-kdsignin="1">I'm a member: sign in</button></div></section>`;
 };
 function memberBody(p){
   const d=p.dba||{}, slash=(p.slash||[]).filter(x=>x&&x.name), first=String(p.full||"").split(/\s+/)[0]||"Member";
