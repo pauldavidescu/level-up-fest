@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Analytics: use the standard GA4 tag (G-VVGYYT7X8G) so visits are recorded",
+   "change": "Club: show who's going on lunches and experiences (going.json)",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798098439,
-   "commit": "bc67890"
+   "downAt": 1798098942,
+   "commit": "7c67822"
   },
   {
    "page": "club/index.html",

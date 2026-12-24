@@ -397,6 +397,7 @@ body.viewas{padding-top:52px}
 .ln-pick-time{font-size:14px;font-weight:600}
 .ln-pick .ln-place{font-size:13px;color:var(--muted)}
 .ln-pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gw-row{display:flex;flex-direction:column;gap:6px;margin:12px 0 6px}.gw-h{font-size:13px;font-weight:600;color:var(--muted)}.gw-list{display:flex;flex-wrap:wrap;gap:6px}.gw{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 3px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);font-size:14px;color:var(--fg);text-decoration:none}a.gw:hover{border-color:var(--muted)}.gw img,.gw-i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}.gw-i{display:inline-grid;place-items:center;background:var(--line);font-size:12px;font-weight:600}.gw-more{padding:3px 11px;color:var(--muted)}
 .ln-pick .left{font-size:13px;font-weight:700;color:var(--olive-ink)}
 .ln-card .ln-booknow,.ln-booknow{width:auto;flex:1 1 160px;font-size:18px;font-weight:800;padding:14px 22px;border-radius:12px;background:var(--olive);color:#1b1d08;border:0;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .ln-booknow:hover{filter:brightness(1.05)}
@@ -1979,6 +1980,18 @@ function kdFromRows(full){ let rows=[]; try{ rows=MBA.rows||[]; }catch(e){} cons
   rows.forEach(g=>{ const P=kdParse(mbGet(g,"Kudos: Gave most")); if(!P||kdFold(mbGet(g,MB_P.full))===me) return; const gid=mbGet(g,MB_P.id)||mbGet(g,MB_P.email);
     P.items.forEach(it=>{ if(same(it.name)) out.push({k:P.lunch+"|"+gid+"|"+kdFold(it.name),from:it.anon?"":mbGet(g,MB_P.full),why:it.why,anon:it.anon,pub:it.pub,lunch:P.lunch,date:P.date}); }); });
   return out; }
+/* ---------- Who's going on lunches and experiences: club/going.json, built from the Bookings tab by Claude.
+   Shows first name + last initial and photo, linking to the member's #m/ profile. Only members who said yes to sharing their bio
+   are named; everyone else is counted as "+N more". No backend call. ---------- */
+var GOING=null;
+function goingInner(id){ const g=(GOING||{})[id]; if(!g) return ""; const ppl=g.people||[], more=g.more||0; if(!ppl.length&&!more) return "";
+  const chip=p=>{ const nm=String(p.n||""), img=p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="gw-i">${esc(nm.charAt(0))}</span>`, inner=`${img}<span>${esc(nm)}</span>`;
+    return /^[a-f0-9]{16,40}$/.test(p.t||"")?`<a class="gw" href="#m/${p.t}">${inner}</a>`:`<span class="gw">${inner}</span>`; };
+  return `<div class="gw-row"><span class="gw-h">Who's going</span><div class="gw-list">${ppl.map(chip).join("")}${more?`<span class="gw gw-more">+${more} more</span>`:""}</div></div>`; }
+function goingSlot(l){
+  if(GOING===null&&LIVE.on){ GOING={}; fetch("going.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ GOING=j||{};
+    document.querySelectorAll("[data-gw]").forEach(el=>{ el.innerHTML=goingInner(el.dataset.gw); }); }).catch(()=>{}); }
+  return `<div data-gw="${esc(l.id)}">${goingInner(l.id)}</div>`; }
 /* ---------- Analytics: Google tag (Tag Manager GTM-N7GCCR64, which holds GA4 G-VVGYYT7X8G). Loads only on the public sites
    (levelupfest.com, levelupclub.ca), never in the admin artifact or ?prototype. Each club screen is sent as its own page view
    (/club/why, /club/lunch, /club/event/E1; member and kudos ids are never sent). Key actions are sent as events. ---------- */
@@ -2521,7 +2534,7 @@ document.addEventListener("click",e=>{
 function pickCard(l,exp,mine,u,openInfo){ const pr=String((l.more||{}).Price||""), got=mine.includes(l.id);
       return `<div class="ln-pick${got?" got":""}">${exp?evPhoto(l):""}
       <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>${exp?evInfo(l,openInfo)+evTicketLink(l):""}
-      <div class="ln-pick-row"><span class="left${got?" booked":""}">${got?"✓ You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out · ${l.of}/${l.of} ${u}`}</span>
+      ${goingSlot(l)}<div class="ln-pick-row"><span class="left${got?" booked":""}">${got?"✓ You're booked":l.left>0?`${l.left} of ${l.of} ${u} left`:`Sold out · ${l.of}/${l.of} ${u}`}</span>
       ${exp?`<button class="btn ghost ln-invite" type="button" data-evinvite="${esc(l.id)}">Invite a friend</button>`:""}${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}" ${l.left>0?"":"disabled"}>${l.left>0?"Book now":"Sold out"}</button>`}</div>
     </div>`; }
 /* Shareable event page: levelupfest.com/club/#event/E1 */
