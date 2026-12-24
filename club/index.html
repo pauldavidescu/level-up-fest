@@ -1995,10 +1995,11 @@ function kdFromRows(full){ let rows=[]; try{ rows=MBA.rows||[]; }catch(e){} cons
    Shows first name + last initial and photo, linking to the member's #m/ profile. Only members who said yes to sharing their bio
    are named; everyone else is counted as "+N more". No backend call. ---------- */
 var GOING=null;
-function goingInner(id){ const g=(GOING||{})[id]; if(!g) return ""; const ppl=g.people||[], more=g.more||0; if(!ppl.length&&!more) return "";
+function goingInner(id){ const g=(GOING||{})[id]; if(!g) return ""; const ppl=g.people||[], more=g.more||0, hosts=g.hosts||[]; if(!ppl.length&&!more&&!hosts.length) return "";
   const chip=p=>{ const nm=String(p.n||""), img=p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="gw-i">${esc(nm.charAt(0))}</span>`, inner=`${img}<span>${p.pend?"⏳ ":""}${esc(nm)}</span>${p.pend?`<span class="rv">In review</span>`:""}`, cls=p.pend?"gw pend":"gw";
     return /^[a-f0-9]{16,40}$/.test(p.t||"")?`<a class="${cls}" href="#m/${p.t}">${inner}</a>`:`<span class="${cls}">${inner}</span>`; };
-  return `<div class="gw-row"><span class="gw-h">Who's going</span><div class="gw-list">${ppl.map(chip).join("")}${more?`<span class="gw gw-more">+${more} more</span>`:""}</div></div>`; }
+  const hostRow=hosts.length?`<div class="gw-row"><span class="gw-h">Hosts</span><div class="gw-list">${hosts.map(chip).join("")}</div></div>`:"";
+  return hostRow+(ppl.length||more?`<div class="gw-row"><span class="gw-h">Who's going</span><div class="gw-list">${ppl.map(chip).join("")}${more?`<span class="gw gw-more">+${more} more</span>`:""}</div></div>`:""); }
 function goingSlot(l){
   if(GOING===null&&LIVE.on){ GOING={}; fetch("going.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ GOING=j||{};
     document.querySelectorAll("[data-gw]").forEach(el=>{ el.innerHTML=goingInner(el.dataset.gw); }); }).catch(()=>{}); }
