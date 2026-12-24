@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: rewrite profile FAQs (what it's for, who can see it)",
+   "change": "Club: FAQ on how new members are approved",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798099656,
-   "commit": "321467a"
+   "downAt": 1798099740,
+   "commit": "144a46f"
   },
   {
    "page": "club/index.html",
