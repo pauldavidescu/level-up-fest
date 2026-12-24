@@ -398,6 +398,16 @@ body.viewas{padding-top:52px}
 .ln-pick .ln-place{font-size:13px;color:var(--muted)}
 .ln-pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .gw-row{display:flex;flex-direction:column;gap:6px;margin:12px 0 6px}.gw-h{font-size:13px;font-weight:600;color:var(--muted)}.gw-list{display:flex;flex-wrap:wrap;gap:6px}.gw{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 3px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);font-size:14px;color:var(--fg);text-decoration:none}a.gw:hover{border-color:var(--muted)}.gw img,.gw-i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}.gw-i{display:inline-grid;place-items:center;background:var(--line);font-size:12px;font-weight:600}.gw-more{padding:3px 11px;color:var(--muted)}
+.gw.pend{background:transparent;border:1.5px dashed #E0A93B;color:var(--muted)}.gw.pend img,.gw.pend .gw-i{filter:grayscale(1);opacity:.6}
+.gw .rv{font-size:11px;font-weight:700;color:#8a6d1f;background:#FFF1CC;border-radius:999px;padding:1px 7px}
+.rvbox{background:#FFF8E6;border:1px solid #F2D58A;border-radius:18px;padding:16px;margin:0 0 16px;color:#1D1D1F}
+.rvbox h3{margin:0 0 2px;font-size:17px;color:#1D1D1F}.rvbox p{margin:0;font-size:14px;color:#4a4a4f}
+.rvsteps{display:flex;margin:14px 0 12px}.rvst{flex:1;text-align:center;font-size:11.5px;color:#6E6E73;position:relative;line-height:1.25}
+.rvst i{display:grid;place-items:center;width:26px;height:26px;margin:0 auto 5px;border-radius:50%;background:#fff;border:2px solid #E3E3E8;font-style:normal;font-weight:700;font-size:13px;position:relative;z-index:1;color:#1D1D1F}
+.rvst.done i{background:#7A9E5B;border-color:#7A9E5B;color:#fff}.rvst.now i{border-color:#E0A93B;background:#FFF1CC}.rvst.now{color:#1D1D1F;font-weight:700}
+.rvst:not(:last-child)::after{content:"";position:absolute;top:13px;left:50%;width:100%;height:2px;background:#E3E3E8}.rvst.done:not(:last-child)::after{background:#7A9E5B}
+.rvbtn{display:flex;align-items:center;justify-content:center;gap:6px;background:#1D1D1F;color:#fff!important;border-radius:999px;padding:11px 16px;font-weight:700;font-size:14px;text-decoration:none}
+.mstamp{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:0 0 12px}.mstamp svg{width:30px;height:30px;flex:none}
 .ln-pick .left{font-size:13px;font-weight:700;color:var(--olive-ink)}
 .ln-card .ln-booknow,.ln-booknow{width:auto;flex:1 1 160px;font-size:18px;font-weight:800;padding:14px 22px;border-radius:12px;background:var(--olive);color:#1b1d08;border:0;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .ln-booknow:hover{filter:brightness(1.05)}
@@ -1985,13 +1995,30 @@ function kdFromRows(full){ let rows=[]; try{ rows=MBA.rows||[]; }catch(e){} cons
    are named; everyone else is counted as "+N more". No backend call. ---------- */
 var GOING=null;
 function goingInner(id){ const g=(GOING||{})[id]; if(!g) return ""; const ppl=g.people||[], more=g.more||0; if(!ppl.length&&!more) return "";
-  const chip=p=>{ const nm=String(p.n||""), img=p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="gw-i">${esc(nm.charAt(0))}</span>`, inner=`${img}<span>${esc(nm)}</span>`;
-    return /^[a-f0-9]{16,40}$/.test(p.t||"")?`<a class="gw" href="#m/${p.t}">${inner}</a>`:`<span class="gw">${inner}</span>`; };
+  const chip=p=>{ const nm=String(p.n||""), img=p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="gw-i">${esc(nm.charAt(0))}</span>`, inner=`${img}<span>${p.pend?"⏳ ":""}${esc(nm)}</span>${p.pend?`<span class="rv">In review</span>`:""}`, cls=p.pend?"gw pend":"gw";
+    return /^[a-f0-9]{16,40}$/.test(p.t||"")?`<a class="${cls}" href="#m/${p.t}">${inner}</a>`:`<span class="${cls}">${inner}</span>`; };
   return `<div class="gw-row"><span class="gw-h">Who's going</span><div class="gw-list">${ppl.map(chip).join("")}${more?`<span class="gw gw-more">+${more} more</span>`:""}</div></div>`; }
 function goingSlot(l){
   if(GOING===null&&LIVE.on){ GOING={}; fetch("going.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ GOING=j||{};
     document.querySelectorAll("[data-gw]").forEach(el=>{ el.innerHTML=goingInner(el.dataset.gw); }); }).catch(()=>{}); }
   return `<div data-gw="${esc(l.id)}">${goingInner(l.id)}</div>`; }
+/* ---------- Membership review (2026-12-24): a profile is approved once Profiles "Member since" has a date. New profiles start
+   with it blank, so they can book and hold a seat but show "In review" until Paul approves them in admin To-do (which writes the date).
+   Existing members were back-filled with their profile-created date. No backend change. ---------- */
+const MS_COL="Member since";
+function msDate(p){ return String(pxGet(p,MS_COL)||"").replace(/^'/,"").trim(); }
+function msPending(){ return LIVE.on&&!!ME.saved&&!msDate(ME); }
+function msNice(d){ const t=Date.parse(d+"T12:00:00"); return isNaN(t)?d:new Date(t).toLocaleDateString("en-CA",{year:"numeric",month:"long",day:"numeric"}); }
+const MS_STAMP=`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#4E8A3E" stroke-width="2.2"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#4E8A3E" stroke-width="1" stroke-dasharray="2 2"/><text x="20" y="24.5" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="12.5" fill="#4E8A3E">LC</text></svg>`;
+function msBanner(){
+  if(!LIVE.on||!ME.saved) return "";
+  const d=msDate(ME);
+  if(d) return `<div class="mstamp" title="Approved Level Up Club member">${MS_STAMP}<span>Member since ${esc(msNice(d))}</span></div>`;
+  const first=String(ME.full||"").split(/\s+/)[0]||"friend", nxt=LUNCHES.filter(l=>(ME.bookings||[]).includes(l.id))[0];
+  const seat=nxt?`Your seat at <b>${esc(/^E/.test(nxt.id)?expName(nxt):"the "+nxt.d+" lunch")}${/^E/.test(nxt.id)?" on "+esc(nxt.d):""}</b> is held while we review.`:`You can still book a lunch or experience. Your seat will be held while we review.`;
+  return `<div class="rvbox"><h3>⏳ Your application is under review</h3><p>Thanks for joining, ${esc(first)}. Paul personally welcomes every new member. ${seat}</p>
+    <div class="rvsteps"><div class="rvst done"><i>✓</i>Profile made</div><div class="rvst ${nxt?"done":""}"><i>${nxt?"✓":"2"}</i>Seat held</div><div class="rvst now"><i>⏳</i>Paul reviewing</div><div class="rvst"><i>4</i>Confirmed</div></div>
+    <a class="rvbtn" href="${PAUL_CAL}" target="_blank" rel="noopener">📞 Speed it up: 15-min call with Paul</a><p style="margin-top:8px;font-size:12.5px;text-align:center">We'll get back to you as soon as we can, usually within 2 days.</p></div>`; }
 /* ---------- Analytics: Google tag (Tag Manager GTM-N7GCCR64, which holds GA4 G-VVGYYT7X8G). Loads only on the public sites
    (levelupfest.com, levelupclub.ca), never in the admin artifact or ?prototype. Each club screen is sent as its own page view
    (/club/why, /club/lunch, /club/event/E1; member and kudos ids are never sent). Key actions are sent as events. ---------- */
@@ -2108,7 +2135,8 @@ function todoBuild(){
     const P=kdParse(mbGet(g,"Kudos: Want to know")); if(P&&P.items.length) items.push({k:"meet:"+P.lunch+":"+kdFold(giver),type:"meet",giver,P});
     const c=String(mbGet(g,"Kudos: Confidential")||"").trim(), m=c.match(/^\[(\S+)\s+([^\]]*)\]\s*([\s\S]*)$/); if(m&&m[3].trim()) items.push({k:"conf:"+m[1]+":"+kdFold(giver),type:"conf",giver,date:m[2],text:m[3].trim()}); });
   const since=Date.now()-14*864e5, dt=v=>{ const t=Date.parse(String(v||"").replace(/^'/,"")); return isNaN(t)?0:t; };
-  rows.forEach(x=>{ const t=dt(mbGet(x,"Profile created")); if(t>since&&!isMe(x)&&mbGet(x,MB_P.full)) items.push({k:"new:"+(mbGet(x,MB_P.id)||mbGet(x,MB_P.email)),type:"new",x,t}); });
+  const hasMs=MBA.head&&MBA.head.indexOf(MS_COL)>=0, pendOf=x=>hasMs&&!String(mbGet(x,MS_COL)||"").replace(/^'/,"").trim();
+  rows.forEach(x=>{ const t=dt(mbGet(x,"Profile created")), pend=pendOf(x); if((pend||t>since)&&!isMe(x)&&mbGet(x,MB_P.full)) items.push({k:"new:"+(mbGet(x,MB_P.id)||mbGet(x,MB_P.email))+(pend?":pend":""),type:"new",x,t,pend}); });
   (MBA.book||[]).forEach(b=>{ const t=dt(mbB(b,"Booked at")); if(t>since&&/^booked$/i.test(mbB(b,"Status")||"Booked")&&!/davidescu/i.test(mbB(b,"Name"))) items.push({k:"book:"+mbB(b,"Booking ID"),type:"book",b,t}); });
   rows.forEach(x=>{ const w=String(mbGet(x,"Host: Interested")||"").replace(/^'/,""); if(w&&!isMe(x)) items.push({k:"host:"+(mbGet(x,MB_P.id)||mbGet(x,MB_P.email))+":"+w,type:"host",x,t:dt(w)}); });
   const order={kudos:0,host:1,conf:2,meet:3,new:4,book:5};
@@ -2117,6 +2145,14 @@ function todoBuild(){
   const a=document.querySelector('#rail a[href="#todo-admin"]'); if(a){ let ct=a.querySelector(".ct"); if(n){ if(!ct){ ct=document.createElement("span"); ct.className="ct"; a.appendChild(ct); } ct.textContent=n; } else if(ct) ct.remove(); }
   if(n&&!TODO.told&&location.hash!=="#todo-admin"){ TODO.told=true; toast(`You have ${n} new to-do${n===1?"":"s"}. See To-do.`); }
 }
+async function todoApprove(row,btn){
+  const x=(MBA.rows||[]).find(r=>r.row===row), c=MBA.head.indexOf(MS_COL); if(!x||c<0) return toast('The Profiles tab needs a "'+MS_COL+'" column.');
+  const nm=String(mbGet(x,MB_P.full)||"").split(/\s+/)[0], d=new Date(), v=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  if(!confirm("Approve "+(mbGet(x,MB_P.full)||"this member")+" as a Level Up Club member?")) return;
+  btn.disabled=true; btn.textContent="Approving…";
+  try{ const m=await evaMcp(); await m.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`Profiles!${colA1(c)}${row}`,values:[["'"+v]]}); x.r[c]=v;
+    toast(nm+" is approved. Their profile now shows Member since today."); todoBuild(); render(); }
+  catch(err){ btn.disabled=false; btn.textContent="✓ Approve"; toast("Couldn't approve: "+(err.message||err)); } }
 async function todoLoad(){ if(TODO.busy) return; TODO.busy="load"; if(location.hash==="#todo-admin") render();
   await mbaLoad(); TODO.busy=""; TODO.loaded=true; todoBuild(); if(location.hash==="#todo-admin") render(); }
 async function todoDeliver(list){
@@ -2130,7 +2166,8 @@ async function todoDeliver(list){
   }catch(e){ TODO.msg="Stopped after "+n+": "+(e.message||e); }
   TODO.busy=""; todoBuild(); render(); toast(TODO.msg); }
 document.addEventListener("click",e=>{
-  const t=e.target.closest&&e.target.closest("[data-tododone],[data-todokd],[data-todokdall],[data-todoreload],[data-todoopen]"); if(!t) return;
+  const t=e.target.closest&&e.target.closest("[data-tododone],[data-todokd],[data-todokdall],[data-todoreload],[data-todoopen],[data-todoapprove]"); if(!t) return;
+  if(t.dataset.todoapprove){ e.preventDefault(); todoApprove(+t.dataset.todoapprove,t); return; }
   if(t.dataset.todoopen){ MBA.open=+t.dataset.todoopen; return; }
   e.preventDefault();
   if(t.dataset.tododone){ todoMark(t.dataset.tododone); todoBuild(); render(); return; }
@@ -2685,7 +2722,7 @@ const lk = (url,txt) => /^https:\/\/\S+$/.test(url||"") ? `<a href="${esc(url)}"
 /* member profile: drawn from ME, which "Start my profile" edits */
 V.profile = () => {
   const slash = (ME.slash||[]).filter(x=>x.name);
-  return `
+  return `${msBanner()}
   <section class="hero" style="grid-template-columns:minmax(0,1fr)">
     <div class="row" style="align-items:flex-start;gap:18px">
       <div class="avatar xl o" data-photo="me">${ME.photo?`<img src="${esc(ME.photo)}" alt="">`:esc(ME.name[0]||"?")}</div>
