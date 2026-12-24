@@ -340,6 +340,9 @@ button.chip{cursor:pointer}
 .why-page h2{font-size:clamp(22px,2.6vw,28px);letter-spacing:-.022em;margin-top:22px}
 .why-page .why-lead{font-size:clamp(21px,2.4vw,25px);line-height:1.4;letter-spacing:-.012em;font-weight:500}
 .why-page p{color:var(--fg)}
+.sk-sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sk-list{display:flex;flex-wrap:wrap;gap:8px;max-height:236px;overflow:auto;padding:2px}.sk #sk-q{width:100%}
+.sk-chip{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;line-height:1.2;cursor:pointer}.sk-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}.sk-chip:disabled{opacity:.38;cursor:default}.sk-chip.add{border-style:dashed}
+.hx{margin-top:8px}.hx h2{font-size:clamp(20px,2.4vw,24px);letter-spacing:-.018em;line-height:1.25}.hx textarea,.hx input,.sk #sk-q{width:100%;font:inherit;font-size:16px}
 .why-photo{margin:4px 0 6px}.why-photo img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;display:block}.why-photo figcaption{font-size:14px;color:var(--muted);margin-top:8px;text-align:center}
 .why-page a:not(.btn){color:var(--blue-ink);text-decoration:underline;text-underline-offset:3px}
 .why-page .why-host{margin-top:28px;font-size:16px;line-height:1.5}.why-page .why-host h2{margin-top:0}.why-page .why-sign{margin-top:8px}
@@ -1976,6 +1979,78 @@ function kdFromRows(full){ let rows=[]; try{ rows=MBA.rows||[]; }catch(e){} cons
   rows.forEach(g=>{ const P=kdParse(mbGet(g,"Kudos: Gave most")); if(!P||kdFold(mbGet(g,MB_P.full))===me) return; const gid=mbGet(g,MB_P.id)||mbGet(g,MB_P.email);
     P.items.forEach(it=>{ if(same(it.name)) out.push({k:P.lunch+"|"+gid+"|"+kdFold(it.name),from:it.anon?"":mbGet(g,MB_P.full),why:it.why,anon:it.anon,pub:it.pub,lunch:P.lunch,date:P.date}); }); });
   return out; }
+/* ---------- Things I do in my sleep: up to 3 skills a member is passionate about sharing at the next lunch. Saved to Profiles "Skills: In my sleep" ("; " between). Shown on Paul's profile only for now. ---------- */
+const SK_COL="Skills: In my sleep", SK_MAX=3, SK={q:"",t:0};
+const SK_LIST=["Accounting","Applying for Grants","Artificial Intelligence","Biohacking","Blockchain","Brand Strategy","Business Development","Business Strategy","Charity Initiatives","Coaching","Content Creation","Copywriting","Creating Community","Customer Success","Cybersecurity","Data Analysis","Day Trading","Digital Marketing","Digital Nomading","E-commerce","Email Marketing","Entrepreneurship","Event Planning","Financial Planning","Fitness Training","Fundraising","Graphic Design","Growth Marketing","Investing","Leadership","Longevity","Marketing","Meditation and Mindfulness","Mentoring","Mortgages","Negotiation","Networking","No-Code Tools","Nutrition","Operations","Personal Branding","Photography","Podcasting","Product Management","Project Management","Public Relations","Public Speaking","Raising Capital","Real Estate","Recruiting","Sales","SEO","Social Media Marketing","Software Development","Startups","Storytelling","Strategic Partnerships","Team Building","Time Management","UX Design","Video Production","Web Design","Wellness","Writing"];
+function skOn(){ return /davidescu/i.test(String(ME&&ME.full||"")); }
+function skVals(){ return pxGet(ME,SK_COL).replace(/^'/,"").split(/\s*;\s*/).filter(Boolean); }
+function skillsPicker(){
+  if(!skOn()) return "";
+  const cur=skVals(), all=Array.from(new Set(SK_LIST.concat(cur))).sort((a,b)=>a.localeCompare(b)), q=SK.q.trim().toLowerCase(), shown=all.filter(x=>!q||x.toLowerCase().includes(q)), full=cur.length>=SK_MAX;
+  return `<section class="panel stack sk" id="sk" style="gap:12px">
+    <div><h2 style="margin:0">Things I do in my sleep</h2><p class="muted" style="margin:4px 0 0">(I'm passionate about sharing these with the community at the next lunch.) Pick up to ${SK_MAX}.</p></div>
+    <div class="sk-sel">${cur.length?cur.map(x=>`<button type="button" class="sk-chip on" data-skdel="${esc(x)}" aria-label="Remove ${esc(x)}">${esc(x)} <span aria-hidden="true">×</span></button>`).join(""):'<span class="small muted">None picked yet.</span>'}<span class="small muted num" style="margin-left:auto">${cur.length} of ${SK_MAX}</span></div>
+    <input id="sk-q" type="search" placeholder="Search skills, or type your own" value="${esc(SK.q)}" autocomplete="off" aria-label="Search skills">
+    <div class="sk-list">${shown.map(x=>{ const on=cur.includes(x); return `<button type="button" class="sk-chip${on?" on":""}" data-sktog="${esc(x)}"${!on&&full?" disabled":""}>${on?"✓":"+"} ${esc(x)}</button>`; }).join("")}${q&&!all.some(x=>x.toLowerCase()===q)?`<button type="button" class="sk-chip add" data-skadd="1"${full?" disabled":""}>+ Add "${esc(SK.q.trim())}"</button>`:""}</div>
+    <p class="small muted" id="sk-msg" style="margin:0">${full?"That's "+SK_MAX+". Remove one to pick another.":""}</p>
+  </section>`;
+}
+function skRedraw(){ const el=document.getElementById("sk"); if(!el) return; const had=document.activeElement&&document.activeElement.id==="sk-q"; el.outerHTML=skillsPicker(); if(had){ const i=document.getElementById("sk-q"); if(i){ i.focus({preventScroll:true}); i.setSelectionRange(i.value.length,i.value.length); } } }
+function skSet(v){ ME.extra=Object.assign({},ME.extra,{[SK_COL]:v.slice(0,SK_MAX).join("; ")}); skRedraw(); clearTimeout(SK.t); SK.t=setTimeout(skSave,700); }
+function skAdd(x){ x=String(x||"").trim().replace(/;/g,",").slice(0,40); const cur=skVals(); if(!x||cur.some(y=>y.toLowerCase()===x.toLowerCase())) return; if(cur.length>=SK_MAX){ toast("Pick up to "+SK_MAX+". Remove one first."); return; } SK.q=""; skSet(cur.concat(x)); }
+function skSave(){
+  const px={[SK_COL]:pxGet(ME,SK_COL)};
+  if(!LIVE.on){ profileStore(); return; }
+  const f=ME;
+  clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,dob:f.dob,socials:f.socials,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate,extra:px},photo:""})
+    .then(()=>{ const m=document.getElementById("sk-msg"); if(m&&!m.textContent){ m.textContent="Saved."; setTimeout(()=>{ if(m.textContent==="Saved.") m.textContent=""; },1600); } })
+    .catch(e=>toast("Couldn't save your skills: "+e.message));
+}
+document.addEventListener("click",e=>{
+  if(!e.target.closest||document.body.classList.contains("editing")) return;
+  const t=e.target.closest("[data-sktog]"); if(t){ const x=t.dataset.sktog, cur=skVals(); if(cur.includes(x)) skSet(cur.filter(y=>y!==x)); else skAdd(x); return; }
+  const d=e.target.closest("[data-skdel]"); if(d){ skSet(skVals().filter(y=>y!==d.dataset.skdel)); return; }
+  if(e.target.closest("[data-skadd]")){ skAdd(SK.q); return; }
+});
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="sk-q"){ SK.q=e.target.value; skRedraw(); } });
+document.addEventListener("keydown",e=>{ if(e.target&&e.target.id==="sk-q"&&e.key==="Enter"){ e.preventDefault(); const q=SK.q.trim().toLowerCase(), hit=SK_LIST.find(x=>x.toLowerCase()===q)||SK_LIST.filter(x=>x.toLowerCase().includes(q)).length===1&&SK_LIST.find(x=>x.toLowerCase().includes(q)); skAdd(hit||SK.q); } });
+/* ---------- Lead a lunch or make an offer: a teaser at the bottom of a member's profile. Answers go to the Profiles "Host: ..." columns, the button opens Paul's booking page, and the admin To-do shows the idea. ---------- */
+const HX={open:false,saving:false,msg:""};
+const HX_COLS={when:"Host: Interested",site:"Host: Website",service:"Host: Core service",offer:"Host: Special offer"};
+const PAUL_CAL="https://cal.com/level-up-with-paul-davidescu/15min";
+function hostTeaser(){
+  if(!ME||!ME.full) return "";
+  const g=k=>pxGet(ME,HX_COLS[k]).replace(/^'/,""), sent=!!g("when"), ph="Optional, to be discussed with Paul. But if you have an idea, write it down.";
+  return `<section class="panel stack hx" id="hx" style="gap:12px">
+    <span class="eyebrow">Give back to the table</span>
+    <h2 style="margin:0">Interested in leading a lunch or providing a special offer from your business to the community?</h2>
+    <p class="muted" style="margin:0">Book a quick call with Paul and shape it together.</p>
+    ${HX.open?`<div class="stack" style="gap:14px">
+      <div class="stack" style="gap:6px"><label for="hx-site">Link to your website</label><input id="hx-site" type="url" inputmode="url" autocomplete="url" placeholder="Optional: https://yourbusiness.com" value="${esc(g("site"))}"></div>
+      <div class="stack" style="gap:6px"><label for="hx-service">What core service do you think would be valuable for the community?</label><textarea id="hx-service" rows="3" placeholder="${ph}">${esc(g("service"))}</textarea></div>
+      <div class="stack" style="gap:6px"><label for="hx-offer">How would you make it a special offer for the community?</label><textarea id="hx-offer" rows="3" placeholder="${ph}">${esc(g("offer"))}</textarea></div>
+      <p class="small muted" id="hx-msg" style="margin:0"${HX.msg?"":" hidden"}>${esc(HX.msg)}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-hxsend="1"${HX.saving?" disabled":""}>${HX.saving?"Saving…":"Save and book my call with Paul"}</button><button class="btn ghost" type="button" data-hxclose="1">Not now</button></div>
+    </div>`:`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-hxopen="1">${sent?"Update my idea":"Book a call with Paul"}</button>${sent?`<a class="btn ghost" href="${PAUL_CAL}" target="_blank" rel="noopener">Pick a time with Paul</a>`:""}</div>${sent?`<p class="small muted" style="margin:0">Thanks! Paul has your idea from ${esc(g("when"))}.</p>`:""}`}
+  </section>`;
+}
+function hxSave(){
+  const v=id=>String((document.getElementById(id)||{}).value||"").trim();
+  const px={[HX_COLS.when]:new Date().toLocaleDateString("en-CA"),[HX_COLS.site]:v("hx-site"),[HX_COLS.service]:v("hx-service"),[HX_COLS.offer]:v("hx-offer")};
+  window.open(PAUL_CAL,"_blank","noopener");
+  const prev=Object.assign({},ME.extra); ME.extra=Object.assign({},ME.extra,px);
+  if(!LIVE.on){ profileStore(); HX.open=false; HX.msg=""; render(); toast("Saved. Pick a time with Paul in the new tab."); return; }
+  const f=ME; HX.saving=true; HX.msg=""; render();
+  clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,dob:f.dob,socials:f.socials,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate,extra:px},photo:""})
+    .then(j=>{ const keep={email:ME.email,mobile:ME.mobile}; Object.assign(ME,j.profile,{saved:true}); if(!ME.email) ME.email=keep.email; if(!ME.mobile) ME.mobile=keep.mobile; ME.name=String(ME.full||"").split(/\s+/)[0]; HX.saving=false; HX.open=false; render(); toast("Saved. Pick a time with Paul in the new tab."); })
+    .catch(e=>{ ME.extra=prev; HX.saving=false; HX.msg="Couldn't save: "+e.message+". Your call link still opened."; render(); });
+}
+document.addEventListener("click",e=>{
+  if(!e.target.closest||document.body.classList.contains("editing")) return;
+  if(e.target.closest("[data-hxopen]")){ HX.open=true; HX.msg=""; render(); setTimeout(()=>{ const el=document.getElementById("hx-site"); if(el){ el.focus({preventScroll:true}); document.getElementById("hx").scrollIntoView({block:"start",behavior:"smooth"}); } },30); return; }
+  if(e.target.closest("[data-hxclose]")){ HX.open=false; HX.msg=""; render(); return; }
+  if(e.target.closest("[data-hxsend]")&&!HX.saving){ hxSave(); return; }
+});
 /* ---------- Admin To-do: what needs Paul, worked out from the Sheet each time the admin page opens. The nav shows a count. ---------- */
 const TODO={loaded:false,busy:"",items:[],msg:"",told:false};
 const TODO_KEY="lulz-todo-done";
@@ -1996,7 +2071,8 @@ function todoBuild(){
   const since=Date.now()-14*864e5, dt=v=>{ const t=Date.parse(String(v||"").replace(/^'/,"")); return isNaN(t)?0:t; };
   rows.forEach(x=>{ const t=dt(mbGet(x,"Profile created")); if(t>since&&!isMe(x)&&mbGet(x,MB_P.full)) items.push({k:"new:"+(mbGet(x,MB_P.id)||mbGet(x,MB_P.email)),type:"new",x,t}); });
   (MBA.book||[]).forEach(b=>{ const t=dt(mbB(b,"Booked at")); if(t>since&&/^booked$/i.test(mbB(b,"Status")||"Booked")&&!/davidescu/i.test(mbB(b,"Name"))) items.push({k:"book:"+mbB(b,"Booking ID"),type:"book",b,t}); });
-  const order={kudos:0,conf:1,meet:2,new:3,book:4};
+  rows.forEach(x=>{ const w=String(mbGet(x,"Host: Interested")||"").replace(/^'/,""); if(w&&!isMe(x)) items.push({k:"host:"+(mbGet(x,MB_P.id)||mbGet(x,MB_P.email))+":"+w,type:"host",x,t:dt(w)}); });
+  const order={kudos:0,host:1,conf:2,meet:3,new:4,book:5};
   TODO.items=items.filter(i=>!done.includes(i.k)).sort((a,b)=>order[a.type]-order[b.type]||(b.t||0)-(a.t||0));
   const n=TODO.items.length, nav=(NAV.admin||[]).find(x=>x[0]==="todo-admin"); if(nav) nav[2]=n?String(n):"";
   const a=document.querySelector('#rail a[href="#todo-admin"]'); if(a){ let ct=a.querySelector(".ct"); if(n){ if(!ct){ ct=document.createElement("span"); ct.className="ct"; a.appendChild(ct); } ct.textContent=n; } else if(ct) ct.remove(); }
@@ -2602,7 +2678,9 @@ V.profile = () => {
 
   ${kdProfileHTML()}
   <section class="panel stack evtl" data-noedit>${profTimeline()}
-  </section>`;
+  </section>
+  ${skillsPicker()}
+  ${hostTeaser()}`;
 };
 
 /* Community timeline: events you're booked into (upcoming) and events you've been to (attended).
@@ -2867,7 +2945,8 @@ V["profile-edit"] = () => {
     <p class="ln-err" id="pf-err" hidden></p>
     <div class="row pf-moreonly"${quick?" hidden":""}><button class="btn" type="submit">Save my profile</button><button type="button" class="btn ghost" data-pfpreview="1">Preview what others see</button><a class="btn ghost" href="${lunchPick()?"#lunch":"#profile"}" style="text-decoration:none">Cancel</a><button type="button" class="btn ghost pnote" data-pfreset="1">Reset to what I shared</button></div>
     <p class="small muted pnote">Prototype: your profile is saved in this browser only.</p><p class="small muted lnote">Only people seated beside you at a lunch get your short bio. We never share your email or cell.</p>
-  </form>`;
+  </form>
+  ${ME.saved||!LIVE.on?skillsPicker()+hostTeaser():""}`;
 };
 /* Autosave: once a profile exists, leaving a field (or Add / Not now / Hide) saves quietly and shows "Saved" beside that field. */
 let PF_BUSY=false, PF_AGAIN=null;
