@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: every external link opens in a new tab",
+   "change": "Club: condense the lines under Meals and events",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798100569,
-   "commit": "c40a000"
+   "downAt": 1798100692,
+   "commit": "1aa7252"
   },
   {
    "page": "club/index.html",
