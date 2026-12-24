@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: hosts take a spot, waiting list when full, open-event note on Polar Bear Swim",
+   "change": "Club: shorter main page lead; pain points and benefits collapse to headers",
    "from": "2026-12-24",
    "down": "2026-12-24",
-   "downAt": 1798100039,
-   "commit": "7036ee5"
+   "downAt": 1798100201,
+   "commit": "a77792d"
   },
   {
    "page": "club/index.html",
