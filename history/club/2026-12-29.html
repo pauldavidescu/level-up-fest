@@ -2298,7 +2298,7 @@ function skSave(){
   if(!LIVE.on){ profileStore(); return; }
   const f=ME;
   clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,dob:f.dob,socials:f.socials,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate,extra:px},photo:""})
-    .then(()=>{ const m=document.getElementById("sk-msg"); if(m&&!m.textContent){ m.textContent="Saved."; setTimeout(()=>{ if(m.textContent==="Saved.") m.textContent=""; },1600); } })
+    .then(()=>{ const m=document.getElementById("sk-msg"); if(m){ const was=m.textContent.replace(/^Saved ✓ ?/,""); m.textContent="Saved ✓ "+was; setTimeout(()=>{ if(m.textContent.startsWith("Saved ✓")) m.textContent=was; },2500); } })
     .catch(e=>toast("Couldn't save your skills: "+e.message));
 }
 document.addEventListener("click",e=>{

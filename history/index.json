@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-29.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club main page: Paul's new Depth or Breadth copy",
+   "change": "Club: skills picker shows Saved after each tap",
    "from": "2026-12-29",
    "down": "2026-12-29",
-   "downAt": 1798610584,
-   "commit": "cc7e187"
+   "downAt": 1798610804,
+   "commit": "1eb9ba8"
   },
   {
    "page": "club/index.html",
