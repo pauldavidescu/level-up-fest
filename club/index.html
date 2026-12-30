@@ -102,7 +102,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:22px}
 .g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .pf-social>summary,.pf-social-more>summary{cursor:pointer;font-weight:600}
 .pf-social{border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:12px 14px}
-.pfreq .grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}#pf-dob{min-width:0;width:100%;box-sizing:border-box}#pf-gender,#pf-gender-own{width:100%;box-sizing:border-box}.aud-tag{display:inline-block;font-size:12px;font-weight:700;background:#1f3a5f;color:#fff;border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:1px}
+.pfreq .grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}#pf-dob{min-width:0;width:100%;box-sizing:border-box}#pf-gender,#pf-gender-own{width:100%;box-sizing:border-box}#su-fix{position:fixed;inset:0;z-index:99999;background:rgba(20,30,45,.55);display:flex;align-items:center;justify-content:center;padding:16px}#su-fix .su-card{background:#fff;border-radius:16px;padding:22px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}#su-fix h3{margin:0;font-size:20px}#su-fix input{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1px solid #ccd;border-radius:10px}.aud-tag{display:inline-block;font-size:12px;font-weight:700;background:#1f3a5f;color:#fff;border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:1px}
 .pf-social .grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}.pf-social input{min-width:0;width:100%;box-sizing:border-box}
 .pf-social-more>summary{font-weight:500;color:var(--blue-ink,#1d4e89)}
 .stack{display:flex;flex-direction:column;gap:12px}
@@ -1195,9 +1195,26 @@ async function clubApi(action, body){
 function audOk(l){ const a=String((l&&l.more||{}).Audience||"").trim().toLowerCase(); if(!a||LIVE.admin) return true; const g=pxGet(ME,"Gender").trim().toLowerCase(); if(a==="men") return g==="man"; if(a==="women") return g==="woman"; return true; }
 function audTag(l){ const a=String((l&&l.more||{}).Audience||"").trim(); return a?`<span class="aud-tag">${esc(a)} only</span>`:""; }
 function liveLunches(list){ if(Array.isArray(list)){ LIVE.allL=list; LUNCHES.splice(0, LUNCHES.length, ...list.filter(audOk)); LIVE.gotLunches=true; } }
+/* Clerk requires a password, but sign-up starts with an email code. If the code is verified and the password step got lost,
+   the account sits half-made (status missing_requirements) and Clerk's own modal renders blank. Finish it here. */
+function suPending(){ const su=window.Clerk&&Clerk.client&&Clerk.client.signUp; return su&&su.id&&su.status==="missing_requirements"&&!Clerk.user?su:null; }
+function suFix(){ const su=suPending(); if(!su||document.getElementById("su-fix")||document.querySelector(".cl-modalBackdrop")) return !!su;
+  const miss=su.missingFields||[];
+  if(!(miss.length&&miss.every(f=>f==="password"))){ try{ Clerk.openSignUp({forceRedirectUrl:location.href,fallbackRedirectUrl:location.href}); }catch(e){} return true; }
+  const d=document.createElement("div"); d.id="su-fix";
+  d.innerHTML=`<form class="su-card"><h3>One last step: choose a password</h3><p class="small muted">Your email ${esc(su.emailAddress||"")} is confirmed. Pick a password so you can sign in again later.</p><input type="password" id="su-pw" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required><p id="su-err" class="small" style="color:#b42318" hidden></p><button class="btn" type="submit">Create my account</button></form>`;
+  document.body.appendChild(d); setTimeout(()=>{ const i=document.getElementById("su-pw"); if(i) i.focus(); },50);
+  d.querySelector("form").addEventListener("submit",async e=>{ e.preventDefault(); const b=d.querySelector("button"), er=d.querySelector("#su-err"); b.disabled=true; b.textContent="Creating..."; er.hidden=true;
+    try{ const r=await su.update({password:d.querySelector("#su-pw").value});
+      if(r.status==="complete"){ await Clerk.setActive({session:r.createdSessionId}); d.remove(); toast("Account created. Welcome to Level Up Club!"); }
+      else { d.remove(); Clerk.openSignUp({forceRedirectUrl:location.href,fallbackRedirectUrl:location.href}); } }
+    catch(x){ er.textContent=(x&&x.errors&&x.errors[0]&&(x.errors[0].longMessage||x.errors[0].message))||"That didn't work. Try another password."; er.hidden=false; b.disabled=false; b.textContent="Create my account"; } });
+  return true; }
 function liveOpen(email){
   if(LIVE.trial){ trialSignIn(email); return; }
   if(!LIVE.ready){ toast("One moment, sign-in is still loading."); return; }
+  if(window.Clerk&&Clerk.user){ liveUser(); return; }
+  if(suFix()) return;
   const back=location.href, o={withSignUp:true, forceRedirectUrl:back, signUpForceRedirectUrl:back, fallbackRedirectUrl:back, signUpFallbackRedirectUrl:back};
   if(email&&/\S+@\S+\.\S+/.test(email)) o.initialValues={emailAddress:email};
   try{ sessionStorage.setItem("lulz-pending", JSON.stringify({next:LIVE.pending})); }catch(e){}
@@ -1215,7 +1232,7 @@ function liveLoad(){
   const sc=document.createElement("script"); sc.async=false; sc.crossOrigin="anonymous";
   sc.setAttribute("data-clerk-publishable-key", LIVE.pk);
   sc.src=LIVE.fapi+"/npm/@clerk/clerk-js@6/dist/clerk.browser.js";
-  sc.onload=async()=>{ try{ await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}); if(LIVE.fresh&&Clerk.user){ await Clerk.signOut({redirectUrl:location.pathname}); return; } LIVE.ready=true; Clerk.addListener(()=>liveUser()); liveUser(); }catch(e){ console.warn("Clerk",e); toast("Sign-in couldn't load. Please refresh."); } };
+  sc.onload=async()=>{ try{ await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}); if(LIVE.fresh&&Clerk.user){ await Clerk.signOut({redirectUrl:location.pathname}); return; } LIVE.ready=true; Clerk.addListener(()=>{ liveUser(); setTimeout(suFix,700); }); liveUser(); setTimeout(suFix,300); }catch(e){ console.warn("Clerk",e); toast("Sign-in couldn't load. Please refresh."); } };
   sc.onerror=()=>toast("Sign-in couldn't load. Check your connection and refresh.");
   document.head.appendChild(sc);
   if(LIVE.api) fetch(LIVE.api).then(r=>r.json()).then(j=>{ if(j.ok){ liveLunches(j.lunches); if(/^#event\//.test(location.hash)) render(); else if(document.getElementById("ln-form")&&!document.querySelector('#ln-form fieldset[data-step="1"][hidden]')) render(); } }).catch(()=>{ LIVE.gotLunches=true; if(/^#event\//.test(location.hash)) render(); });
