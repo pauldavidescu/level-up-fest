@@ -875,7 +875,7 @@ body.has-tabs #tabbar{background:rgba(250,250,252,.72);-webkit-backdrop-filter:s
 </style>
 </head><body>
 <header class="top"><div class="top-in">
-  <div class="brand"><span class="brand-row"><b>LEVEL UP</b><i>CLUB</i></span><span class="brand-tag">An offline social network for humans to level up</span></div>
+  <div class="brand" id="brand-home" role="link" tabindex="0" aria-label="Level Up Club main page" style="cursor:pointer"><span class="brand-row"><b>LEVEL UP</b><i>CLUB</i></span><span class="brand-tag">An offline social network for humans to level up</span></div>
   <div class="roles" role="group" aria-label="View as">
     <button id="role-guest" data-role="guest" aria-pressed="false">Main page</button>
     <button id="role-lunch" data-role="lunch" aria-pressed="false">Lunches</button>
@@ -2053,6 +2053,10 @@ function ldQuote(){ const q=LD_Q[LD_I%LD_Q.length]; LD_I++; try{ sessionStorage.
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[href]"); if(!a||document.body.classList.contains("editing")) return;
   let u; try{ u=new URL(a.getAttribute("href"),location.href); }catch(err){ return; }
   if(/^https?:$/.test(u.protocol)&&u.host!==location.host&&!/levelupclub\.ca$|levelupfest\.com$/.test(u.host)&&a.target!=="_blank"){ a.target="_blank"; a.rel="noopener"; } },true);
+/* Logo always goes to the Main page (Paul, 2026-12-29). */
+(function(){ const b=document.getElementById("brand-home"); if(!b) return;
+  const go=()=>{ if(document.body.classList.contains("editing")) return; const g=document.getElementById("role-guest"); if(g) g.click(); window.scrollTo({top:0,behavior:"smooth"}); };
+  b.addEventListener("click",go); b.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); })();
 /* ---------- Analytics: Google tag (Tag Manager GTM-N7GCCR64, which holds GA4 G-VVGYYT7X8G). Loads only on the public sites
    (levelupfest.com, levelupclub.ca), never in the admin artifact or ?prototype. Each club screen is sent as its own page view
    (/club/why, /club/lunch, /club/event/E1; member and kudos ids are never sent). Key actions are sent as events. ---------- */

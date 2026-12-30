@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-29.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club experiences: two-line teaser and one Learn more link to the ticket page",
+   "change": "Club: logo links to the Main page",
    "from": "2026-12-29",
    "down": "2026-12-29",
-   "downAt": 1798604835,
-   "commit": "3fd134f"
+   "downAt": 1798605047,
+   "commit": "2d86595"
   },
   {
    "page": "club/index.html",
