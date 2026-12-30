@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-30.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club goals: titles + descriptions in grid, Inputs and Outputs progress bars",
-   "from": "2026-12-29",
+   "change": "Club: optional Gender on profile, Audience-only experiences",
+   "from": "2026-12-30",
    "down": "2026-12-30",
-   "downAt": 1798661189,
-   "commit": "5472233"
+   "downAt": 1798661359,
+   "commit": "baeab27"
   },
   {
    "page": "club/index.html",
