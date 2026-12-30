@@ -89,6 +89,18 @@
   {
    "page": "club/index.html",
    "name": "Level Up Club",
+   "file": "/history/club/2026-12-30.html",
+   "live": "/club/",
+   "headline": "Level Up your relationships, wellness, and career in the same room.",
+   "change": "Club goals: titles + descriptions in grid, Inputs and Outputs progress bars",
+   "from": "2026-12-29",
+   "down": "2026-12-30",
+   "downAt": 1798661189,
+   "commit": "5472233"
+  },
+  {
+   "page": "club/index.html",
+   "name": "Level Up Club",
    "file": "/history/club/2026-12-29.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
