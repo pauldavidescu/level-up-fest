@@ -880,7 +880,7 @@ body.has-tabs #tabbar{background:rgba(250,250,252,.72);-webkit-backdrop-filter:s
 .gl-lab{display:flex;flex-direction:column;min-width:0;line-height:1.25}.gl-lab .small{font-size:11px}
 .gl-c{width:30px;height:36px;border-radius:8px;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);background:var(--bg,#fff);color:var(--fg);font-size:12px;font-weight:700;padding:0;cursor:pointer}
 .gl-c.y{background:#C9E89A;border-color:#9CC75A;color:#1b2a08}.gl-c.p{background:#FCE7B2;border-color:#E8C46A;color:#4a3405}.gl-c.x{background:#F6D2CE;border-color:#E19C94;color:#5a1710}
-.gl{font-size:17px;line-height:1.5}.gl .small{font-size:16px!important}.gl .muted{color:var(--fg)!important;opacity:.78}.gl p,.gl span,.gl summary{color:var(--fg)}.gl h3{font-size:21px;line-height:1.35}.gl .gl-act{font-size:17px}.gl .gl-act b{font-size:18px}.gl .gl-ms{font-size:17px}.gl .gl-ms .num{font-weight:700}.gl .eyebrow{font-size:14px}.gl-cnt{color:var(--fg)}.gl-cnt.hit{color:#2F6B12}.gl-c{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.gl-c[disabled]{opacity:.4;cursor:default}.gl-c.on{outline:2px solid var(--blue-ink);outline-offset:1px}
+.gl{font-size:17px;line-height:1.5}.gl .small{font-size:16px!important}.gl .muted{color:var(--fg)!important;opacity:.78}.gl p,.gl span,.gl summary{color:var(--fg)}.gl h3{font-size:21px;line-height:1.35}.gl .gl-act{font-size:17px}.gl .gl-act b{font-size:18px}.gl .gl-ms{font-size:17px}.gl .gl-ms .num{font-weight:700}.gl .eyebrow{font-size:14px}.gl-nm{display:flex;align-items:center;gap:6px;white-space:nowrap}.gl-ic{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#EEF3D6;font-size:17px;flex:none}.gl-minis{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.gl-mini{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--bg,#fff);border:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}.gl-mini.on{outline:2px solid var(--blue-ink);outline-offset:1px}.gl-mini .gl-nm{flex-wrap:wrap;white-space:normal}.gl-mt{font-size:16px;line-height:1.35}.gl-bar{height:10px;border-radius:99px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}.gl-bar i{display:block;height:100%;background:#5FA04E;border-radius:99px}.gl .gl-ms{grid-template-columns:28px 64px 1fr;align-items:center}.gl-mck{width:24px;height:24px;border-radius:7px;border:1.5px solid #9CC75A;background:#fff;color:#2F6B12;font-weight:800;padding:0;cursor:pointer}.gl-mck.on{background:#C9E89A}.gl-cnt{color:var(--fg)}.gl-cnt.hit{color:#2F6B12}.gl-c{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.gl-c[disabled]{opacity:.4;cursor:default}.gl-c.on{outline:2px solid var(--blue-ink);outline-offset:1px}
 .gl-nav{border:0;background:none;font-size:22px;line-height:1;padding:0 6px;cursor:pointer;color:var(--fg)}.gl-nav[disabled]{opacity:.3}
 .gl-pick{background:var(--sunk);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}.gl-pick .btn{padding:7px 12px}.gl-part input{width:78px;padding:7px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--fg) 20%,transparent)}
 .gl-fix{margin:0;background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:8px;padding:8px 10px;font-size:14px}
@@ -2120,9 +2120,9 @@ function skAdd(x){ x=String(x||"").trim().replace(/;/g,",").slice(0,40); const c
 /* ---------- My Goals (test: Paul only, gated like skOn). Private: saved through saveProfile's extra map into the Profiles
    columns "Goal 1".."Goal 3" (one goal as compact JSON), "Goal N log" (check-ins "L270104:2,..."), and "Goal settings"
    (streak numbers). Never written to the HTML, the repo or any static JSON. Added 2026-12-29. ---------- */
-const G_COLS=["Goal 1","Goal 2","Goal 3"], G_AREAS=["Work","Health","Life"], G_SET="Goal settings", G_MAX=1500;
+const G_COLS=["Goal 1","Goal 2","Goal 3"], G_AREAS=["Work","Health","Life"], G_SET="Goal settings", G_ICON=["💼","🏃","🏡"], G_MAX=1500;
 const G_HELP=["","Introductions","Clients","A skill","Accountability","Training partners"];
-const GS={wk:0,open:"",edit:-1,evolve:false,t:0,pend:{}};
+const GS={wk:0,open:"",edit:-1,view:-1,evolve:false,t:0,pend:{}};
 function gOn(){ return skOn(); }
 function gIso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function gDay(s){ const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m?new Date(+m[1],+m[2]-1,+m[3]):null; }
@@ -2197,7 +2197,7 @@ function gWeekHTML(goals,logs,sk){
     <div class="spread"><div class="row" style="gap:6px"><button class="gl-nav" data-gwk="-1" aria-label="Previous week">&lsaquo;</button><b>Week of ${gFmt(W)}</b><button class="gl-nav" data-gwk="1" aria-label="Next week" ${GS.wk>=0?"disabled":""}>&rsaquo;</button></div><span class="pill ${lab[0]}">${lab[1]}</span></div>
     ${rows.length?`<div class="gl-row gl-hd"><span></span>${days.map(d=>`<span class="${gIso(d)===ti?"gl-now":""}">${"MTWTFSS"[(d.getDay()+6)%7]}<br>${d.getDate()}</span>`).join("")}</div>
     ${rows.map(({g,i})=>{ const l=logs[i], sum=gWeekSum(l,W), cnt=gCounts(g,W);
-      return `<div class="gl-row"><span class="gl-lab"><b>${esc(G_AREAS[i])}</b><span class="small muted">${cnt?`<b class="gl-cnt ${sum>=gNeed(g)?"hit":""}">${sum}/${gNeed(g)}${g.u==="h"?"h":""}${sum>=gNeed(g)?" ✓":""}</b> this week`:g.s==="p"?"Paused":gDay(g.b)>gAdd(W,6)?"Starts "+gFmt(g.b):"Not counted"}</span></span>
+      return `<div class="gl-row"><span class="gl-lab"><b class="gl-nm"><span class="gl-ic" title="${esc(G_AREAS[i])}" aria-label="${esc(G_AREAS[i])}">${G_ICON[i]}</span>${esc(gShort(g))}</b><span class="small muted">${cnt?`<b class="gl-cnt ${sum>=gNeed(g)?"hit":""}">${sum}/${gNeed(g)}${g.u==="h"?"h":""}${sum>=gNeed(g)?" ✓":""}</b> this week`:g.s==="p"?"Paused":gDay(g.b)>gAdd(W,6)?"Starts "+gFmt(g.b):"Not counted"}</span></span>
         ${days.map(d=>{ const ds=gIso(d), v=l[ds], ed=ds<=ti&&ds>=lo, cls=!v?"":v>=(+g.d||1)?"y":"p";
           return `<button class="gl-c ${cls} ${GS.open===i+"|"+ds?"on":""}" data-gc="${i}|${ds}" ${ed?"":"disabled"} aria-label="${esc(G_AREAS[i])} ${gFmt(d)}">${v?(g.u==="h"?v+"h":"✓"):""}</button>`; }).join("")}</div>
         ${GS.open.startsWith(i+"|")?gPick(g,i,GS.open.split("|")[1],l):""}`; }).join("")}
@@ -2206,6 +2206,13 @@ function gWeekHTML(goals,logs,sk){
     <span id="gl-msg" class="small" style="color:#1F6F66"></span>
   </section>`;
 }
+function gMini(i,g){ const a=G_AREAS[i], on=(GS.edit>=0?GS.edit:GS.view)===i?" on":"";
+  if(!g) return `<button class="gl-mini empty${on}" data-gedit="${i}"><span class="gl-nm"><span class="gl-ic">${G_ICON[i]}</span>Start a ${a.toLowerCase()} goal</span></button>`;
+  const ms=g.m||[], dn=ms.filter(m=>m[3]).length, pct=ms.length?Math.round(dn*100/ms.length):0;
+  return `<button class="gl-mini${on}" data-gopen="${i}"><span class="gl-nm"><span class="gl-ic">${G_ICON[i]}</span><b>${esc(gShort(g))}</b><span class="pill">${a}</span>${g.s==="p"?`<span class="pill warn">Paused</span>`:g.s==="c"?`<span class="pill good">Done</span>`:""}</span>
+    <span class="gl-mt">${esc(g.t)}</span><span class="small">Ends ${gFmt(g.e)}</span>
+    <span class="gl-bar"><i style="width:${pct}%"></i></span><span class="small"><b>${pct}%</b> · ${ms.length?`${dn} of ${ms.length} milestones`:"No milestones yet"}</span></button>`; }
+function gShort(g){ if(g.sl) return g.sl; const n=String(g.n||g.t||"").replace(/^Level Up Club /i,""); return (n.length>10?n.slice(0,9).trim()+"…":n)+""; }
 function gPick(g,i,ds,l){ const d=+g.d||1, u=g.u==="h"?"h":"";
   const cur=l[ds], opts=u?[1,2,3]:[d];
   return `<div class="gl-pick"><b class="small">${esc(G_AREAS[i])} · ${gFmt(ds)}${cur!=null?` · logged ${cur}${u}`:""}</b>
@@ -2223,7 +2230,7 @@ function gCardHTML(i,g){
     ${fix?`<p class="gl-fix"><b>${fix}</b> <a href="#" data-gedit="${i}">Answer</a></p>`:""}
     ${g.w?`<p class="small" style="margin:0"><b>Why it matters:</b> ${esc(g.w)}</p>`:""}
     <div class="gl-act"><b>Weekly action</b> <span>${esc(g.n||"")}</span><span class="small muted">${+g.q||"?"}${g.u==="h"?" hours":""} a week · ${gNeed(g)} keeps the week${g.x?` · stretch ${+g.x}${g.u==="h"?"h":""}`:""}</span></div>
-    ${ms.length?`<div class="stack" style="gap:4px"><b class="small">Milestones (results, not counted in the streak)</b>${ms.map((m,j)=>`<div class="gl-ms ${m[2]?"sug":""}"><span class="num small">${gFmt(m[0])}</span><span>${esc(m[1])}${m[2]?` <span class="pill">Suggested</span> <a href="#" data-gacc="${i}|${j}">Accept</a> · <a href="#" data-gdrop="${i}|${j}">Remove</a>`:""}</span></div>`).join("")}</div>`:""}
+    ${ms.length?`<div class="stack" style="gap:4px"><b class="small">Milestones (results, not counted in the streak)</b>${ms.map((m,j)=>`<div class="gl-ms ${m[2]?"sug":""}"><button class="gl-mck ${m[3]?"on":""}" data-gmd="${i}|${j}" aria-label="Milestone done">${m[3]?"✓":""}</button><span class="num small">${gFmt(m[0])}</span><span>${esc(m[1])}${m[2]?` <span class="pill">Suggested</span> <a href="#" data-gacc="${i}|${j}">Accept</a> · <a href="#" data-gdrop="${i}|${j}">Remove</a>`:""}</span></div>`).join("")}</div>`:""}
     <p class="small" style="margin:0"><b>Held by:</b> ${g.h?esc(g.h):`<span class="muted">Nobody yet</span>`}${g.hp?` · <b>What would help:</b> ${esc(g.hp)}`:""}</p>
     ${(g.v||[]).length?`<details class="small"><summary>Earlier versions (${g.v.length})</summary>${g.v.map(x=>`<p style="margin:4px 0"><span class="muted">Until ${gFmt(x[0])}:</span> ${esc(x[1])}</p>`).join("")}</details>`:""}
     <div class="row gl-btns" style="gap:6px;flex-wrap:wrap">
@@ -2238,6 +2245,7 @@ function gFormHTML(i,g){
     <span class="eyebrow">${G_AREAS[i]}${GS.evolve?" · Evolve this goal":""}</span>
     ${GS.evolve?`<p class="small muted" style="margin:0">Your current version is kept in this goal's history with today's date.</p>`:""}
     ${f("t","Goal: one sentence with a number and an end date",`<textarea id="gf-t" rows="3">${esc(g.t||"")}</textarea>`)}
+    ${f("sl","Short name for the tracker (10 characters)",`<input id="gf-sl" maxlength="10" value="${esc(g.sl||"")}" placeholder="CD 5h/wk">`)}
     ${f("w","Why it matters (optional)",`<input id="gf-w" value="${esc(g.w||"")}">`)}
     <div class="gl-2">${f("b","Start",`<input id="gf-b" type="date" value="${esc(g.b||"")}">`)}${f("e","End",`<input id="gf-e" type="date" value="${esc(g.e||"")}">`)}</div>
     ${f("n","Weekly action, 100% in your control",`<input id="gf-n" value="${esc(g.n||"")}" placeholder="Make 10 cold calls a week">`)}
@@ -2251,13 +2259,13 @@ function gFormHTML(i,g){
 }
 function gFormSave(i){
   const v=id=>(document.getElementById(id)||{}).value||"", old=gGoal(i), today=gIso(gToday());
-  const m=v("gf-m").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{ const sug=/^\(suggested\)\s*/i.test(x); x=x.replace(/^\(suggested\)\s*/i,""); const d=(x.match(/^\d{4}-\d{2}-\d{2}/)||[""])[0]; const r=[d,x.slice(d.length).replace(/^[\s:·-]+/,"").trim()]; if(sug) r.push(1); return r; }).filter(x=>x[1]);
-  const g=Object.assign({},old||{},{a:G_AREAS[i],t:v("gf-t").trim(),w:v("gf-w").trim(),b:v("gf-b"),e:v("gf-e"),n:v("gf-n").trim(),u:v("gf-u")==="h"?"h":"n",q:+v("gf-q")||0,d:+v("gf-d")||1,x:+v("gf-x")||0,h:v("gf-h").trim(),m,hp:v("gf-hp"),k:(old&&old.k)||0.8,s:(old&&old.s)||"a"});
+  const m=v("gf-m").split("\n").map(x=>x.trim()).filter(Boolean).map(x=>{ const sug=/^\(suggested\)\s*/i.test(x); x=x.replace(/^\(suggested\)\s*/i,""); const d=(x.match(/^\d{4}-\d{2}-\d{2}/)||[""])[0]; const r=[d,x.slice(d.length).replace(/^[\s:·-]+/,"").trim()]; if(sug) r.push(1); return r; }).filter(x=>x[1]); m.forEach(r=>{ const o=((old&&old.m)||[]).find(x=>x[1]===r[1]); if(o&&o[3]){ while(r.length<3) r.push(0); r[3]=1; } });
+  const g=Object.assign({},old||{},{a:G_AREAS[i],t:v("gf-t").trim(),sl:v("gf-sl").trim().slice(0,10),w:v("gf-w").trim(),b:v("gf-b"),e:v("gf-e"),n:v("gf-n").trim(),u:v("gf-u")==="h"?"h":"n",q:+v("gf-q")||0,d:+v("gf-d")||1,x:+v("gf-x")||0,h:v("gf-h").trim(),m,hp:v("gf-hp"),k:(old&&old.k)||0.8,s:(old&&old.s)||"a"});
   if(!g.t){ toast("Write the goal in one sentence first."); return; }
-  if(!g.x) delete g.x; if(!g.w) delete g.w; if(!g.hp) delete g.hp;
+  if(!g.sl) delete g.sl; if(!g.x) delete g.x; if(!g.w) delete g.w; if(!g.hp) delete g.hp;
   if(GS.evolve&&old&&old.t){ g.v=[[today,old.t]].concat(old.v||[]).slice(0,3); }
   const px={[G_COLS[i]]:JSON.stringify(g)};
-  gSave(px,GS.evolve?"Goal evolved. The old version is kept.":"Goal saved.").then(ok=>{ if(ok){ GS.edit=-1; GS.evolve=false; gRedraw(); } });
+  gSave(px,GS.evolve?"Goal evolved. The old version is kept.":"Goal saved.").then(ok=>{ if(ok){ GS.view=i; GS.edit=-1; GS.evolve=false; gRedraw(); } });
 }
 function gPut(i,g,msg){ gSave(Object.assign({[G_COLS[i]]:JSON.stringify(g)},(ME.extra=Object.assign({},ME.extra,{[G_COLS[i]]:JSON.stringify(g)}),gStreakPx())),msg).then(()=>gRedraw()); }
 function gInner(){
@@ -2269,7 +2277,10 @@ function gInner(){
     <p class="small muted" style="margin:0">${(()=>{ const f=goals.filter(Boolean).map(g=>g.b).sort()[0]; return f&&gDay(f)>gToday()?`Your streak grows by 1 each week you hit every row's target. Counting starts ${gFmt(f)}.`:"Your streak grows by 1 each week you hit every row's target."; })()}</p>
   </section>
   ${gWeekHTML(goals,logs,sk)}
-  ${G_COLS.map((_,i)=>gCardHTML(i,goals[i])).join("")}
+  <section class="panel stack"><div class="spread"><h2 style="margin:0">My goals at a glance</h2></div>
+  <p style="margin:0"><b>Weekly check-in:</b> tap a goal, tick any milestone you've hit, and adjust if needed.</p>
+  <div class="gl-minis">${G_COLS.map((_,i)=>gMini(i,goals[i])).join("")}</div></section>
+  ${(()=>{ const k=GS.edit>=0?GS.edit:GS.view; return k>=0?gCardHTML(k,goals[k])+(GS.edit<0?`<p style="text-align:center;margin:0"><a href="#" data-gclose="1">Close details</a></p>`:""):""; })()}
   <p class="small" style="text-align:center"><a href="#profile">Back to my profile</a></p>`;
 }
 function gRedraw(){ const r=document.getElementById("gl-root"); if(r) r.innerHTML=gInner(); }
@@ -2279,13 +2290,16 @@ let gLpT=0; document.addEventListener("pointerdown",e=>{ const t=e.target.closes
 document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.closest("#gl-root [data-gc]")) e.preventDefault(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="gl-pv"){ const b=e.target.parentNode.querySelector("[data-gpart]"); if(b){ e.preventDefault(); b.click(); } } });
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-gwk],[data-gc],[data-gset],[data-gpart],[data-gclr],[data-gedit],[data-gevolve],[data-gpause],[data-gdone],[data-greopen],[data-gacc],[data-gdrop],[data-gfsave],[data-gfcancel]");
+  const t=e.target.closest("[data-gopen],[data-gclose],[data-gmd],[data-gwk],[data-gc],[data-gset],[data-gpart],[data-gclr],[data-gedit],[data-gevolve],[data-gpause],[data-gdone],[data-greopen],[data-gacc],[data-gdrop],[data-gfsave],[data-gfcancel]");
   if(!t||!t.closest("#gl-root")) return; e.preventDefault(); const d=t.dataset;
   if(d.gwk){ GS.wk=Math.min(0,GS.wk+(+d.gwk)); GS.open=""; return gRedraw(); }
   if(d.gc){ if(GS.lp){ GS.lp=false; return; } const [i,ds]=d.gc.split("|"), g=gGoal(+i), v=gLog(+i)[ds]||0, st=+g.d||1, max=g.u==="h"?st*3:st; GS.open=""; return gSetLog(+i,ds,v>=max?null:v+st); }
   if(d.gset){ const [i,ds,v]=d.gset.split("|"); return gSetLog(+i,ds,+v); }
   if(d.gpart){ const [i,ds]=d.gpart.split("|"), v=+(document.getElementById("gl-pv")||{}).value; if(!(v>0)){ toast("Enter how much you did."); return; } return gSetLog(+i,ds,v); }
   if(d.gclr){ const [i,ds]=d.gclr.split("|"); return gSetLog(+i,ds,null); }
+  if(d.gopen!=null){ const k=+d.gopen; GS.view=GS.view===k?-1:k; GS.edit=-1; gRedraw(); const c=document.querySelector("#gl-root .gl-card"); if(c&&GS.view>=0) c.scrollIntoView({behavior:"smooth",block:"start"}); return; }
+  if(d.gclose){ GS.view=-1; return gRedraw(); }
+  if(d.gmd){ const [i,j]=d.gmd.split("|").map(Number), g=gGoal(i); if(!g||!g.m||!g.m[j]) return; const mm=g.m[j]; while(mm.length<3) mm.push(0); mm[3]=mm[3]?0:1; return gPut(i,g,mm[3]?"Milestone done. Nice.":"Milestone unticked."); }
   if(d.gedit!=null){ GS.edit=+d.gedit; GS.evolve=false; return gRedraw(); }
   if(d.gevolve!=null){ GS.edit=+d.gevolve; GS.evolve=true; return gRedraw(); }
   if(d.gfcancel){ GS.edit=-1; GS.evolve=false; return gRedraw(); }
@@ -2296,7 +2310,7 @@ document.addEventListener("click",e=>{
     g.s="p"; g.p.push([today,""]); return gPut(i,g,"Goal paused. Paused weeks don't count against you."); }
   if(d.gdone!=null){ const i=+d.gdone, g=gGoal(i); if(!g||!confirm("Mark this goal complete?")) return; g.s="c"; g.c=today; return gPut(i,g,"Goal completed. Nice work."); }
   if(d.greopen!=null){ const i=+d.greopen, g=gGoal(i); if(!g) return; g.s="a"; delete g.c; return gPut(i,g,"Goal reopened."); }
-  if(d.gacc||d.gdrop){ const [i,j]=(d.gacc||d.gdrop).split("|").map(Number), g=gGoal(i); if(!g||!g.m||!g.m[j]) return; if(d.gacc) g.m[j]=g.m[j].slice(0,2); else g.m.splice(j,1); return gPut(i,g,d.gacc?"Milestone accepted.":"Milestone removed."); }
+  if(d.gacc||d.gdrop){ const [i,j]=(d.gacc||d.gdrop).split("|").map(Number), g=gGoal(i); if(!g||!g.m||!g.m[j]) return; if(d.gacc) g.m[j][2]=0; else g.m.splice(j,1); return gPut(i,g,d.gacc?"Milestone accepted.":"Milestone removed."); }
 });
 function skSave(){
   const px={[SK_COL]:pxGet(ME,SK_COL)};
