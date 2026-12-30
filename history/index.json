@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-29.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club main page: Paul's new headline and matching line; signed-out Main page uses the splash tab's edits",
+   "change": "Club: My Goals test page (Paul only): goals, weekly check-ins, weekly streak badge; goal data lives only in private Sheet columns",
    "from": "2026-12-29",
    "down": "2026-12-29",
-   "downAt": 1798607956,
-   "commit": "d1a33e9"
+   "downAt": 1798608235,
+   "commit": "7cf5763"
   },
   {
    "page": "club/index.html",
