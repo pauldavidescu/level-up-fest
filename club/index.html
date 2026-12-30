@@ -880,7 +880,7 @@ body.has-tabs #tabbar{background:rgba(250,250,252,.72);-webkit-backdrop-filter:s
 .gl-lab{display:flex;flex-direction:column;min-width:0;line-height:1.25}.gl-lab .small{font-size:11px}
 .gl-c{width:30px;height:36px;border-radius:8px;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);background:var(--bg,#fff);color:var(--fg);font-size:12px;font-weight:700;padding:0;cursor:pointer}
 .gl-c.y{background:#C9E89A;border-color:#9CC75A;color:#1b2a08}.gl-c.p{background:#FCE7B2;border-color:#E8C46A;color:#4a3405}.gl-c.x{background:#F6D2CE;border-color:#E19C94;color:#5a1710}
-.gl-c[disabled]{opacity:.4;cursor:default}.gl-c.on{outline:2px solid var(--blue-ink);outline-offset:1px}
+.gl-cnt{color:var(--fg)}.gl-cnt.hit{color:#2F6B12}.gl-c{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}.gl-c[disabled]{opacity:.4;cursor:default}.gl-c.on{outline:2px solid var(--blue-ink);outline-offset:1px}
 .gl-nav{border:0;background:none;font-size:22px;line-height:1;padding:0 6px;cursor:pointer;color:var(--fg)}.gl-nav[disabled]{opacity:.3}
 .gl-pick{background:var(--sunk);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}.gl-pick .btn{padding:7px 12px}.gl-part input{width:78px;padding:7px 8px;border-radius:8px;border:1px solid color-mix(in srgb,var(--fg) 20%,transparent)}
 .gl-fix{margin:0;background:color-mix(in srgb,var(--warn) 14%,transparent);border-radius:8px;padding:8px 10px;font-size:14px}
@@ -2197,11 +2197,11 @@ function gWeekHTML(goals,logs,sk){
     <div class="spread"><div class="row" style="gap:6px"><button class="gl-nav" data-gwk="-1" aria-label="Previous week">&lsaquo;</button><b>Week of ${gFmt(W)}</b><button class="gl-nav" data-gwk="1" aria-label="Next week" ${GS.wk>=0?"disabled":""}>&rsaquo;</button></div><span class="pill ${lab[0]}">${lab[1]}</span></div>
     ${rows.length?`<div class="gl-row gl-hd"><span></span>${days.map(d=>`<span class="${gIso(d)===ti?"gl-now":""}">${"MTWTFSS"[(d.getDay()+6)%7]}<br>${d.getDate()}</span>`).join("")}</div>
     ${rows.map(({g,i})=>{ const l=logs[i], sum=gWeekSum(l,W), cnt=gCounts(g,W);
-      return `<div class="gl-row"><span class="gl-lab"><b>${esc(G_AREAS[i])}</b><span class="small muted">${cnt?`${sum} of ${+g.q}${g.u==="h"?"h":""} · need ${gNeed(g)}`:g.s==="p"?"Paused":gDay(g.b)>gAdd(W,6)?"Starts "+gFmt(g.b):"Not counted"}</span></span>
-        ${days.map(d=>{ const ds=gIso(d), v=l[ds], ed=ds<=ti&&ds>=lo, cls=v==null?"":v===0?"x":v>=(+g.d||1)?"y":"p";
-          return `<button class="gl-c ${cls} ${GS.open===i+"|"+ds?"on":""}" data-gc="${i}|${ds}" ${ed?"":"disabled"} aria-label="${esc(G_AREAS[i])} ${gFmt(d)}">${v==null?"":v===0?"&times;":v}</button>`; }).join("")}</div>
+      return `<div class="gl-row"><span class="gl-lab"><b>${esc(G_AREAS[i])}</b><span class="small muted">${cnt?`<b class="gl-cnt ${sum>=gNeed(g)?"hit":""}">${sum}/${gNeed(g)}${g.u==="h"?"h":""}${sum>=gNeed(g)?" ✓":""}</b> this week`:g.s==="p"?"Paused":gDay(g.b)>gAdd(W,6)?"Starts "+gFmt(g.b):"Not counted"}</span></span>
+        ${days.map(d=>{ const ds=gIso(d), v=l[ds], ed=ds<=ti&&ds>=lo, cls=!v?"":v>=(+g.d||1)?"y":"p";
+          return `<button class="gl-c ${cls} ${GS.open===i+"|"+ds?"on":""}" data-gc="${i}|${ds}" ${ed?"":"disabled"} aria-label="${esc(G_AREAS[i])} ${gFmt(d)}">${v?(g.u==="h"?v+"h":"✓"):""}</button>`; }).join("")}</div>
         ${GS.open.startsWith(i+"|")?gPick(g,i,GS.open.split("|")[1],l):""}`; }).join("")}
-    <p class="small muted" style="margin:0">Tap a day to check in. You can fix the last 7 days. Ticks happen here: Google Calendar won't report back yet.</p>`
+    <p class="small muted" style="margin:0">Tap a day to tick it. On hours goals, tap again to add an hour. Press and hold for another amount. You can fix the last 7 days.</p>`
     :`<p class="small muted" style="margin:0">Start a goal below to check in here.</p>`}
     <span id="gl-msg" class="small" style="color:#1F6F66"></span>
   </section>`;
@@ -2211,7 +2211,7 @@ function gPick(g,i,ds,l){ const d=+g.d||1, u=g.u==="h"?"h":"";
   return `<div class="gl-pick"><b class="small">${esc(G_AREAS[i])} · ${gFmt(ds)}${cur!=null?` · logged ${cur}${u}`:""}</b>
     <div class="row" style="gap:6px;flex-wrap:wrap">${opts.map(v=>`<button class="btn${cur===v?"":" ghost"}" data-gset="${i}|${ds}|${v}">${u?v+"h":"Done"}</button>`).join("")}
     <span class="row gl-part" style="gap:4px"><input id="gl-pv" type="number" min="0" step="${u?"0.25":"1"}" inputmode="decimal" placeholder="${u?"other hours":"how many"}" value=""><button class="btn ghost" data-gpart="${i}|${ds}">Log</button></span>
-    <button class="btn ghost" data-gset="${i}|${ds}|0">Missed</button>${l[ds]!=null?`<button class="btn ghost" data-gclr="${i}|${ds}">Clear</button>`:""}</div></div>`; }
+    ${l[ds]!=null?`<button class="btn ghost" data-gclr="${i}|${ds}">Clear</button>`:""}</div></div>`; }
 function gCardHTML(i,g){
   const a=G_AREAS[i];
   if(GS.edit===i) return gFormHTML(i,g||{a,b:gIso(gMon(gAdd(gToday(),7))),u:"n",q:"",d:1,k:0.8,m:[]});
@@ -2274,12 +2274,15 @@ function gInner(){
 }
 function gRedraw(){ const r=document.getElementById("gl-root"); if(r) r.innerHTML=gInner(); }
 V.goals = () => `<div id="gl-root" class="stack gl" data-noedit>${gInner()}</div>`;
+let gLpT=0; document.addEventListener("pointerdown",e=>{ const t=e.target.closest&&e.target.closest("#gl-root [data-gc]"); GS.lp=false; clearTimeout(gLpT); if(!t||t.disabled) return; gLpT=setTimeout(()=>{ GS.lp=true; GS.open=t.dataset.gc; gRedraw(); setTimeout(()=>{ const p=document.getElementById("gl-pv"); if(p) p.focus(); },60); },450); });
+["pointerup","pointercancel","pointermove"].forEach(ev=>document.addEventListener(ev,e=>{ if(ev!=="pointermove"||Math.abs(e.movementX)+Math.abs(e.movementY)>6) clearTimeout(gLpT); }));
+document.addEventListener("contextmenu",e=>{ if(e.target.closest&&e.target.closest("#gl-root [data-gc]")) e.preventDefault(); });
 document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="gl-pv"){ const b=e.target.parentNode.querySelector("[data-gpart]"); if(b){ e.preventDefault(); b.click(); } } });
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-gwk],[data-gc],[data-gset],[data-gpart],[data-gclr],[data-gedit],[data-gevolve],[data-gpause],[data-gdone],[data-greopen],[data-gacc],[data-gdrop],[data-gfsave],[data-gfcancel]");
   if(!t||!t.closest("#gl-root")) return; e.preventDefault(); const d=t.dataset;
   if(d.gwk){ GS.wk=Math.min(0,GS.wk+(+d.gwk)); GS.open=""; return gRedraw(); }
-  if(d.gc){ GS.open=GS.open===d.gc?"":d.gc; gRedraw(); const pv=document.getElementById("gl-pv"); return; }
+  if(d.gc){ if(GS.lp){ GS.lp=false; return; } const [i,ds]=d.gc.split("|"), g=gGoal(+i), v=gLog(+i)[ds]||0, st=+g.d||1, max=g.u==="h"?st*3:st; GS.open=""; return gSetLog(+i,ds,v>=max?null:v+st); }
   if(d.gset){ const [i,ds,v]=d.gset.split("|"); return gSetLog(+i,ds,+v); }
   if(d.gpart){ const [i,ds]=d.gpart.split("|"), v=+(document.getElementById("gl-pv")||{}).value; if(!(v>0)){ toast("Enter how much you did."); return; } return gSetLog(+i,ds,v); }
   if(d.gclr){ const [i,ds]=d.gclr.split("|"); return gSetLog(+i,ds,null); }
