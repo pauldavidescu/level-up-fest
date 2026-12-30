@@ -1253,10 +1253,6 @@ V.welcome = () => `
         <div class="stack" style="gap:8px"><span class="eyebrow">Experiences</span><h3>Healthy experiences with your pod</h3><p class="small">A plunge, a sauna, a run or a breathwork session, in a small pod of likeminded people.</p><a class="btn" href="#experiences" style="text-decoration:none">Book an experience</a></div>
       </section>
     </div>
-    <div class="ways-why">
-      <p class="ways-big">Meals and events with curated Level Up Club members who can best elevate your goals.</p>
-      <p class="ways-sub">Zoom out with likeminds who don't sugarcoat, over a meal or experience you'd have anyway.</p>
-    </div>
   </section>
   <section class="splash">
     <div class="stack" style="gap:18px;align-self:center">
@@ -2913,19 +2909,10 @@ function joinPitch(btns){
     ${btns}
     <small>Free profile. Google, LinkedIn or your email, about a minute.</small>
   </section>
-  <section class="jn-why">
-    <p class="jn-lead">You become the average of the five people you spend the most time with. <b>Choose them on purpose.</b></p>
-    <div class="jn-cols">
-      <details class="jn-col no"><summary><b>Going at it alone</b><span class="jn-ch" aria-hidden="true"></span></summary><ul>
-        <li>Your success and happiness resting on your shoulders alone</li>
-        <li>Hit-or-miss networking events with strangers</li>
-        <li>Referral groups that feel like a second job</li></ul></details>
-      <details class="jn-col yes"><summary><b>The Level Up way</b><span class="jn-ch" aria-hidden="true"></span></summary><ul>
-        <li>Healthy, fun experiences, already planned for you</li>
-        <li>People invested in your success as a human and a leader</li>
-        <li>Familiar faces once a month, or a squad that has your back every week</li></ul></details>
-    </div>
-  </section>`;
+  <div class="ways-why jn-ways">
+    <p class="ways-big">Meals and events with curated Level Up Club members who can best elevate your goals.</p>
+    <p class="ways-sub">Zoom out with likeminds who don't sugarcoat, over a meal or experience you'd have anyway.</p>
+  </div>`;
 }
 /* Likehearted People Survey: optional, one tap per card. Answers save to Profiles columns named "Survey: ..." (extra fields, no backend change). Never shown on a profile; only used for seating. */
 const SV_DONE="Survey done";
