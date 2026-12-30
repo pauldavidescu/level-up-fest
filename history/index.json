@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-29.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club goals: area icons + short names in grid, at-a-glance cards with milestone progress",
+   "change": "Club goals: Implementation plan (stakes, investment, place + calendar invite, accountability peers)",
    "from": "2026-12-29",
    "down": "2026-12-29",
-   "downAt": 1798613116,
-   "commit": "1fc5650"
+   "downAt": 1798613266,
+   "commit": "b2f8717"
   },
   {
    "page": "club/index.html",
