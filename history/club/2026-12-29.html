@@ -2207,9 +2207,10 @@ function gWeekHTML(goals,logs,sk){
   </section>`;
 }
 function gPick(g,i,ds,l){ const d=+g.d||1, u=g.u==="h"?"h":"";
-  return `<div class="gl-pick"><b class="small">${esc(G_AREAS[i])} · ${gFmt(ds)}</b>
-    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" data-gset="${i}|${ds}|${d}">Done (${d}${u})</button>
-    <span class="row gl-part" style="gap:4px"><input id="gl-pv" type="number" min="0" step="${g.u==="h"?"0.25":"1"}" inputmode="decimal" placeholder="${g.u==="h"?"hours":"count"}" value="${l[ds]&&l[ds]!==d?l[ds]:""}"><button class="btn ghost" data-gpart="${i}|${ds}">Partly</button></span>
+  const cur=l[ds], opts=u?[1,2,3]:[d];
+  return `<div class="gl-pick"><b class="small">${esc(G_AREAS[i])} · ${gFmt(ds)}${cur!=null?` · logged ${cur}${u}`:""}</b>
+    <div class="row" style="gap:6px;flex-wrap:wrap">${opts.map(v=>`<button class="btn${cur===v?"":" ghost"}" data-gset="${i}|${ds}|${v}">${u?v+"h":"Done"}</button>`).join("")}
+    <span class="row gl-part" style="gap:4px"><input id="gl-pv" type="number" min="0" step="${u?"0.25":"1"}" inputmode="decimal" placeholder="${u?"other hours":"how many"}" value=""><button class="btn ghost" data-gpart="${i}|${ds}">Log</button></span>
     <button class="btn ghost" data-gset="${i}|${ds}|0">Missed</button>${l[ds]!=null?`<button class="btn ghost" data-gclr="${i}|${ds}">Clear</button>`:""}</div></div>`; }
 function gCardHTML(i,g){
   const a=G_AREAS[i];
@@ -2264,8 +2265,8 @@ function gInner(){
   const {goals,logs}=gAll(), sk=gStreak(goals,logs), best=Math.max(sk.best,+gSettings().best||0);
   return `<section class="panel stack gl-head">
     <div class="spread" style="align-items:flex-start"><div class="stack" style="gap:2px"><span class="eyebrow">Test · only you see this page</span><h1 style="margin:0">My goals</h1></div>
-    <span class="gl-badge">${sk.cur} ${sk.cur===1?"week":"weeks"} consistent${best?`<br><small>best ${best}</small>`:""}</span></div>
-    <p class="small muted" style="margin:0">Up to 3 goals. A week counts when you reach 80% of the weekly action on every active goal. Only actions count, never results.</p>
+    <span class="gl-badge">Streak: ${sk.cur} ${sk.cur===1?"week":"weeks"}${best?`<br><small>best ${best}</small>`:""}</span></div>
+    <p class="small muted" style="margin:0">${(()=>{ const W=gMon(gToday()), on=goals.map((g,i)=>g&&gCounts(g,W)?`${G_AREAS[i]} ${gNeed(g)}${g.u==="h"?"h":""}`:"").filter(Boolean); return on.length?`Your streak grows by 1 each week you hit every target. This week: ${on.join(" · ")} (now ${goals.map((g,i)=>g&&gCounts(g,W)?gWeekSum(logs[i]||{},W)+(g.u==="h"?"h":""):"").filter(Boolean).join(" · ")}).`:`Your streak grows by 1 each week you hit the weekly target on every goal. Your goals start ${gFmt(goals.filter(Boolean).map(g=>g.b).sort()[0]||"")}, so nothing counts yet: check-ins before then are practice.`; })()}</p>
   </section>
   ${gWeekHTML(goals,logs,sk)}
   ${G_COLS.map((_,i)=>gCardHTML(i,goals[i])).join("")}
@@ -2273,6 +2274,7 @@ function gInner(){
 }
 function gRedraw(){ const r=document.getElementById("gl-root"); if(r) r.innerHTML=gInner(); }
 V.goals = () => `<div id="gl-root" class="stack gl" data-noedit>${gInner()}</div>`;
+document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="gl-pv"){ const b=e.target.parentNode.querySelector("[data-gpart]"); if(b){ e.preventDefault(); b.click(); } } });
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-gwk],[data-gc],[data-gset],[data-gpart],[data-gclr],[data-gedit],[data-gevolve],[data-gpause],[data-gdone],[data-greopen],[data-gacc],[data-gdrop],[data-gfsave],[data-gfcancel]");
   if(!t||!t.closest("#gl-root")) return; e.preventDefault(); const d=t.dataset;
