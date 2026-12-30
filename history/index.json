@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-29.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club experiences: card shows a short teaser and one Event info button; Book, Invite and Learn more move to the event page",
+   "change": "Club main page: Paul's new headline and matching line; signed-out Main page uses the splash tab's edits",
    "from": "2026-12-29",
    "down": "2026-12-29",
-   "downAt": 1798607059,
-   "commit": "1308410"
+   "downAt": 1798607956,
+   "commit": "d1a33e9"
   },
   {
    "page": "club/index.html",

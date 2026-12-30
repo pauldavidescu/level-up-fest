@@ -908,7 +908,7 @@ body.has-tabs #tabbar{background:rgba(250,250,252,.72);-webkit-backdrop-filter:s
 <nav id="tabbar" aria-label="Main"></nav>
 <div class="toast" id="toast" hidden></div>
 
-<script type="application/json" id="lu-edits">{"v":1,"at":1798043000000,"views":{"welcome":{"text":{},"order":{},"img":{}},"home":{"text":{"E1":"Good morning, Tao. Your year is on track."},"order":{}},"lunch":{"text":{},"order":{},"img":{}},"members-admin":{"text":{},"order":{},"img":{}},"events-admin":{"text":{},"order":{},"img":{}},"wip":{"text":{},"order":{},"img":{}},"splash-draft":{"text":{},"order":{},"img":{}}}}</script>
+<script type="application/json" id="lu-edits">{"v":1,"at":1798606913563,"views":{"welcome":{"text":{},"order":{},"img":{}},"home":{"text":{"E1":"Good morning, Tao. Your year is on track."},"order":{}},"lunch":{"text":{},"order":{},"img":{}},"members-admin":{"text":{},"order":{},"img":{}},"events-admin":{"text":{},"order":{},"img":{}},"wip":{"text":{},"order":{},"img":{}},"splash-draft":{"text":{},"order":{},"img":{}},"membership":{"text":{},"order":{},"img":{}},"advisor-home":{"text":{},"order":{},"img":{}},"building-home":{"text":{},"order":{},"img":{}},"page-history":{"text":{},"order":{},"img":{}},"experiences":{"text":{},"order":{},"img":{}},"splash":{"text":{"E0":"Stop shallow networking. Start deeper relationships with curated peers that value real talk - in the real world.&nbsp;&nbsp;","E5":"Every month, work on your business (and life) alongside trusted peers we match you with based on neighbourhood, industry, and life ambitions.&nbsp;"},"order":{"P1":["B2","B3"],"P2":["B4","B5"]},"img":{}}}}</script>
 <script>
 /* Level Up web standard editor, adapted for a tabbed app.
    Pages are drawn from code, so edits are stored per tab in #lu-edits and re-applied after each render.
@@ -925,6 +925,8 @@ body.has-tabs #tabbar{background:rgba(250,250,252,.72);-webkit-backdrop-filter:s
   function eds(){ return [].slice.call(document.querySelectorAll('#view [data-lu-id]')); }
 
   function apply(v){
+    /* signed-out #welcome shows the splash page: use the splash tab's edits there too (Paul, 2026-12-29) */
+    if(v==="welcome" && typeof hmSignedIn==="function" && !hmSignedIn()) v="splash";
     cur=v; var view=document.getElementById('view'); if(!view) return; var d=vw(v);
     var LIVEBITS='.mh,.ln-card,[data-noedit]'; /* drawn from live data: not editable, and skipped so positions stay the same signed in or out */
     var cand=[].slice.call(view.querySelectorAll(SEL)).filter(function(el){ return !el.querySelector('svg,img,input,select,textarea') && !el.closest(LIVEBITS); });
