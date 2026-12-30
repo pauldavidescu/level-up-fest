@@ -401,7 +401,7 @@ body.viewas{padding-top:52px}
 .gw-row{display:flex;flex-direction:column;gap:6px;margin:12px 0 6px}.gw-h{font-size:13px;font-weight:600;color:var(--muted)}.gw-list{display:flex;flex-wrap:wrap;gap:6px}.gw{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 3px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);font-size:14px;color:var(--fg);text-decoration:none}a.gw:hover{border-color:var(--muted)}.gw img,.gw-i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}.gw-i{display:inline-grid;place-items:center;background:var(--line);font-size:12px;font-weight:600}.gw-more{padding:3px 11px;color:var(--muted)}
 .gw.pend{background:transparent;border:1.5px dashed #E0A93B;color:var(--muted)}.gw.pend img,.gw.pend .gw-i{filter:grayscale(1);opacity:.6}
 .ldq{margin:0 auto 18px;max-width:520px;text-align:center;padding:22px 20px 18px;border-radius:20px;background:#2F7DB0;color:#fff;position:relative;animation:ldqIn .5s ease both}.ldq::before{content:"\201C";display:block;font-family:Georgia,serif;font-size:56px;line-height:.6;height:24px;color:#C4C86A}.ldq blockquote{margin:0;font-family:Georgia,serif;font-size:19px;line-height:1.45;color:#fff}.ldq figcaption{margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#E3E69A}@keyframes ldqIn{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
-.ev-prev,.ln-hero .ev-prev,.ln-hero .ln-card .ev-prev{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--fg)!important;opacity:1!important;text-shadow:none!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ev-learn{display:block;margin:8px 0 2px;font-size:14px;font-weight:700;color:var(--blue-ink);text-decoration:none}.ev-learn:hover{text-decoration:underline}
+.ev-prev,.ln-hero .ev-prev,.ln-hero .ln-card .ev-prev{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--fg)!important;opacity:1!important;text-shadow:none!important}.ev-learn{display:block;margin:8px 0 2px;font-size:14px;font-weight:700;color:var(--blue-ink);text-decoration:none}.ev-learn:hover{text-decoration:underline}
 .mgate{max-width:420px;margin:24px auto;text-align:center;align-items:center;gap:10px}.mgate .avatar{margin:0 auto}.mgate h2{margin:4px 0 0}.mgate p{margin:0}
 .gw-open{display:inline-block;margin:10px 0 0;padding:5px 10px;border-radius:10px;background:#E6F1F8;color:#1F6494!important;font-size:12px;font-weight:600;line-height:1.35;text-shadow:none!important}
 .gw .hst{font-size:11px;font-weight:700;color:#fff;background:#4E8A3E;border-radius:999px;padding:1px 7px;margin-left:2px}
@@ -1883,8 +1883,8 @@ function evTicket(l){ const u=String(l&&l.url||""); if(!isExp(l)||!/^https:\/\//
   const host=/eventbrite\./i.test(u)?"Eventbrite":/showpass\./i.test(u)?"Showpass":/lu\.ma|luma\.com/i.test(u)?"Luma":/levelupfest\.com/i.test(u)?"levelupfest.com":"the event page"; return {u,host}; }
 function evTicketLink(l){ const t=evTicket(l); return t?`<a class="ev-ticket" href="${esc(t.u)}" target="_blank" rel="noopener">Full details and tickets on ${esc(t.host)} &#8599;</a>`:""; }
 /* Experience card: a two-line teaser, then one "Learn more" link (ticket page in a new tab, else the event page). */
-function evPreview(l){ const m=l.more||{}, t=String(m.Description||m.Format||"").replace(/\s+/g," ").trim(); return t?`<p class="ev-prev">${esc(t)}</p>`:""; }
-function evLearn(l){ const t=evTicket(l); return t?`<a class="ev-learn" href="${esc(t.u)}" target="_blank" rel="noopener">Learn more &#8599;</a>`:`<a class="ev-learn" href="#event/${esc(l.id)}">Learn more &#8594;</a>`; }
+function evPreview(l){ const m=l.more||{}, d=String(m.Description||m.Format||"").replace(/\s+/g," ").trim(), t=String(m.Teaser||"").trim()||(d.match(/^.*?[.!?](\s|$)/)||[d])[0].trim(); return t?`<p class="ev-prev">${esc(t)}</p>`:""; }
+function evLearn(l){ const t=evTicket(l); return t?`<a class="ev-learn" href="${esc(t.u)}" target="_blank" rel="noopener">Learn more on ${esc(t.host)} &#8599;</a>`:""; }
 function evInfo(l,open){
   const m=l.more||{}, f=String(m.Format||"").trim(), d=String(m.Description||"").trim(), sc=String(m.Schedule||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
   if(!f&&!d&&!sc.length) return "";
@@ -2017,7 +2017,7 @@ function goingInner(id){ const g=(GOING||{})[id]; if(!g) return ""; const ppl=g.
 function goingSlot(l){
   if(GOING===null&&LIVE.on){ GOING={}; fetch("going.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ GOING=j||{};
     document.querySelectorAll("[data-gw]").forEach(el=>{ el.innerHTML=goingInner(el.dataset.gw); });
-    document.querySelectorAll("[data-lr]").forEach(el=>{ const l=LUNCHES.find(x=>x.id===el.dataset.lr); if(l) el.innerHTML=pickRow(l,isExp(l),(ME.bookings||[]).includes(l.id),el.dataset.u); }); }).catch(()=>{}); }
+    document.querySelectorAll("[data-lr]").forEach(el=>{ const l=LUNCHES.find(x=>x.id===el.dataset.lr); if(l) el.innerHTML=pickRow(l,isExp(l),(ME.bookings||[]).includes(l.id),el.dataset.u,el.dataset.full==="1"); }); }).catch(()=>{}); }
   return `<div data-gw="${esc(l.id)}">${goingInner(l.id)}</div>`; }
 /* ---------- Membership review (2026-12-24): a profile is approved once Profiles "Member since" has a date. New profiles start
    with it blank, so they can book and hold a seat but show "In review" until Paul approves them in admin To-do (which writes the date).
@@ -2603,8 +2603,8 @@ document.addEventListener("click",e=>{
 });
 function pickCard(l,exp,mine,u,openInfo){ const pr=String((l.more||{}).Price||""), got=mine.includes(l.id);
       return `<div class="ln-pick${got?" got":""}">${exp?evPhoto(l):""}
-      <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>${exp?(openInfo?evInfo(l,true):evPreview(l))+evLearn(l):""}
-      ${goingSlot(l)}<div class="ln-pick-row" data-lr="${esc(l.id)}" data-u="${u}">${pickRow(l,exp,got,u)}</div>
+      <div class="ln-pick-t">${exp?`<b class="ln-pick-d">${esc(expName(l))}</b><span class="ln-pick-time">${esc(l.d)} · ${esc(l.t)}</span>`:`<b class="ln-pick-d">${esc(l.d)}</b><span class="ln-pick-time">${esc(l.t)}</span>`}<span class="ln-place">${lunchPlace(l)}</span>${exp&&pr?`<span class="ln-price">${/^free$/i.test(pr)?"Free":"Price: "+esc(pr)}</span>`:""}</div>${exp?(openInfo?evInfo(l,true)+evLearn(l):evPreview(l)):""}
+      ${goingSlot(l)}<div class="ln-pick-row" data-lr="${esc(l.id)}" data-u="${u}"${openInfo?' data-full="1"':""}>${pickRow(l,exp,got,u,openInfo)}</div>
     </div>`; }
 /* Hosts take a spot too (Paul, 2026-12-24): spots left = Sheet "Seats left" minus hosts who aren't already booked.
    When an event is full, people can ask to join the waiting list (an email to Paul). */
@@ -2612,7 +2612,9 @@ function hostExtra(id){ const g=(GOING||{})[id]; if(!g||!g.hosts) return 0; cons
 function leftOf(l){ return Math.max(0,(+l.left||0)-hostExtra(l.id)); }
 function waitHref(l){ const nm=isExp(l)?expName(l):"Level Up Lunch "+l.d, me=String(ME.full||"").trim();
   return "mailto:paul@levelupmortgages.com?subject="+encodeURIComponent("Waiting list: "+nm+" ("+l.d+")")+"&body="+encodeURIComponent("Hi Paul, please add me to the waiting list for "+nm+" on "+l.d+"."+(me?"\n\n"+me:"")); }
-function pickRow(l,exp,got,u){ const left=leftOf(l);
+function pickRow(l,exp,got,u,full){ const left=leftOf(l);
+  /* Experience cards (Paul, 2026-12-29): one "Event info" button; Book now, Invite a friend and Learn more live on the event page. */
+  if(exp&&!full) return `<span class="left${got?" booked":""}">${got?"✓ You're booked":left>0?`${left} of ${l.of} ${u} left`:`Full · ${l.of}/${l.of} ${u}`}</span><a class="btn ln-booknow" href="#event/${esc(l.id)}" style="text-decoration:none;text-align:center">Event info</a>`;
   return `<span class="left${got?" booked":""}">${got?"✓ You're booked":left>0?`${left} of ${l.of} ${u} left`:`Full · ${l.of}/${l.of} ${u}`}</span>
       ${exp?`<button class="btn ghost ln-invite" type="button" data-evinvite="${esc(l.id)}">Invite a friend</button>`:""}${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:left>0?`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}">Book now</button>`:`<a class="btn ln-booknow" href="${waitHref(l)}">Join the waiting list</a>`}`; }
 /* Shareable event page: levelupfest.com/club/#event/E1 */
