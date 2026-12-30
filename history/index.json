@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-29.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club main page: archive the alone-vs-Level-Up section, move the Meals and events line under the hero",
+   "change": "Club experiences: card shows a short teaser and one Event info button; Book, Invite and Learn more move to the event page",
    "from": "2026-12-29",
    "down": "2026-12-29",
-   "downAt": 1798605709,
-   "commit": "348fce0"
+   "downAt": 1798607059,
+   "commit": "1308410"
   },
   {
    "page": "club/index.html",
