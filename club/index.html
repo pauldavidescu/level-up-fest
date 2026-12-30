@@ -102,7 +102,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:22px}
 .g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .pf-social>summary,.pf-social-more>summary{cursor:pointer;font-weight:600}
 .pf-social{border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:12px 14px}
-.pfreq .grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}#pf-dob{min-width:0;width:100%;box-sizing:border-box}
+.pfreq .grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}#pf-dob{min-width:0;width:100%;box-sizing:border-box}#pf-gender,#pf-gender-own{width:100%;box-sizing:border-box}.aud-tag{display:inline-block;font-size:12px;font-weight:700;background:#1f3a5f;color:#fff;border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:1px}
 .pf-social .grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}.pf-social input{min-width:0;width:100%;box-sizing:border-box}
 .pf-social-more>summary{font-weight:500;color:var(--blue-ink,#1d4e89)}
 .stack{display:flex;flex-direction:column;gap:12px}
@@ -1191,7 +1191,10 @@ async function clubApi(action, body){
   const r = await fetch(LIVE.api, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({action, token}, body||{}))});
   const j = await r.json(); if(!j.ok) throw new Error(j.error||"Something went wrong. Please try again."); return j;
 }
-function liveLunches(list){ if(Array.isArray(list)){ LUNCHES.splice(0, LUNCHES.length, ...list); LIVE.gotLunches=true; } }
+/* Audience column on the Lunches tab: "Men" or "Women" shows an event only to members whose profile Gender matches (admin sees all). */
+function audOk(l){ const a=String((l&&l.more||{}).Audience||"").trim().toLowerCase(); if(!a||LIVE.admin) return true; const g=pxGet(ME,"Gender").trim().toLowerCase(); if(a==="men") return g==="man"; if(a==="women") return g==="woman"; return true; }
+function audTag(l){ const a=String((l&&l.more||{}).Audience||"").trim(); return a?`<span class="aud-tag">${esc(a)} only</span>`:""; }
+function liveLunches(list){ if(Array.isArray(list)){ LIVE.allL=list; LUNCHES.splice(0, LUNCHES.length, ...list.filter(audOk)); LIVE.gotLunches=true; } }
 function liveOpen(email){
   if(LIVE.trial){ trialSignIn(email); return; }
   if(!LIVE.ready){ toast("One moment, sign-in is still loading."); return; }
@@ -1902,7 +1905,7 @@ function evTicket(l){ const u=String(l&&l.url||""); if(!isExp(l)||!/^https:\/\//
   const host=/eventbrite\./i.test(u)?"Eventbrite":/showpass\./i.test(u)?"Showpass":/lu\.ma|luma\.com/i.test(u)?"Luma":/levelupfest\.com/i.test(u)?"levelupfest.com":"the event page"; return {u,host}; }
 function evTicketLink(l){ const t=evTicket(l); return t?`<a class="ev-ticket" href="${esc(t.u)}" target="_blank" rel="noopener">Full details and tickets on ${esc(t.host)} &#8599;</a>`:""; }
 /* Experience card: a two-line teaser, then one "Learn more" link (ticket page in a new tab, else the event page). */
-function evPreview(l){ const m=l.more||{}, d=String(m.Description||m.Format||"").replace(/\s+/g," ").trim(), t=String(m.Teaser||"").trim()||(d.match(/^.*?[.!?](\s|$)/)||[d])[0].trim(); return t?`<p class="ev-prev">${esc(t)}</p>`:""; }
+function evPreview(l){ const m=l.more||{}, d=String(m.Description||m.Format||"").replace(/\s+/g," ").trim(), t=String(m.Teaser||"").trim()||(d.match(/^.*?[.!?](\s|$)/)||[d])[0].trim(); return t?`<p class="ev-prev">${audTag(l)}${esc(t)}</p>`:audTag(l); }
 function evLearn(l){ const t=evTicket(l); return t?`<a class="ev-learn" href="${esc(t.u)}" target="_blank" rel="noopener">Learn more on ${esc(t.host)} &#8599;</a>`:""; }
 function evInfo(l,open){
   const m=l.more||{}, f=String(m.Format||"").trim(), d=String(m.Description||"").trim(), sc=String(m.Schedule||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
@@ -3299,6 +3302,7 @@ V["profile-edit"] = () => {
       <div class="stack" style="gap:6px"><label for="pf-co">Company or project <span class="small muted">(optional)</span></label><input id="pf-co" type="text" value="${esc(ME.dba&&ME.dba.name)}" placeholder="${esc(EG.co)}"></div>
       <div class="stack" style="gap:6px"><label for="pf-colink">Website <span class="small muted">(optional)</span></label><input id="pf-colink" type="url" value="${esc(ME.dba&&ME.dba.url)}" placeholder="${esc(EG.colink)}"></div>
     </div>
+      <div class="stack" style="gap:6px"><label for="pf-gender">Gender <span class="small muted">(optional)</span></label>${(()=>{ const g=pxGet(ME,"Gender").trim(), O=["Man","Woman","Non-binary","Prefer not to say"], own=g&&!O.includes(g); return `<select id="pf-gender"><option value="">Choose one</option>${O.slice(0,3).map(o=>`<option${g===o?" selected":""}>${o}</option>`).join("")}<option value="_own"${own?" selected":""}>I identify as...</option><option${g===O[3]?" selected":""}>${O[3]}</option></select><input id="pf-gender-own" type="text" maxlength="40" placeholder="How you identify" value="${esc(own?g:"")}"${own?"":" hidden"}>`; })()}<span class="small muted">Some experiences are for one group, like a men's sauna morning. Never shown on your profile.</span></div>
       <div class="stack" style="gap:6px"><label for="pf-dob">Birthday <span class="small muted">(optional)</span></label><input id="pf-dob" type="date" autocomplete="bday" value="${esc(ME.dob||"")}" min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"><span class="small muted">Only so we can celebrate you. Never shown or shared.</span></div>
   </section>
   <section class="panel stack">
@@ -3359,13 +3363,14 @@ function pfSave(quiet){
   if(need.length){ need.forEach(x=>{ const el=document.getElementById(x[0]); if(el){ el.classList.add("bad"); const m=el.closest("#pf-more"); if(m) m.hidden=false; } });
     const names=need.map(x=>x[2]); return pfErr("Please add "+(names.length>1?names.slice(0,-1).join(", ")+" and "+names.slice(-1):names[0])+"."); }
   if(soBad){ soBad[0].classList.add("bad"); soBad[0].closest("details").open=true; return pfErr("Check your "+soBad[1]+" link."); }
-  const after=()=>{ if(quiet){ pfMark(quiet,"✓ Saved"); return; } if(wasQuick){ PF_JUST=true; if(location.hash!=="#profile-edit") location.hash="profile-edit"; else render(); window.scrollTo(0,0); toast("Profile saved."); return; } if(lunchPick()){ location.hash=pickPage(); toast("Profile saved. Now confirm your spot."); } else { location.hash="profile"; toast("Profile saved. This is what members see."); } };
+  const after=()=>{ if(LIVE.allL) liveLunches(LIVE.allL); if(quiet){ pfMark(quiet,"✓ Saved"); return; } if(wasQuick){ PF_JUST=true; if(location.hash!=="#profile-edit") location.hash="profile-edit"; else render(); window.scrollTo(0,0); toast("Profile saved."); return; } if(lunchPick()){ location.hash=pickPage(); toast("Profile saved. Now confirm your spot."); } else { location.hash="profile"; toast("Profile saved. This is what members see."); } };
   const acts=[...document.querySelectorAll('.pfchips input:checked')].map(i=>i.value);
   const slash=[...document.querySelectorAll('#pf-slash .pfrow')].map(r=>({name:r.querySelector('.pf-sn').value.trim(),url:r.querySelector('.pf-su').value.trim()})).filter(x=>x.name);
   Object.assign(ME,{full,name:full.split(/\s+/)[0],squad:ME.squad||"",levelup:v("pf-levelup").trim(),acts,dbaRole:v("pf-role").trim(),
     dba:{name:v("pf-co").trim(),url:site},email,mobile,dob,socials,slash,excited:v("pf-excited").trim(),remember:v("pf-remember").trim(),innate:v("pf-innate").trim(),saved:true});
   const left=PFX.sugs.filter(x=>!x.done).map(x=>({f:x.f,t:x.t,src:x.src||""}));
-  const px={[PX_LOOK]:v("pf-looking").split("\n").map(x=>x.trim()).filter(Boolean).join("\n"),[PX_HIDE]:pfHideVal(PFX.hide),[PX_SUG]:left.length?JSON.stringify(left):""};
+  const gSel=v("pf-gender"), gVal=gSel==="_own"?v("pf-gender-own").trim():gSel;
+  const px={"Gender":gVal,[PX_LOOK]:v("pf-looking").split("\n").map(x=>x.trim()).filter(Boolean).join("\n"),[PX_HIDE]:pfHideVal(PFX.hide),[PX_SUG]:left.length?JSON.stringify(left):""};
   ME.extra=Object.assign({},ME.extra,px);
   if(LIVE.on){
     const btn=quiet?null:document.querySelector(wasQuick?'.pf-quickbtns button[type="submit"]':'#pf-form .pf-moreonly button[type="submit"]'), f=ME; if(quiet) PF_BUSY=true; if(btn){ btn.disabled=true; btn.textContent="Saving..."; }
@@ -3380,7 +3385,8 @@ function pfSave(quiet){
   after();
 }
 document.addEventListener("submit",e=>{ if(e.target.id==="pf-form"){ e.preventDefault(); pfSave(); } });
-document.addEventListener("change",e=>{ const t=e.target; if(!t.closest||!t.closest("#pf-form")||t.type==="file"||document.body.classList.contains("editing")) return; pfAuto(t); });
+document.addEventListener("change",e=>{ const t=e.target; if(t&&t.id==="pf-gender"){ const o=document.getElementById("pf-gender-own"); if(o){ o.hidden=t.value!=="_own"; if(!o.hidden){ o.focus(); return; } } }
+  if(!t.closest||!t.closest("#pf-form")||t.type==="file"||document.body.classList.contains("editing")) return; pfAuto(t); });
 function pfDraft(){ // the profile as it stands in the form, for the preview
   const v=id=>((document.getElementById(id)||{}).value||"").trim(), so={};
   SOCIALS.forEach(s=>{ const el=document.getElementById("pf-so-"+s[0]); const u=socialUrl(s[2],el&&el.value); if(u&&/^https:\/\//.test(u)) so[s[0]]=u; });
