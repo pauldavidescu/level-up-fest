@@ -89,6 +89,18 @@
   {
    "page": "club/index.html",
    "name": "Level Up Club",
+   "file": "/history/club/2026-12-29.html",
+   "live": "/club/",
+   "headline": "Level Up your relationships, wellness, and career in the same room.",
+   "change": "Club: How It Works above the Experiences gallery",
+   "from": "2026-12-24",
+   "down": "2026-12-29",
+   "downAt": 1798601608,
+   "commit": "b6d36ff"
+  },
+  {
+   "page": "club/index.html",
+   "name": "Level Up Club",
    "file": "/history/club/2026-12-24.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
