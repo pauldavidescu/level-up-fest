@@ -2696,7 +2696,7 @@ function edGuests(){ const e=edReal(ED.ev); return e?e.guests||[]:[]; }
 function edByBid(list,b){ return list.find(x=>x.bookingId===b); }
 function edMatches(list,g){ return (g.match||[]).map(b=>edByBid(list,b)).filter(Boolean); }
 function edEditKey(g){ return "ED:"+(ED.ev||"")+":"+(g.bookingId||g.name); }
-function edSubject(L){ const st=seatStart(L.t).replace(/\s+(am|pm)$/i,"$1"); return "Who's going to "+L.name+(st?" ("+L.d+", "+st+")":" ("+L.d+")"); }
+function edSubject(L){ const sj=((edReal(ED.ev)||{}).info||{}).subject; if(sj) return sj; const st=seatStart(L.t).replace(/\s+(am|pm)$/i,"$1"); return "Who's going to "+L.name+(st?" ("+L.d+", "+st+")":" ("+L.d+")"); }
 function edEmail(L,list,i,test){
   const h=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
   const A='style="color:#1d4e89"', me=list[i], first=h(seatFirst(me.name))||"there", ev=edReal(ED.ev)||{}, best=edMatches(list,me);
@@ -2714,7 +2714,7 @@ function edEmail(L,list,i,test){
     (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${h(me.name)} will get. Nothing was sent to guests.</p>`:"")+
     `<p style="margin:0 0 8px">Hey ${first},</p>`+
     (me.host?`<p style="margin:0 0 8px">Thanks so much for co-hosting ${h(L.name)} with me! Here's everyone who's coming, plus a couple of people we think you'll hit it off with, so you know who to say hi to first.</p>`:`<p style="margin:0 0 8px">${h(L.name)} is ${(()=>{const t=new Date(),k=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");return L.iso===k?"today":"almost here";})()} 🙌 Here's everyone who's going, plus a couple of people we think you'll get along with best, so you can say hi early.</p>`)+
-    `<p style="font-size:16px;margin:14px 0 4px"><b>📍 Details</b></p>`+
+    `<p style="font-size:16px;margin:14px 0 4px"><b>📍 Details</b> (<a href="https://www.levelupfest.com/club/#event/${h(L.id)}" ${A}>Full Event Page Here</a>)</p>`+
     `<p style="background:#F2F5F7;padding:8px 12px;border-radius:10px;margin:0 0 8px">🗓️ <b>${h(L.d)} · ${h(L.t)}</b><br>📍 ${h(L.place)}${L.address&&L.address!==L.place?", "+h(L.address):""}<br>🗺️ <a href="${map}" ${A}>Directions</a></p>`+
     (ev.tips&&ev.tips.length?`<ul style="margin:0 0 8px;padding-left:20px">${ev.tips.map(t=>`<li style="margin:0 0 4px">${t}</li>`).join("")}</ul>`:"")+
     (best.length?`<p style="font-size:16px;margin:14px 0 4px"><b>🤝 People we think you'll click with</b></p><p style="margin:0 0 8px">We looked at everyone's profiles and what we know about you, and these are the people we'd introduce you to first.</p>`+best.map(card).join(""):"")+
@@ -2723,7 +2723,9 @@ function edEmail(L,list,i,test){
     `<p style="margin:0 0 8px"><b>Any questions before the day?</b> Just reply to this email and I'll get back to you.</p>`+
     `<p style="margin:0">See you there,</p><p style="margin:12px 0 0">Paul - Level Up Club</p></div>`;
 }
-function edBody(L,list,i,test){ const e=seatEdits()[edEditKey(list[i])]; return mailLinks(e?(test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${String(list[i].name||"").replace(/[&<>"]/g,"")} will get. Nothing was sent to guests.</p>`:"")+e:edEmail(L,list,i,test)); }
+/* Event Day emails link to levelupclub.ca, the club's own domain (Paul, 2026-12-31) */
+function edLinks(html){ return mailLinks(html).replace(/https:\/\/www\.levelupfest\.com\/club\//g,"https://levelupclub.ca/"); }
+function edBody(L,list,i,test){ const e=seatEdits()[edEditKey(list[i])]; return edLinks(e?(test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${String(list[i].name||"").replace(/[&<>"]/g,"")} will get. Nothing was sent to guests.</p>`:"")+e:edEmail(L,list,i,test)); }
 function edPreviewHTML(L,g,i){
   const x=g[i], ed=!!seatEdits()[edEditKey(x)];
   return `<div class="seat-pop" role="dialog" aria-modal="true"><div class="seat-pop-in stack" style="gap:10px;max-width:680px">
@@ -3037,7 +3039,7 @@ function pickRow(l,exp,got,u,full){ const left=leftOf(l), wl=!got&&left<=0&&wlOn
       ${exp?`<button class="btn ghost ln-invite" type="button" data-evinvite="${esc(l.id)}">Invite a friend</button>`:""}${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:left>0?`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}">Book now</button>`:(wl?`<span class="btn ghost" aria-disabled="true">Paul will confirm your spot</span>`:`<button class="btn ln-booknow" type="button" data-wlist="${esc(l.id)}">Join the waiting list</button>`)}`; }
 /* Shareable event page: levelupfest.com/club/#event/E1 */
 let EV_ID="";
-function eventLink(id){ return "https://www.levelupfest.com/club/#event/"+encodeURIComponent(id); }
+function eventLink(id){ return "https://levelupclub.ca/#event/"+encodeURIComponent(id); }
 /* Why Level Up Club exists: Paul's founding note, open to everyone at #why. Source text: deliverables/why-level-up-club.md */
 V.why = () => `<article class="why-page">
     <span class="eyebrow">Our why</span>
@@ -3092,8 +3094,10 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest&&e.target.closest("[data-evinvite]"); if(!b) return; e.preventDefault();
   const l=LUNCHES.find(x=>x.id===b.dataset.evinvite), url=eventLink(b.dataset.evinvite), title=l?(isExp(l)?expName(l):"Level Up Lunch"):"Level Up Club";
   const text=`Join me at ${title}${l?" on "+l.d:""} with Level Up Club.`;
-  if(navigator.share){ try{ await navigator.share({title,text,url}); return; }catch(err){ if(err&&err.name==="AbortError") return; } }
-  try{ await navigator.clipboard.writeText(url); toast("Invite link copied. Paste it to a friend."); }catch(err){ toast(url); }
+  /* iPhone: when share gets text and url separately, "Copy" and some apps keep only the text. Put the link inside the text (Paul, 2026-12-31). */
+  const msg=text+"\n"+url;
+  if(navigator.share){ try{ await navigator.share({title,text:msg}); return; }catch(err){ if(err&&err.name==="AbortError") return; } }
+  try{ await navigator.clipboard.writeText(msg); toast("Invite copied. Paste it to a friend."); }catch(err){ toast(url); }
 });
 function lunchForm(kind){
   const exp=kind==="exp", list=exp?expList():lunchList(), ready=lunchReady(), mine=ME.bookings||[], u=exp?"spots":"seats";
