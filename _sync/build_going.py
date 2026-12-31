@@ -43,7 +43,10 @@ def parse_date(s):
     except ValueError: return None
 
 def main(pf, bf, lf, out):
-    profiles = {p["Member ID (Clerk)"]: p for p in table(pf)}
+    allp = table(pf)
+    profiles = {p["Member ID (Clerk)"]: p for p in allp if str(p.get("Member ID (Clerk)", "")).strip()}
+    # Paul 2026-12-31: people he adds by hand (no account yet) have no Member ID, so match their booking to a profile by email
+    byemail = {str(p.get("Email", "")).strip().lower(): p for p in allp if str(p.get("Email", "")).strip()}
     bookings = table(bf)
     lunches = {l["Lunch ID"]: l for l in table(lf)}
     old = json.load(open(out))
@@ -61,9 +64,10 @@ def main(pf, bf, lf, out):
         d = parse_date(lunches.get(lid, {}).get("Date", ""))
         if not d or d < today: continue
         mid = b.get("Member ID (Clerk)", "")
-        if (lid, mid) in seen: continue
-        seen[(lid, mid)] = 1
-        p = profiles.get(mid, {})
+        em = str(b.get("Email", "")).strip().lower()
+        if (lid, mid or em) in seen: continue
+        seen[(lid, mid or em)] = 1
+        p = profiles.get(mid) or byemail.get(em, {})
         full = p.get("Full name") or b.get("Name", "")
         if "test" in str(full).lower() or "example.com" in str(b.get("Email", "")): continue
         g = new.setdefault(lid, {"people": []})
