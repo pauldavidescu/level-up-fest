@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-31.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: Event Day admin page (matches per guest)",
+   "change": "Club: Event Day host emails; strip admin-only private notes from public build",
    "from": "2026-12-31",
    "down": "2026-12-31",
-   "downAt": 1798751961,
-   "commit": "069b352"
+   "downAt": 1798758400,
+   "commit": "43e01a4"
   },
   {
    "page": "club/index.html",

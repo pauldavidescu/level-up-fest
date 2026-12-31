@@ -2713,13 +2713,13 @@ function edEmail(L,list,i,test){
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#14212B;max-width:580px">`+
     (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${h(me.name)} will get. Nothing was sent to guests.</p>`:"")+
     `<p style="margin:0 0 8px">Hey ${first},</p>`+
-    `<p style="margin:0 0 8px">${h(L.name)} is ${(()=>{const t=new Date(),k=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");return L.iso===k?"today":"almost here";})()} 🙌 Here's everyone who's going, plus a couple of people we think you'll get along with best, so you can say hi early.</p>`+
+    (me.host?`<p style="margin:0 0 8px">Thanks so much for co-hosting ${h(L.name)} with me! Here's everyone who's coming, plus a couple of people we think you'll hit it off with, so you know who to say hi to first.</p>`:`<p style="margin:0 0 8px">${h(L.name)} is ${(()=>{const t=new Date(),k=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");return L.iso===k?"today":"almost here";})()} 🙌 Here's everyone who's going, plus a couple of people we think you'll get along with best, so you can say hi early.</p>`)+
     `<p style="font-size:16px;margin:14px 0 4px"><b>📍 Details</b></p>`+
     `<p style="background:#F2F5F7;padding:8px 12px;border-radius:10px;margin:0 0 8px">🗓️ <b>${h(L.d)} · ${h(L.t)}</b><br>📍 ${h(L.place)}${L.address&&L.address!==L.place?", "+h(L.address):""}<br>🗺️ <a href="${map}" ${A}>Directions</a></p>`+
     (ev.tips&&ev.tips.length?`<ul style="margin:0 0 8px;padding-left:20px">${ev.tips.map(t=>`<li style="margin:0 0 4px">${t}</li>`).join("")}</ul>`:"")+
     (best.length?`<p style="font-size:16px;margin:14px 0 4px"><b>🤝 People we think you'll click with</b></p><p style="margin:0 0 8px">We looked at everyone's profiles and what we know about you, and these are the people we'd introduce you to first.</p>`+best.map(card).join(""):"")+
     (everyone.length?`<p style="font-size:16px;margin:14px 0 4px"><b>Everyone going</b></p>`+everyone.map(line).join(""):"")+
-    `<p style="margin:14px 0 8px">Can't make it? Please <a href="https://www.levelupfest.com/club/#event/${h(L.id)}" ${A}>release your spot</a> so someone else can take it. Want to change what people see about you? <a href="https://www.levelupfest.com/club/#profile-edit" ${A}>Edit your profile</a>.</p>`+
+    (me.host?`<p style="margin:14px 0 8px">Want to change what people see about you? <a href="https://www.levelupfest.com/club/#profile-edit" ${A}>Edit your profile</a>.</p>`:`<p style="margin:14px 0 8px">Can't make it? Please <a href="https://www.levelupfest.com/club/#event/${h(L.id)}" ${A}>release your spot</a> so someone else can take it. Want to change what people see about you? <a href="https://www.levelupfest.com/club/#profile-edit" ${A}>Edit your profile</a>.</p>`)+
     `<p style="margin:0 0 8px"><b>Any questions before the day?</b> Just reply to this email and I'll get back to you.</p>`+
     `<p style="margin:0">See you there,</p><p style="margin:12px 0 0">Paul - Level Up Club</p></div>`;
 }
