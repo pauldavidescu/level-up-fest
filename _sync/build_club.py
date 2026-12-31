@@ -30,6 +30,9 @@ def main(src, out):
     s = open(src, encoding="utf-8").read()
     # The admin artifact carries real member data (window.SEAT_REAL). Never let it reach the public page.
     s, n_real = re.subn(r'<script>window\.SEAT_REAL=.*?;</script>\n?', '', s, flags=re.S)
+    # Private notes panel (admin-only, reads Paul's CRM Sheet): never ship it, or the CRM Sheet ID, to the public site.
+    s = re.sub(r'/\* Private notes \(Paul, 2026-12-31\).*?if\(t\) pnLoad\(\); \}\);\n', '', s, flags=re.S)
+    s = s.replace('${pnPanel(o.name,o.p.email)}', '')
     if "SEAT_REAL=" in s:
         fail("admin member data (SEAT_REAL=) is still in the page; refusing to build")
     start = s.index("const HERO = ")
