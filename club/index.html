@@ -1325,7 +1325,7 @@ V.welcome = () => `
 
 
 const splashMore = V.welcome;
-V.splash = () => `<div class="jn jn-home">${joinPitch(`<div class="row jn-btns"><button class="btn" data-signin="1">Apply now</button></div>`,tableStrip())}</div>
+V.splash = () => `<div class="jn jn-home">${joinPitch(`<div class="row jn-btns"><button class="btn" data-signin="1">Apply now</button></div>`,tableStrip(),true)}</div>
   <div class="jn-more">${splashMore()}</div>`;
 function hmSignedIn(){ return lunchReady()||(!LIVE.on&&!!(window.SEAT_REAL&&SEAT_REAL.home)); }
 V.welcome = () => hmSignedIn()?memberHome(true)+`<p class="small muted" style="text-align:center"><a href="#splash">See the page new visitors see</a></p>`:V.splash();
@@ -3240,12 +3240,12 @@ function tableStrip(){
   if(TABLE===null){ TABLE={}; fetch(/levelupclub\.ca$/.test(location.hostname)?"https://www.levelupfest.com/club/table.json":"table.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ TABLE=j||{};
     document.querySelectorAll("[data-wt]").forEach(el=>{ el.innerHTML=tableInner(); }); }).catch(()=>{}); }
   return `<section class="wt"><span class="eyebrow">Who's at the table</span><p class="wt-sub">Founders, realtors, operators and coaches in Vancouver</p><div class="wt-list" data-wt data-noedit>${tableInner()}</div></section>`; }
-function joinPitch(btns,after){
+function joinPitch(btns,after,noNote){
   const r=RECENT[0];
   return `<section class="jn-hero"${r?` style="background-image:url('${r.photo}')" role="img" aria-label="${esc(r.alt)}"`:""}>
     <h1>Drop into thoughtful everyday experiences with healthy professionals building sustainable lives</h1>
     ${btns}
-    <small>Free profile. Google, LinkedIn or your email, about a minute.</small>
+    ${noNote?"":`<small>Free profile. Google, LinkedIn or your email, about a minute.</small>`}
   </section>${after||""}
   <div class="ways-why jn-ways">
     <p class="ways-big">Meals and events with curated Level Up Club members who can best elevate your goals.</p>
