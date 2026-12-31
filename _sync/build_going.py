@@ -46,7 +46,7 @@ def main(pf, bf, lf, out):
     bookings = table(bf)
     lunches = {l["Lunch ID"]: l for l in table(lf)}
     old = json.load(open(out))
-    today = (datetime.datetime.utcnow() - datetime.timedelta(hours=8)).date()
+    today = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=8)).date()
     tok = {}
     for k, v in old.items():
         if isinstance(v, dict):

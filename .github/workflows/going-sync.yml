@@ -1,0 +1,33 @@
+name: Who's going sync
+# The hourly cloud job rebuilds club/going.json and pushes it to the branch claude/going-auto
+# (cloud jobs may not push to main). This copies ONLY that one file onto main.
+on:
+  push:
+    branches: [claude/going-auto]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: going-sync
+  cancel-in-progress: false
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Copy club/going.json from claude/going-auto
+        run: |
+          git fetch -q origin claude/going-auto
+          git show origin/claude/going-auto:club/going.json > /tmp/going.json
+          python3 -c "import json,sys; d=json.load(open('/tmp/going.json')); assert isinstance(d,dict)"
+          cp /tmp/going.json club/going.json
+          git add club/going.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git config user.name "going bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Club: Who's going auto-update"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1
