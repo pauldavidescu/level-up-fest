@@ -2914,11 +2914,25 @@ function hostExtra(id){ const g=(GOING||{})[id]; if(!g||!g.hosts) return 0; cons
 function leftOf(l){ return Math.max(0,(+l.left||0)-hostExtra(l.id)); }
 function waitHref(l){ const nm=isExp(l)?expName(l):"Level Up Lunch "+l.d, me=String(ME.full||"").trim();
   return "mailto:paul@levelupmortgages.com?subject="+encodeURIComponent("Waiting list: "+nm+" ("+l.d+")")+"&body="+encodeURIComponent("Hi Paul, please add me to the waiting list for "+nm+" on "+l.d+"."+(me?"\n\n"+me:"")); }
-function pickRow(l,exp,got,u,full){ const left=leftOf(l);
+/* Waiting list (Paul, 2026-12-31): when an event sells out it says "Waiting list open". Joining writes the event ID into the member's
+   Profiles "Waitlist" column (no backend change); the hourly engagement email tells Paul, and he approves who gets in. */
+const WL_COL="Waitlist";
+function wlList(){ return String(pxGet(ME,WL_COL)||"").split(/[,\s]+/).filter(Boolean); }
+function wlOn(id){ return wlList().includes(id); }
+function wlJoin(id){
+  if(!LIVE.on||!ME.saved){ const l=LUNCHES.find(x=>x.id===id); if(l) location.href=waitHref(l); return; }
+  if(wlOn(id)) return;
+  const v=wlList().concat(id).join(","); ME.extra=Object.assign({},ME.extra||{},{[WL_COL]:v}); const f=ME;
+  document.querySelectorAll(`[data-lr="${id}"]`).forEach(el=>{ const l=LUNCHES.find(x=>x.id===id); if(l) el.innerHTML=pickRow(l,isExp(l),false,el.dataset.u,el.dataset.full==="1"); });
+  clubApi("saveProfile",{profile:{full:f.full,email:f.email,mobile:f.mobile,dob:f.dob,socials:f.socials,squad:f.squad,levelup:f.levelup,acts:f.acts,dbaRole:f.dbaRole,dba:f.dba,slash:f.slash,excited:f.excited,remember:f.remember,innate:f.innate,extra:{[WL_COL]:v}},photo:""})
+    .then(()=>toast("You're on the waiting list. Paul will let you know when your spot is confirmed."))
+    .catch(e=>toast("Couldn't add you to the waiting list: "+e.message));
+}
+function pickRow(l,exp,got,u,full){ const left=leftOf(l), wl=!got&&left<=0&&wlOn(l.id);
   /* Experience cards (Paul, 2026-12-29): one "Event info" button; Book now, Invite a friend and Learn more live on the event page. */
-  if(exp&&!full) return `<span class="left${got?" booked":""}">${got?"✓ You're booked":left>0?`${left} of ${l.of} ${u} left`:`Full · ${l.of}/${l.of} ${u}`}</span><a class="btn ln-booknow" href="#event/${esc(l.id)}" style="text-decoration:none;text-align:center">Event info</a>`;
-  return `<span class="left${got?" booked":""}">${got?"✓ You're booked":left>0?`${left} of ${l.of} ${u} left`:`Full · ${l.of}/${l.of} ${u}`}</span>
-      ${exp?`<button class="btn ghost ln-invite" type="button" data-evinvite="${esc(l.id)}">Invite a friend</button>`:""}${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:left>0?`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}">Book now</button>`:`<a class="btn ln-booknow" href="${waitHref(l)}">Join the waiting list</a>`}`; }
+  if(exp&&!full) return `<span class="left${got?" booked":""}">${got?"✓ You're booked":left>0?`${left} of ${l.of} ${u} left`:(wl?"✓ You're on the waiting list":"Waiting list open")}</span><a class="btn ln-booknow" href="#event/${esc(l.id)}" style="text-decoration:none;text-align:center">Event info</a>`;
+  return `<span class="left${got?" booked":""}">${got?"✓ You're booked":left>0?`${left} of ${l.of} ${u} left`:(wl?"✓ You're on the waiting list":"Waiting list open")}</span>
+      ${exp?`<button class="btn ghost ln-invite" type="button" data-evinvite="${esc(l.id)}">Invite a friend</button>`:""}${got?`<a class="btn ghost" href="#profile">See my timeline</a>`:left>0?`<button class="btn ln-booknow" type="button" data-lnbook="${esc(l.id)}">Book now</button>`:(wl?`<span class="btn ghost" aria-disabled="true">Paul will confirm your spot</span>`:`<button class="btn ln-booknow" type="button" data-wlist="${esc(l.id)}">Join the waiting list</button>`)}`; }
 /* Shareable event page: levelupfest.com/club/#event/E1 */
 let EV_ID="";
 function eventLink(id){ return "https://www.levelupfest.com/club/#event/"+encodeURIComponent(id); }
@@ -3047,6 +3061,7 @@ function lunchStart(id){
 document.addEventListener("click",e=>{
   if(document.body.classList.contains("editing")) return;
   const bk=e.target.closest("[data-lnbook]"); if(bk){ e.preventDefault(); lunchStart(bk.dataset.lnbook); return; }
+  const wb=e.target.closest("[data-wlist]"); if(wb){ e.preventDefault(); wlJoin(wb.dataset.wlist); return; }
   const n=e.target.closest("[data-lnnext]"); if(n){ e.preventDefault(); lunchStep(+n.dataset.lnnext); return; }
   const f=e.target.closest("[data-lnfocus]"); if(f){ e.preventDefault(); const card=document.getElementById("ln-card"); if(card) card.scrollIntoView({behavior:"smooth",block:"center"}); else window.scrollTo({top:0,behavior:"smooth"}); setTimeout(()=>{const r=document.querySelector('#ln-form [data-lnbook]:not([disabled])'); if(r) r.focus();},400); return; }
   const h=e.target.closest("[data-lnhow]"); if(h){ e.preventDefault(); const s=document.getElementById("ln-how"); if(s) s.scrollIntoView({behavior:"smooth"}); }
