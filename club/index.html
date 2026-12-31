@@ -2061,7 +2061,7 @@ function goingInner(id){ const g=Object.assign({},(GOING||{})[id]||{}); let ppl=
   const key=p=>p.t||p.n, hk=new Set(hosts.map(key)), all=hosts.map(h=>Object.assign({},h,{host:true})).concat(ppl.filter(p=>!hk.has(key(p))));
   return `<div class="gw-row"><span class="gw-h">Who's going</span><div class="gw-list">${all.map(chip).join("")}${more?`<span class="gw gw-more">+${more} more</span>`:""}</div>${g.open?`<p class="gw-open">🌊 This is an open event: there will be many non-members there as well.</p>`:""}</div>`; }
 function goingSlot(l){
-  if(GOING===null&&LIVE.on){ GOING={}; fetch("going.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ GOING=j||{};
+  if(GOING===null&&LIVE.on){ GOING={}; fetch(/levelupclub\.ca$/.test(location.hostname)?"https://www.levelupfest.com/club/going.json":"going.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ GOING=j||{};
     gwRefresh();
     document.querySelectorAll("[data-lr]").forEach(el=>{ const l=LUNCHES.find(x=>x.id===el.dataset.lr); if(l) el.innerHTML=pickRow(l,isExp(l),(ME.bookings||[]).includes(l.id),el.dataset.u,el.dataset.full==="1"); }); }).catch(()=>{}); }
   return `<div data-gw="${esc(l.id)}">${goingInner(l.id)}</div>`; }
