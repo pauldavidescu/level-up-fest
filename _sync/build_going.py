@@ -101,7 +101,7 @@ def main(pf, bf, lf, out):
     if paul: mem.append(paul)
     tnew = {"_note": "Homepage Who's at the table, built by _sync/build_going.py: approved members with Share bio OK and a photo.", "members": mem}
     changed = False
-    if tnew.get("members") != told.get("members"):
+    if os.environ.get("TABLE") == "1" and tnew.get("members") != told.get("members"):  # opt-in until the hourly job is allowed to commit table.json
         json.dump(tnew, open(tpath, "w"), ensure_ascii=False, indent=1); changed = True
     strip = lambda x: {k: v for k, v in x.items() if k != "_note"}
     if strip(new) != strip(old):
