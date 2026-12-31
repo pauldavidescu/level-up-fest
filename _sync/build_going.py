@@ -91,6 +91,7 @@ def main(pf, bf, lf, out):
     for p in profiles.values():
         full = str(p.get("Full name", "")).strip()
         if not full or "test" in full.lower() or full in seen_n: continue
+        if full in ("Tariq K",): continue  # Paul 2026-12-31: placeholder photo, left off the strip
         if str(p.get("Share bio OK", "")).upper() != "TRUE" or not str(p.get("Member since", "")).strip() or not photo(p.get("Photo link")): continue
         seen_n.add(full)
         w = full.split()
