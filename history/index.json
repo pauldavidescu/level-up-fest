@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-31.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: Event Day host emails; strip admin-only private notes from public build",
+   "change": "Club: Invite a friend puts the link inside the shared text (iPhone dropped it); event links use levelupclub.ca",
    "from": "2026-12-31",
    "down": "2026-12-31",
-   "downAt": 1798758400,
-   "commit": "43e01a4"
+   "downAt": 1798759071,
+   "commit": "79dccae"
   },
   {
    "page": "club/index.html",
