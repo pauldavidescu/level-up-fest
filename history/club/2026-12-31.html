@@ -2687,6 +2687,99 @@ V.seating = () => {
   ${g&&SEAT.view!=null&&g[SEAT.view]?seatProfileHTML(g[SEAT.view]):""}${g&&SEAT.preview!=null&&g[SEAT.preview]?seatPreviewHTML(L,SEAT.preview):""}
   </div>`;
 };
+/* Admin copy only: Event Day. Everyone going to an experience, plus a couple of people each guest should meet first. Data comes from SEAT_REAL.eventDay (admin snapshot), never the public build. */
+const ED = {ev:"", arm:"", sendto:"test", busy:"", err:"", view:null, preview:null};
+function edReal(id){ const r=window.SEAT_REAL, e=r&&r.eventDay; return e&&e.events&&e.events[id]||null; }
+function edEvents(){ return LUNCHES.filter(isExp); }
+function edInfo(id){ const L=LUNCHES.find(l=>l.id===id)||{}, v=Object.assign({},VENUES[L.id]||{},L), m=L.more||{}; return Object.assign({id:L.id||id,name:expName(L),d:L.d||"",iso:L.iso||v.iso||"",t:L.t||"",place:v.restaurant||L.hood||"",address:v.address||m.Address||""},(edReal(id)||{}).info||{}); }
+function edGuests(){ const e=edReal(ED.ev); return e?e.guests||[]:[]; }
+function edByBid(list,b){ return list.find(x=>x.bookingId===b); }
+function edMatches(list,g){ return (g.match||[]).map(b=>edByBid(list,b)).filter(Boolean); }
+function edEditKey(g){ return "ED:"+(ED.ev||"")+":"+(g.bookingId||g.name); }
+function edSubject(L){ const st=seatStart(L.t).replace(/\s+(am|pm)$/i,"$1"); return "Who's going to "+L.name+(st?" ("+L.d+", "+st+")":" ("+L.d+")"); }
+function edEmail(L,list,i,test){
+  const h=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+  const A='style="color:#1d4e89"', me=list[i], first=h(seatFirst(me.name))||"there", ev=edReal(ED.ev)||{}, best=edMatches(list,me);
+  const map="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(L.address||L.place);
+  const club=g=>/^[a-f0-9]{16,40}$/.test(g.token||"")?"https://www.levelupfest.com/club/#m/"+g.token:"";
+  const role=g=>{ const p=g.profile||{}, d=p.dba||{}, url=/^https:\/\//.test(d.url||"")?d.url:""; return [h(p.dbaRole), d.name?(url?`<a href="${h(url)}" ${A}>${h(d.name)}</a>`:h(d.name)):""].filter(Boolean).join(" at "); };
+  const why=g=>((me.why||{})[g.bookingId]||[]);
+  const card=g=>`<div style="border:1px solid #C9CF5E;border-radius:10px;padding:8px 12px;margin:0 0 8px;background:#FAFBEA">`+
+    `<div style="font-size:16px;font-weight:bold">${h(g.name)}</div>`+(role(g)?`<div style="color:#55636D">${role(g)}</div>`:"")+
+    (why(g).length?`<ul style="margin:4px 0 0;padding-left:20px">${why(g).map(t=>`<li style="margin:0 0 2px">${h(t)}</li>`).join("")}</ul>`:"")+
+    (club(g)?`<div style="margin-top:4px"><a href="${h(club(g))}" ${A}>See ${h(seatFirst(g.name))}'s profile</a></div>`:"")+`</div>`;
+  const line=g=>`<div style="margin:0 0 4px"><b>${club(g)?`<a href="${h(club(g))}" ${A}>${h(g.name)}</a>`:h(g.name)}</b>${g.host?` <span style="color:#6B7114">· Host</span>`:""}${role(g)?` <span style="color:#55636D">· ${role(g)}</span>`:""}</div>`;
+  const everyone=list.filter((g,k)=>k!==i).concat((ev.hosts||[]).filter(x=>!list.some(g=>g.name===x.name)).map(x=>Object.assign({host:true},x)));
+  return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.45;color:#14212B;max-width:580px">`+
+    (test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${h(me.name)} will get. Nothing was sent to guests.</p>`:"")+
+    `<p style="margin:0 0 8px">Hey ${first},</p>`+
+    `<p style="margin:0 0 8px">${h(L.name)} is ${(()=>{const t=new Date(),k=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");return L.iso===k?"today":"almost here";})()} 🙌 Here's everyone who's going, plus a couple of people we think you'll get along with best, so you can say hi early.</p>`+
+    `<p style="font-size:16px;margin:14px 0 4px"><b>📍 Details</b></p>`+
+    `<p style="background:#F2F5F7;padding:8px 12px;border-radius:10px;margin:0 0 8px">🗓️ <b>${h(L.d)} · ${h(L.t)}</b><br>📍 ${h(L.place)}${L.address&&L.address!==L.place?", "+h(L.address):""}<br>🗺️ <a href="${map}" ${A}>Directions</a></p>`+
+    (ev.tips&&ev.tips.length?`<ul style="margin:0 0 8px;padding-left:20px">${ev.tips.map(t=>`<li style="margin:0 0 4px">${t}</li>`).join("")}</ul>`:"")+
+    (best.length?`<p style="font-size:16px;margin:14px 0 4px"><b>🤝 People we think you'll click with</b></p><p style="margin:0 0 8px">We looked at everyone's profiles and what we know about you, and these are the people we'd introduce you to first.</p>`+best.map(card).join(""):"")+
+    (everyone.length?`<p style="font-size:16px;margin:14px 0 4px"><b>Everyone going</b></p>`+everyone.map(line).join(""):"")+
+    `<p style="margin:14px 0 8px">Can't make it? Please <a href="https://www.levelupfest.com/club/#event/${h(L.id)}" ${A}>release your spot</a> so someone else can take it. Want to change what people see about you? <a href="https://www.levelupfest.com/club/#profile-edit" ${A}>Edit your profile</a>.</p>`+
+    `<p style="margin:0 0 8px"><b>Any questions before the day?</b> Just reply to this email and I'll get back to you.</p>`+
+    `<p style="margin:0">See you there,</p><p style="margin:12px 0 0">Paul - Level Up Club</p></div>`;
+}
+function edBody(L,list,i,test){ const e=seatEdits()[edEditKey(list[i])]; return mailLinks(e?(test?`<p style="background:#FFF4D6;padding:8px 12px;border-radius:8px"><b>Test:</b> this is the email ${String(list[i].name||"").replace(/[&<>"]/g,"")} will get. Nothing was sent to guests.</p>`:"")+e:edEmail(L,list,i,test)); }
+function edPreviewHTML(L,g,i){
+  const x=g[i], ed=!!seatEdits()[edEditKey(x)];
+  return `<div class="seat-pop" role="dialog" aria-modal="true"><div class="seat-pop-in stack" style="gap:10px;max-width:680px">
+    <button type="button" class="lnm-x" data-edclose="1" aria-label="Close">×</button>
+    <span class="eyebrow">Email preview · ${esc(x.name)}</span><p class="small"><b>Subject:</b> ${esc(edSubject(L))}</p>
+    <p class="small muted" style="margin:0">✏️ Click into the email to edit it. Changes save as you type and apply to ${esc(seatFirst(x.name))}'s email only. <span id="seat-edited" style="${ed?"":"display:none"}"><b>Edited.</b> <button type="button" class="linkish" data-seatreset="1" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer">Reset to original</button></span></p>
+    <iframe class="seat-mail" sandbox="allow-same-origin" data-seatedit="${esc(edEditKey(x))}" title="Email preview" srcdoc="${esc('<meta charset="utf-8"><body style="margin:12px;outline:none">'+edBody(L,g,i,false)+'</body>')}"></iframe>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><select id="ed-prevwho" aria-label="Preview for">${g.map((y,k)=>`<option value="${k}" ${k===i?"selected":""}>${esc(y.name)}</option>`).join("")}</select>
+    <select id="ed-sendto" aria-label="Send to"><option value="test">Send to me (test) · ${esc(SEAT_TEST_TO)}</option><option value="guest" ${ED.sendto==="guest"?"selected":""}>Send to ${esc(seatFirst(x.name))} · ${esc(x.email||"no email")}${x.sent?" (already sent)":""}</option></select>
+    <button class="btn" type="button" data-edgo="pick" ${ED.arm==="guest:"+i?'style="background:#B5462E;border-color:#B5462E;color:#fff"':""} ${ED.busy?"disabled":""}>${ED.busy?"Sending…":ED.arm==="guest:"+i?`${x.sent?"Already sent. ":""}Tap again to email ${esc(seatFirst(x.name))}`:"Send"}</button></div>
+  </div></div>`;
+}
+async function edSend(L,g,only,test){
+  ED.busy=test?"test":"send"; ED.err=""; render();
+  let sent=0; const skipped=[], already=[];
+  try{
+    const mcp=window.claude&&await window.claude.use("mcp");
+    if(!mcp) throw new Error("Gmail isn't available on this page. Open it in claude.ai with your Gmail and Google Sheets connectors on.");
+    if(test){ const i=only!=null?only:0; await mcp.callTool("Gmail","send_message",{to:[SEAT_TEST_TO],subject:"[Test] "+edSubject(L),htmlBody:edBody(L,g,i,true)}); toast("Test ("+seatFirst(g[i].name)+"'s version) sent to "+SEAT_TEST_TO); }
+    else{
+      const {rows,col}=await seatBookingRows(mcp);
+      for(let i=0;i<g.length;i++){
+        if(only!=null&&i!==only) continue;
+        const to=String(g[i].email||"").trim(), r=rows[g[i].bookingId];
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)||/@example\.com$/i.test(to)){ skipped.push(g[i].name); continue; }
+        if(only==null&&(g[i].sent||(r&&r.sent))){ g[i].sent=true; already.push(seatFirst(g[i].name)); continue; }
+        toast(only!=null?`Sending to ${seatFirst(g[i].name)}…`:`Sending ${i+1} of ${g.length}…`);
+        await mcp.callTool("Gmail","send_message",{to:[to],bcc:[SEAT_BCC],subject:edSubject(L),htmlBody:edBody(L,g,i,false)});
+        g[i].sent=true; sent++; render();
+        if(r) await mcp.callTool("Google Sheets","update_values",{spreadsheetId:CLUB_SHEET,range:`Bookings!${col}${r.row}`,values:[[true]]});
+      }
+      toast(only!=null?(sent?"Sent to "+g[only].name:"Not sent: "+(skipped.join(", ")||g[only].name)):"Sent to "+sent+(already.length?". Already sent: "+already.join(", "):"")+(skipped.length?". Skipped: "+skipped.join(", "):""));
+    }
+  }catch(err){ ED.err=(test?"Test email failed: ":"Stopped after "+sent+" sent: ")+(err&&err.message||err); toast(ED.err); }
+  ED.busy=""; render();
+}
+async function edSyncSent(id){
+  try{ const mcp=window.claude&&await window.claude.use("mcp"); if(!mcp) return; const {rows}=await seatBookingRows(mcp);
+    if(ED.ev!==id) return; edGuests().forEach(x=>{ const r=rows[x.bookingId]; if(r) x.sent=r.sent; }); render(); }catch(e){}
+}
+function edLoad(id){ Object.assign(ED,{ev:id,arm:"",sendto:"test",err:"",view:null,preview:null}); render(); if(!LIVE.on&&edReal(id)) edSyncSent(id); }
+document.addEventListener("click",e=>{
+  if(document.body.classList.contains("editing")||!document.querySelector(".ed")) return;
+  const l=e.target.closest("[data-edev]"); if(l){ edLoad(l.dataset.edev); return; }
+  if(e.target.closest("[data-edclose]")||e.target.classList.contains("seat-pop")){ ED.view=ED.preview=null; ED.arm=""; ED.sendto="test"; render(); return; }
+  const pf=e.target.closest("[data-edprof]"); if(pf){ ED.view=+pf.dataset.edprof; render(); return; }
+  const pv=e.target.closest("[data-edprev]"); if(pv){ ED.preview=+pv.dataset.edprev; render(); return; }
+  const go=e.target.closest("[data-edgo]"); if(!go||ED.busy) return;
+  const L=edInfo(ED.ev), g=edGuests(); if(!g.length) return;
+  if(LIVE.on){ toast("Open the admin copy on claude.ai to send these"); return; }
+  if(go.dataset.edgo==="send"){ if(ED.arm!=="all"){ ED.arm="all"; render(); toast(`Tap "Email all" again to send to all ${g.length} guests`); return; } ED.arm=""; edSend(L,g,null,false); return; }
+  const i=ED.preview!=null?ED.preview:0, who=(document.getElementById("ed-sendto")||{}).value;
+  if(who==="guest"){ if(ED.arm!=="guest:"+i){ ED.arm="guest:"+i; render(); toast(`Tap again to email ${g[i].name} (${g[i].email})`); return; } ED.arm=""; edSend(L,g,i,false); }
+  else edSend(L,g,i,true);
+});
+document.addEventListener("change",e=>{ if(e.target.id==="ed-sendto"){ ED.sendto=e.target.value; if(ED.arm){ ED.arm=""; render(); } return; } if(e.target.id==="ed-prevwho"){ ED.arm=""; ED.sendto="test"; ED.preview=+e.target.value; render(); } });
 function seatSwap(i,j){ const g=SEAT.guests; if(!g||i===j||i<0||j<0||i>=g.length||j>=g.length) return; [g[i],g[j]]=[g[j],g[i]]; SEAT.pick=null; render(); }
 let seatDrag=null;
 document.addEventListener("dragstart",e=>{ const s=e.target.closest&&e.target.closest("[data-seatspot]"); if(!s) return; seatDrag=+s.dataset.seatspot; e.dataTransfer.effectAllowed="move"; try{e.dataTransfer.setData("text/plain",String(seatDrag));}catch(x){} s.classList.add("dragging"); });
