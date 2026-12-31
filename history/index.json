@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-31.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: sold-out events say Waiting list open; joining saves to the Sheet for Paul to approve",
+   "change": "Club homepage: Who's at the table strip, single Apply now button; builder writes club/table.json",
    "from": "2026-12-31",
    "down": "2026-12-31",
-   "downAt": 1798721448,
-   "commit": "ad3b0a8"
+   "downAt": 1798721683,
+   "commit": "9cf3bfe"
   },
   {
    "page": "club/index.html",
