@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-31.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: finish half-made sign-ups with a password step; no blank sign-in modal when signed in",
-   "from": "2026-12-30",
+   "change": "Club: you show in Who's going as soon as you book; navy/lime initials when there's no photo",
+   "from": "2026-12-31",
    "down": "2026-12-31",
-   "downAt": 1798719470,
-   "commit": "e00a0ea"
+   "downAt": 1798719531,
+   "commit": "1e9ec17"
   },
   {
    "page": "club/index.html",

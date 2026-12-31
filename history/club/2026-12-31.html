@@ -398,7 +398,7 @@ body.viewas{padding-top:52px}
 .ln-pick-time{font-size:14px;font-weight:600}
 .ln-pick .ln-place{font-size:13px;color:var(--muted)}
 .ln-pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.gw-row{display:flex;flex-direction:column;gap:6px;margin:12px 0 6px}.gw-h{font-size:13px;font-weight:600;color:var(--muted)}.gw-list{display:flex;flex-wrap:wrap;gap:6px}.gw{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 3px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);font-size:14px;color:var(--fg);text-decoration:none}a.gw:hover{border-color:var(--muted)}.gw img,.gw-i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}.gw-i{display:inline-grid;place-items:center;background:var(--line);font-size:12px;font-weight:600}.gw-more{padding:3px 11px;color:var(--muted)}
+.gw-row{display:flex;flex-direction:column;gap:6px;margin:12px 0 6px}.gw-h{font-size:13px;font-weight:600;color:var(--muted)}.gw-list{display:flex;flex-wrap:wrap;gap:6px}.gw{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 3px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);font-size:14px;color:var(--fg);text-decoration:none}a.gw:hover{border-color:var(--muted)}.gw img,.gw-i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}.gw-i{display:inline-grid;place-items:center;background:#1F6494;color:#D9DE8A;font-size:11px;font-weight:700;letter-spacing:.02em}.gw-more{padding:3px 11px;color:var(--muted)}
 .gw.pend{background:transparent;border:1.5px dashed #E0A93B;color:var(--muted)}.gw.pend img,.gw.pend .gw-i{filter:grayscale(1);opacity:.6}
 .ldq{margin:0 auto 18px;max-width:520px;text-align:center;padding:22px 20px 18px;border-radius:20px;background:#2F7DB0;color:#fff;position:relative;animation:ldqIn .5s ease both}.ldq::before{content:"\201C";display:block;font-family:Georgia,serif;font-size:56px;line-height:.6;height:24px;color:#C4C86A}.ldq blockquote{margin:0;font-family:Georgia,serif;font-size:19px;line-height:1.45;color:#fff}.ldq figcaption{margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#E3E69A}@keyframes ldqIn{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 .ev-prev,.ln-hero .ev-prev,.ln-hero .ln-card .ev-prev{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--fg)!important;opacity:1!important;text-shadow:none!important}.ev-learn{display:block;margin:8px 0 2px;font-size:14px;font-weight:700;color:var(--blue-ink);text-decoration:none}.ev-learn:hover{text-decoration:underline}
@@ -2048,14 +2048,21 @@ function kdFromRows(full){ let rows=[]; try{ rows=MBA.rows||[]; }catch(e){} cons
    Shows first name + last initial and photo, linking to the member's #m/ profile. Only members who said yes to sharing their bio
    are named; everyone else is counted as "+N more". No backend call. ---------- */
 var GOING=null;
-function goingInner(id){ const g=(GOING||{})[id]; if(!g) return ""; const ppl=g.people||[], more=g.more||0, hosts=g.hosts||[]; if(!ppl.length&&!more&&!hosts.length) return "";
-  const chip=p=>{ const nm=String(p.n||""), img=p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:`<span class="gw-i">${esc(nm.charAt(0))}</span>`, inner=`${img}<span>${p.pend?"⏳ ":""}${esc(nm)}</span>${p.host?`<span class="hst">Host</span>`:""}${p.pend?`<span class="rv">In review</span>`:""}`, cls=p.pend?"gw pend":"gw";
+function gwShort(full){ const w=String(full||"").trim().split(/\s+/).filter(Boolean); if(!w.length) return ""; const f=/^jos[eé]$/i.test(w[0])&&w.length>2?w[0]+" "+w[1]:w[0], r=w.slice(f.split(" ").length); return r.length?f+" "+r[0].charAt(0)+".":f; }
+function gwIni(n){ const w=String(n||"").replace(/[^\p{L}\s]/gu,"").trim().split(/\s+/).filter(Boolean); return ((w[0]||"?").charAt(0)+(w.length>1?w[w.length-1].charAt(0):"")).toUpperCase(); }
+function gwRefresh(){ document.querySelectorAll("[data-gw]").forEach(el=>{ el.innerHTML=goingInner(el.dataset.gw); }); }
+function goingInner(id){ const g=Object.assign({},(GOING||{})[id]||{}); let ppl=(g.people||[]).slice(); const more=g.more||0, hosts=g.hosts||[];
+  /* You show up the moment you book, before the hourly rebuild of going.json catches up. */
+  if(LIVE.on&&ME.saved&&(ME.bookings||[]).includes(id)){ const me=gwShort(ME.full), hit=ppl.findIndex(p=>p.n===me);
+    if(hit>=0) ppl[hit]=Object.assign({},ppl[hit],{you:true}); else if(me&&!hosts.some(h=>h.n===me)) ppl.push({n:me,ph:ME.photo||"",pend:msPending(),you:true}); }
+  if(!ppl.length&&!more&&!hosts.length) return "";
+  const chip=p=>{ const nm=String(p.n||""), img=p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;gw-i&quot;>${esc(gwIni(nm))}</span>'">`:`<span class="gw-i">${esc(gwIni(nm))}</span>`, inner=`${img}<span>${p.pend?"⏳ ":""}${esc(nm)}${p.you?" (you)":""}</span>${p.host?`<span class="hst">Host</span>`:""}${p.pend?`<span class="rv">In review</span>`:""}`, cls=p.pend?"gw pend":"gw";
     return /^[a-f0-9]{16,40}$/.test(p.t||"")?`<a class="${cls}" href="#m/${p.t}">${inner}</a>`:`<span class="${cls}">${inner}</span>`; };
   const key=p=>p.t||p.n, hk=new Set(hosts.map(key)), all=hosts.map(h=>Object.assign({},h,{host:true})).concat(ppl.filter(p=>!hk.has(key(p))));
   return `<div class="gw-row"><span class="gw-h">Who's going</span><div class="gw-list">${all.map(chip).join("")}${more?`<span class="gw gw-more">+${more} more</span>`:""}</div>${g.open?`<p class="gw-open">🌊 This is an open event: there will be many non-members there as well.</p>`:""}</div>`; }
 function goingSlot(l){
   if(GOING===null&&LIVE.on){ GOING={}; fetch("going.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ GOING=j||{};
-    document.querySelectorAll("[data-gw]").forEach(el=>{ el.innerHTML=goingInner(el.dataset.gw); });
+    gwRefresh();
     document.querySelectorAll("[data-lr]").forEach(el=>{ const l=LUNCHES.find(x=>x.id===el.dataset.lr); if(l) el.innerHTML=pickRow(l,isExp(l),(ME.bookings||[]).includes(l.id),el.dataset.u,el.dataset.full==="1"); }); }).catch(()=>{}); }
   return `<div data-gw="${esc(l.id)}">${goingInner(l.id)}</div>`; }
 /* ---------- Membership review (2026-12-24): a profile is approved once Profiles "Member since" has a date. New profiles start
@@ -3008,6 +3015,7 @@ function lunchBook(){
   const first=(ME.full||"").split(/\s+/)[0];
   const done=L=>{ ME.mobile=mobile; ME.textsOk=ME.bioOk=true; lunchPickSet("");
     ME.bookings=(ME.bookings||[]).concat(ME.bookings&&ME.bookings.includes(L.id)?[]:[L.id]); const LL=LUNCHES.find(l=>l.id===L.id); if(LL&&!LIVE.on) LL.left=Math.max(0,LL.left-1); else if(LL&&L.left!=null) LL.left=L.left;
+    gwRefresh();
     const m=document.getElementById("ln-modal"); if(m) m.dataset.booked="1";
     const top=document.querySelector("#ln-modal .lnm-top"); if(top) top.innerHTML=`<span class="eyebrow">You're booked</span><h2 id="lnm-h">See you ${esc(L.d)}, ${esc(first)}.</h2><p class="ln-place">${esc(L.t)} · ${lunchPlace(L)}</p>`;
     const body=document.getElementById("lnm-body")||document.getElementById("ln-card"); body.innerHTML=`
