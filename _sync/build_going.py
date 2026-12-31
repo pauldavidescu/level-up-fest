@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Rebuild club/going.json ("Who's going" chips) from the Members Sheet.
+
+Usage: python3 _sync/build_going.py profiles.json bookings.json lunches.json club/going.json
+Each input is a Google Sheets get_values result ({"values": [[header...], [row...]]})
+for Profiles!A1:BK1000, Bookings!A1:H1000 and Lunches!A1:D100.
+
+Rules (keep in step with the portal's goingInner()):
+- Only bookings with Status "Booked", only for events whose date is today or later (Vancouver time).
+- Named (first name + last initial, photo) only if the member's "Share bio OK" is TRUE;
+  everyone else is counted in "more". Test accounts are skipped.
+- A member with no "Member since" date is still in review: shown with pend:true.
+- Hand-set fields are kept: "hosts", "open", and each person's private profile link token "t"
+  (tokens are made locally from profile-links.json, never by this script).
+Prints CHANGED or UNCHANGED.
+"""
+import json, sys, datetime, re
+
+def table(path):
+    d = json.load(open(path))
+    rows = d.get("values", d) if isinstance(d, dict) else d
+    head = rows[0]
+    return [dict(zip(head, r + [""] * (len(head) - len(r)))) for r in rows[1:]]
+
+def short(full):
+    parts = str(full).split()
+    if not parts: return ""
+    if len(parts) == 1: return parts[0]
+    first = " ".join(parts[:2]) if parts[0] in ("José", "Jose") and len(parts) > 2 else parts[0]
+    rest = parts[len(first.split()):]
+    return f"{first} {rest[0][0]}." if rest else first
+
+def photo(url):
+    url = str(url).strip()
+    if not url: return ""
+    if "googleusercontent.com/d/" in url and "=" not in url.rsplit("/", 1)[-1]:
+        return url + "=w96-h96-c"
+    return url
+
+def parse_date(s):
+    try: return datetime.datetime.strptime(str(s).strip(), "%a %b %d, %Y").date()
+    except ValueError: return None
+
+def main(pf, bf, lf, out):
+    profiles = {p["Member ID (Clerk)"]: p for p in table(pf)}
+    bookings = table(bf)
+    lunches = {l["Lunch ID"]: l for l in table(lf)}
+    old = json.load(open(out))
+    today = (datetime.datetime.utcnow() - datetime.timedelta(hours=8)).date()
+    tok = {}
+    for k, v in old.items():
+        if isinstance(v, dict):
+            for p in v.get("people", []) + v.get("hosts", []):
+                if p.get("t"): tok[p["n"]] = p["t"]
+    new = {"_note": "Who's going, built from the Bookings tab (status Booked) by _sync/build_going.py. Named only if Share bio OK."}
+    seen = {}
+    for b in bookings:
+        if str(b.get("Status", "")).strip() != "Booked": continue
+        lid = b.get("Lunch ID", "")
+        d = parse_date(lunches.get(lid, {}).get("Date", ""))
+        if not d or d < today: continue
+        mid = b.get("Member ID (Clerk)", "")
+        if (lid, mid) in seen: continue
+        seen[(lid, mid)] = 1
+        p = profiles.get(mid, {})
+        full = p.get("Full name") or b.get("Name", "")
+        if "test" in str(full).lower() or "example.com" in str(b.get("Email", "")): continue
+        g = new.setdefault(lid, {"people": []})
+        if str(p.get("Share bio OK", "")).upper() == "TRUE":
+            n = short(full)
+            e = {"n": n}
+            if tok.get(n): e["t"] = tok[n]
+            if photo(p.get("Photo link")): e["ph"] = photo(p.get("Photo link"))
+            if not str(p.get("Member since", "")).strip(): e["pend"] = True
+            g["people"].append(e)
+        else:
+            g["more"] = g.get("more", 0) + 1
+    for k, v in old.items():
+        if not isinstance(v, dict): continue
+        d = parse_date(lunches.get(k, {}).get("Date", ""))
+        if d and d < today: continue
+        for f in ("hosts", "open"):
+            if f in v: new.setdefault(k, {"people": []})[f] = v[f]
+    strip = lambda x: {k: v for k, v in x.items() if k != "_note"}
+    if strip(new) == strip(old):
+        print("UNCHANGED"); return
+    json.dump(new, open(out, "w"), ensure_ascii=False, indent=1)
+    print("CHANGED")
+
+if __name__ == "__main__":
+    main(*sys.argv[1:5])
