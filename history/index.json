@@ -92,11 +92,11 @@
    "file": "/history/club/2026-12-31.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club homepage: Who's at the table strip, single Apply now button; builder writes club/table.json",
+   "change": "Club homepage: drop the note under Apply now",
    "from": "2026-12-31",
    "down": "2026-12-31",
-   "downAt": 1798721683,
-   "commit": "9cf3bfe"
+   "downAt": 1798721923,
+   "commit": "e2b66a7"
   },
   {
    "page": "club/index.html",
