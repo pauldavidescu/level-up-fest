@@ -10,6 +10,7 @@ Rules (keep in step with the portal's goingInner()):
 - Named (first name + last initial, photo) only if the member's "Share bio OK" is TRUE;
   everyone else is counted in "more". Test accounts are skipped.
 - A member with no "Member since" date is still in review: shown with pend:true.
+- Also writes club/table.json (homepage "Who's at the table" strip).
 - Hand-set fields are kept: "hosts", "open", and each person's private profile link token "t"
   (tokens are made locally from profile-links.json, never by this script).
 Prints CHANGED or UNCHANGED.
@@ -81,11 +82,31 @@ def main(pf, bf, lf, out):
         if d and d < today: continue
         for f in ("hosts", "open"):
             if f in v: new.setdefault(k, {"people": []})[f] = v[f]
+    # Homepage "Who's at the table" strip: approved members who said yes to sharing, with a photo. Written next to going.json.
+    import os
+    tpath = os.path.join(os.path.dirname(out), "table.json")
+    try: told = json.load(open(tpath))
+    except Exception: told = {}
+    mem, seen_n, paul = [], set(), None
+    for p in profiles.values():
+        full = str(p.get("Full name", "")).strip()
+        if not full or "test" in full.lower() or full in seen_n: continue
+        if str(p.get("Share bio OK", "")).upper() != "TRUE" or not str(p.get("Member since", "")).strip() or not photo(p.get("Photo link")): continue
+        seen_n.add(full)
+        w = full.split()
+        e = {"n": " ".join(w[:2]) if w[0] in ("José", "Jose") and len(w) > 2 else w[0], "ph": photo(p.get("Photo link")).replace("=w96-h96-c", "=w120-h120-c")}
+        if tok.get(short(full)): e["t"] = tok[short(full)]
+        if full == "Paul Davidescu": paul = e
+        else: mem.append(e)
+    if paul: mem.append(paul)
+    tnew = {"_note": "Homepage Who's at the table, built by _sync/build_going.py: approved members with Share bio OK and a photo.", "members": mem}
+    changed = False
+    if tnew.get("members") != told.get("members"):
+        json.dump(tnew, open(tpath, "w"), ensure_ascii=False, indent=1); changed = True
     strip = lambda x: {k: v for k, v in x.items() if k != "_note"}
-    if strip(new) == strip(old):
-        print("UNCHANGED"); return
-    json.dump(new, open(out, "w"), ensure_ascii=False, indent=1)
-    print("CHANGED")
+    if strip(new) != strip(old):
+        json.dump(new, open(out, "w"), ensure_ascii=False, indent=1); changed = True
+    print("CHANGED" if changed else "UNCHANGED")
 
 if __name__ == "__main__":
     main(*sys.argv[1:5])

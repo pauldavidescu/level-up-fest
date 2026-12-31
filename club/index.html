@@ -399,6 +399,12 @@ body.viewas{padding-top:52px}
 .ln-pick .ln-place{font-size:13px;color:var(--muted)}
 .ln-pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .gw-row{display:flex;flex-direction:column;gap:6px;margin:12px 0 6px}.gw-h{font-size:13px;font-weight:600;color:var(--muted)}.gw-list{display:flex;flex-wrap:wrap;gap:6px}.gw{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 3px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);font-size:14px;color:var(--fg);text-decoration:none}a.gw:hover{border-color:var(--muted)}.gw img,.gw-i{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}.gw-i{display:inline-grid;place-items:center;background:#1F6494;color:#D9DE8A;font-size:11px;font-weight:700;letter-spacing:.02em}.gw-more{padding:3px 11px;color:var(--muted)}
+.wt{margin:22px 4px 6px;text-align:center}.wt .eyebrow{display:block;margin:0 0 4px}.wt-sub{margin:0 0 14px;font-size:15px;color:var(--muted)}
+.wt-list{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 6px;max-width:560px;margin:0 auto}
+.wt-m{display:inline-flex;flex-direction:column;align-items:center;gap:4px;width:64px;text-decoration:none;color:inherit}
+.wt-m img,.wt-i{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #C4C86A}
+.wt-i{display:grid;place-items:center;background:#1F6494;color:#D9DE8A;font-size:17px;font-weight:700}
+.wt-n{font-size:12px;line-height:1.15;text-align:center;color:var(--ink,#1D1D1F)}
 .gw.pend{background:transparent;border:1.5px dashed #E0A93B;color:var(--muted)}.gw.pend img,.gw.pend .gw-i{filter:grayscale(1);opacity:.6}
 .ldq{margin:0 auto 18px;max-width:520px;text-align:center;padding:22px 20px 18px;border-radius:20px;background:#2F7DB0;color:#fff;position:relative;animation:ldqIn .5s ease both}.ldq::before{content:"\201C";display:block;font-family:Georgia,serif;font-size:56px;line-height:.6;height:24px;color:#C4C86A}.ldq blockquote{margin:0;font-family:Georgia,serif;font-size:19px;line-height:1.45;color:#fff}.ldq figcaption{margin-top:10px;font-size:12.5px;font-weight:700;letter-spacing:.02em;color:#E3E69A}@keyframes ldqIn{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
 .ev-prev,.ln-hero .ev-prev,.ln-hero .ln-card .ev-prev{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--fg)!important;opacity:1!important;text-shadow:none!important}.ev-learn{display:block;margin:8px 0 2px;font-size:14px;font-weight:700;color:var(--blue-ink);text-decoration:none}.ev-learn:hover{text-decoration:underline}
@@ -1319,7 +1325,7 @@ V.welcome = () => `
 
 
 const splashMore = V.welcome;
-V.splash = () => `<div class="jn jn-home">${joinPitch(`<div class="row jn-btns"><button class="btn" data-signin="1">Start a profile</button><a class="btn ghostw" href="#lunch">Book a lunch</a><a class="btn ghostw" href="#experiences">Book an experience</a></div>`)}</div>
+V.splash = () => `<div class="jn jn-home">${joinPitch(`<div class="row jn-btns"><button class="btn" data-signin="1">Apply now</button></div>`,tableStrip())}</div>
   <div class="jn-more">${splashMore()}</div>`;
 function hmSignedIn(){ return lunchReady()||(!LIVE.on&&!!(window.SEAT_REAL&&SEAT_REAL.home)); }
 V.welcome = () => hmSignedIn()?memberHome(true)+`<p class="small muted" style="text-align:center"><a href="#splash">See the page new visitors see</a></p>`:V.splash();
@@ -3223,13 +3229,24 @@ function pfProtoSugs(){ // admin preview only: show Paul's own suggestions from 
 function joinPage(card){ return `<div class="jn">${joinPitch(`<button class="btn" data-signin="1">Join now</button>`)}
   ${card}
 </div>`; }
-function joinPitch(btns){
+/* Homepage "Who's at the table" (Paul, 2026-12-31): approved members with Share bio OK and a photo, from club/table.json
+   (rebuilt hourly by _sync/build_going.py). It has exactly two editable lines, standing in for the two Book buttons it replaced,
+   so the splash tab's saved text edits (E4 and up) keep their positions. */
+var TABLE=null;
+function tableInner(){ const m=((TABLE||{}).members)||[]; if(!m.length) return "";
+  return m.map(p=>{ const nm=String(p.n||""), img=p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=&quot;wt-i&quot;>${esc(gwIni(nm))}</span>'">`:`<span class="wt-i">${esc(gwIni(nm))}</span>`, inner=`${img}<span class="wt-n">${esc(nm)}</span>`;
+    return /^[a-f0-9]{16,40}$/.test(p.t||"")?`<a class="wt-m" href="#m/${p.t}">${inner}</a>`:`<span class="wt-m">${inner}</span>`; }).join(""); }
+function tableStrip(){
+  if(TABLE===null){ TABLE={}; fetch(/levelupclub\.ca$/.test(location.hostname)?"https://www.levelupfest.com/club/table.json":"table.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{ TABLE=j||{};
+    document.querySelectorAll("[data-wt]").forEach(el=>{ el.innerHTML=tableInner(); }); }).catch(()=>{}); }
+  return `<section class="wt"><span class="eyebrow">Who's at the table</span><p class="wt-sub">Founders, realtors, operators and coaches in Vancouver</p><div class="wt-list" data-wt data-noedit>${tableInner()}</div></section>`; }
+function joinPitch(btns,after){
   const r=RECENT[0];
   return `<section class="jn-hero"${r?` style="background-image:url('${r.photo}')" role="img" aria-label="${esc(r.alt)}"`:""}>
     <h1>Drop into thoughtful everyday experiences with healthy professionals building sustainable lives</h1>
     ${btns}
     <small>Free profile. Google, LinkedIn or your email, about a minute.</small>
-  </section>
+  </section>${after||""}
   <div class="ways-why jn-ways">
     <p class="ways-big">Meals and events with curated Level Up Club members who can best elevate your goals.</p>
     <p class="ways-sub">Zoom out with likeminds who don't sugarcoat, over a meal or experience you'd have anyway.</p>
