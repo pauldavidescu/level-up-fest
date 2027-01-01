@@ -92,11 +92,11 @@
    "file": "/history/club/2027-01-01.html",
    "live": "/club/",
    "headline": "Level Up your relationships, wellness, and career in the same room.",
-   "change": "Club: tagline, A members network that gets healthy business minds offline, together",
-   "from": "2026-12-31",
+   "change": "Club: fix grammar in lunch step 3",
+   "from": "2027-01-01",
    "down": "2027-01-01",
-   "downAt": 1798831647,
-   "commit": "4723b37"
+   "downAt": 1798831974,
+   "commit": "94ba7e7"
   },
   {
    "page": "club/index.html",
