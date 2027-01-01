@@ -102,7 +102,7 @@ main{min-width:0;display:flex;flex-direction:column;gap:22px}
 .g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
 .pf-social>summary,.pf-social-more>summary{cursor:pointer;font-weight:600}
 .pf-social{border:1px solid rgba(0,0,0,.1);border-radius:12px;padding:12px 14px}
-.pfreq .grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}#pf-dob{min-width:0;width:100%;box-sizing:border-box}#pf-gender,#pf-gender-own{width:100%;box-sizing:border-box}#su-fix{position:fixed;inset:0;z-index:99999;background:rgba(20,30,45,.55);display:flex;align-items:center;justify-content:center;padding:16px}#su-fix .su-card{background:#fff;border-radius:16px;padding:22px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}#su-fix h3{margin:0;font-size:20px}#su-fix input{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1px solid #ccd;border-radius:10px}.aud-tag{display:inline-block;font-size:12px;font-weight:700;background:#1f3a5f;color:#fff;border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:1px}
+.pfreq .grid.g2{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}#pf-dob{min-width:0;width:100%;box-sizing:border-box}#pf-gender,#pf-gender-own{width:100%;box-sizing:border-box}#su-fix,.su-over{position:fixed;inset:0;z-index:99999;background:rgba(20,30,45,.55);display:flex;align-items:center;justify-content:center;padding:16px}#su-fix .su-card,.su-over .su-card{background:#fff;border-radius:16px;padding:22px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}#su-fix h3{margin:0;font-size:20px}#su-fix input{width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1px solid #ccd;border-radius:10px}.aud-tag{display:inline-block;font-size:12px;font-weight:700;background:#1f3a5f;color:#fff;border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:1px}
 .pf-social .grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}.pf-social input{min-width:0;width:100%;box-sizing:border-box}
 .pf-social-more>summary{font-weight:500;color:var(--blue-ink,#1d4e89)}
 .stack{display:flex;flex-direction:column;gap:12px}
@@ -1211,14 +1211,30 @@ function suFix(){ const su=suPending(); if(!su||document.getElementById("su-fix"
   const miss=su.missingFields||[];
   if(!(miss.length&&miss.every(f=>f==="password"))){ try{ Clerk.openSignUp({forceRedirectUrl:location.href,fallbackRedirectUrl:location.href}); }catch(e){} return true; }
   const d=document.createElement("div"); d.id="su-fix";
-  d.innerHTML=`<form class="su-card"><h3>One last step: choose a password</h3><p class="small muted">Your email ${esc(su.emailAddress||"")} is confirmed. Pick a password so you can sign in again later.</p><input type="password" id="su-pw" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required><p id="su-err" class="small" style="color:#b42318" hidden></p><button class="btn" type="submit">Create my account</button></form>`;
+  d.innerHTML=`<form class="su-card"><h3>Create your Level Up Club account</h3><p class="small muted">Your email ${esc(su.emailAddress||"")} is confirmed. Choose a password and your account is made. Then you can keep editing your profile any time, so we can match you to more people and more events.</p><input type="password" id="su-pw" autocomplete="new-password" aria-label="Choose a password" placeholder="Choose a password" required><p id="su-err" class="small" style="color:#b42318" hidden></p><button class="btn" type="submit">Create my account</button></form>`;
   document.body.appendChild(d); setTimeout(()=>{ const i=document.getElementById("su-pw"); if(i) i.focus(); },50);
   d.querySelector("form").addEventListener("submit",async e=>{ e.preventDefault(); const b=d.querySelector("button"), er=d.querySelector("#su-err"); b.disabled=true; b.textContent="Creating..."; er.hidden=true;
     try{ const r=await su.update({password:d.querySelector("#su-pw").value});
-      if(r.status==="complete"){ await Clerk.setActive({session:r.createdSessionId}); d.remove(); toast("Account created. Welcome to Level Up Club!"); }
+      if(r.status==="complete"){ await Clerk.setActive({session:r.createdSessionId}); d.remove(); }
       else { d.remove(); Clerk.openSignUp({forceRedirectUrl:location.href,fallbackRedirectUrl:location.href}); } }
     catch(x){ er.textContent=(x&&x.errors&&x.errors[0]&&(x.errors[0].longMessage||x.errors[0].message))||"That didn't work. Try another password."; er.hidden=false; b.disabled=false; b.textContent="Create my account"; } });
   return true; }
+/* Account just made (Paul, 2027-01-01): say so clearly, once, including for people Paul added by hand (their profile already exists,
+   so they used to be greeted as returning members). */
+function acctNew(u){ try{ const t=u&&u.createdAt?new Date(u.createdAt).getTime():0; return !!t&&Date.now()-t<36e5&&!localStorage.getItem("lulz-acct-"+u.id); }catch(e){ return false; } }
+function acctWelcome(u,booking,failed){
+  if(document.getElementById("acct-new")) return;
+  const had=ME.saved, hold=booking&&had;
+  const d=document.createElement("div"); d.id="acct-new"; d.className="su-over"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-labelledby","acct-h");
+  d.innerHTML=`<div class="su-card"><div style="font-size:40px;line-height:1" aria-hidden="true">✅</div><h3 id="acct-h">Your account is created</h3><p class="small">You're signed in as <b>${esc(ME.email)}</b>.</p>`
+    +(failed?`<p class="small">We couldn't load your profile just now. Please refresh before you edit it.</p><button class="btn" type="button" data-acct="reload">Refresh</button>`
+    :`<p class="small">${had?"We've already started your profile for you. ":""}Keep adding to your profile any time. The more you share, the more people and events we can match you to.</p><button class="btn" type="button" data-acct="${hold?"close":"edit"}">${hold?"Continue to my booking":had?"Keep editing my profile":"Make my profile"}</button><button class="btn ghost" type="button" data-acct="${hold?"edit":"close"}">${hold?"Edit my profile":"I'll do it later"}</button>`)+`</div>`;
+  document.body.appendChild(d);
+  const first=d.querySelector("button"); first.focus();
+  const done=()=>{ try{ localStorage.setItem("lulz-acct-"+u.id,"1"); }catch(e){} d.remove(); };
+  d.addEventListener("click",e=>{ const b=e.target.closest("[data-acct]"); if(!b) return; const a=b.dataset.acct; if(a==="reload"){ location.reload(); return; } done(); if(a==="edit") location.hash="profile-edit"; });
+  d.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!failed) done(); if(e.key==="Tab"){ const bs=[...d.querySelectorAll("button")], i=bs.indexOf(document.activeElement); e.preventDefault(); bs[(i+(e.shiftKey?-1:1)+bs.length)%bs.length].focus(); } });
+}
 function liveOpen(email){
   if(LIVE.trial){ trialSignIn(email); return; }
   if(!LIVE.ready){ toast("One moment, sign-in is still loading."); return; }
@@ -1241,7 +1257,7 @@ function liveLoad(){
   const sc=document.createElement("script"); sc.async=false; sc.crossOrigin="anonymous";
   sc.setAttribute("data-clerk-publishable-key", LIVE.pk);
   sc.src=LIVE.fapi+"/npm/@clerk/clerk-js@6/dist/clerk.browser.js";
-  sc.onload=async()=>{ try{ await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}}); if(LIVE.fresh&&Clerk.user){ await Clerk.signOut({redirectUrl:location.pathname}); return; } LIVE.ready=true; Clerk.addListener(()=>{ liveUser(); setTimeout(suFix,700); }); liveUser(); setTimeout(suFix,300); }catch(e){ console.warn("Clerk",e); toast("Sign-in couldn't load. Please refresh."); } };
+  sc.onload=async()=>{ try{ await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}, localization:{signUp:{continue:{title:"Create your Level Up Club account",subtitle:"Choose a password and your account is made. You can keep editing your profile any time."}}}}); if(LIVE.fresh&&Clerk.user){ await Clerk.signOut({redirectUrl:location.pathname}); return; } LIVE.ready=true; Clerk.addListener(()=>{ liveUser(); setTimeout(suFix,700); }); liveUser(); setTimeout(suFix,300); }catch(e){ console.warn("Clerk",e); toast("Sign-in couldn't load. Please refresh."); } };
   sc.onerror=()=>toast("Sign-in couldn't load. Check your connection and refresh.");
   document.head.appendChild(sc);
   if(LIVE.api) fetch(LIVE.api).then(r=>r.json()).then(j=>{ if(j.ok){ liveLunches(j.lunches); if(/^#event\//.test(location.hash)) render(); else if(document.getElementById("ln-form")&&!document.querySelector('#ln-form fieldset[data-step="1"][hidden]')) render(); } }).catch(()=>{ LIVE.gotLunches=true; if(/^#event\//.test(location.hash)) render(); });
@@ -1251,6 +1267,7 @@ async function liveUser(){
   if(!u){ if(LIVE.uid){ LIVE.uid=null; LIVE.admin=false; document.body.classList.remove("admin"); Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {saved:false,email:"",photoHint:""}); render(); } return; }
   if(u.id===LIVE.uid) return;
   LIVE.uid=u.id;
+  const fresh=acctNew(u); let failed=false;
   const email=(u.primaryEmailAddress&&u.primaryEmailAddress.emailAddress)||"";
   Object.assign(ME, JSON.parse(JSON.stringify(BLANK_PROFILE)), {full:u.fullName||[u.firstName,u.lastName].filter(Boolean).join(" ")||"", email, saved:false, photoHint:u.hasImage&&u.imageUrl?u.imageUrl:"", mobile:(u.primaryPhoneNumber&&u.primaryPhoneNumber.phoneNumber)||""});
   const li=(u.externalAccounts||[]).find(a=>/linkedin/i.test(a.provider||""));
@@ -1262,11 +1279,12 @@ async function liveUser(){
     if(j.profile){ const nm=ME.full, em=ME.email, mo=ME.mobile; Object.assign(ME, j.profile, {saved:true}); if(!ME.full) ME.full=nm; if(!ME.email) ME.email=em; if(!ME.mobile) ME.mobile=mo; }
     ME.socials=ME.socials||{}; if(!ME.socials.linkedin&&ME.liHint) ME.socials.linkedin=ME.liHint;
     liveLunches(j.lunches);
-  }catch(e){ console.warn(e); }
+  }catch(e){ failed=true; console.warn(e); }
   ME.name=(ME.full||email).split(/[\s@]/)[0]||"there";
   let next=LIVE.pending; LIVE.pending=null;
   try{ const sp=JSON.parse(sessionStorage.getItem("lulz-pending")||"null"); sessionStorage.removeItem("lulz-pending"); if(!next&&sp) next=sp.next; }catch(e){}
   const go=h=>{ if(location.hash==="#"+h) render(); else location.hash=h; };
+  if(fresh) setTimeout(()=>acctWelcome(u,next==="lunch"||next==="book",failed),400);
   if(next==="lunch"||next==="book"){ if(ME.saved) go(pickPage()); else { toast("Welcome, "+ME.name+". Make your profile to hold your seat."); go("profile-edit"); } return; }
   if(next==="profile"){ toast(ME.saved?"Welcome back, "+ME.name+".":"Welcome, "+ME.name+". Let's make your profile."); location.hash="profile-edit"; return; }
   render();
